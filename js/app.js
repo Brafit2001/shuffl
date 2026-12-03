@@ -897,7 +897,7 @@ function chooseDevice(devices) {
     };
     const sheet = h('div', { class: 'sheet-backdrop', onclick: (e) => { if (e.target === sheet) close(null); } },
       h('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('chooseDevice') },
-        h('h2', {}, t('chooseDevice')),
+        h('h2', { class: 'q-title' }, t('chooseDevice')),
         devices.map((d) => h('button', { class: 'btn device', type: 'button', onclick: () => close(d) }, `${d.name} · ${d.type}`)),
         h('button', { class: 'btn', type: 'button', onclick: () => close(null) }, t('cancel'))));
     document.addEventListener('keydown', onKey);
@@ -1377,7 +1377,7 @@ function shufflePanel() {
   // las dos opciones. Si la original no se puede y era la preferida, el motivo sale también en el resumen.
   const destSummary = h('span', { id: 'dest-summary' });
   const destNote = h('small', { class: 'dest-note', id: 'dest-note', hidden: true });
-  const destWrap = h('div', { class: 'dest-wrap', id: 'dest-wrap', hidden: true }, h('h2', {}, t('shuffleWhere')), destBox);
+  const destWrap = h('div', { class: 'dest-wrap', id: 'dest-wrap', hidden: true }, h('h2', { class: 'q-title' }, t('shuffleWhere')), destBox);
   const destChange = h('button', { class: 'btn small ghost', type: 'button', id: 'dest-change', 'aria-expanded': 'false', 'aria-controls': 'dest-wrap', onclick: () => toggleDest() }, t('destChange'));
   function toggleDest(open = destWrap.hidden) {
     destWrap.hidden = !open;
@@ -1613,7 +1613,7 @@ function shufflePanel() {
   const rouletteBtn = h('button', { class: 'btn small roulette-btn', type: 'button', id: 'card-roulette', onclick: () => S.show('roulette') },
     icon(...ICONS.roulette), h('span', {}, t('rouletteTitle')));
   picker.addBeside(rouletteBtn);
-  const sourceBox = h('div', {}, h('div', { class: 'source-head' }, h('h2', {}, t('source')), libBtn), picker.el);
+  const sourceBox = h('div', {}, h('div', { class: 'source-head' }, h('h2', { class: 'q-title' }, t('source')), libBtn), picker.el);
   // Barra de acción con lo elegido (cantidad, modo y destino) y el botón. En el móvil se queda fija encima de las
   // pestañas mientras eliges; en escritorio, en la columna de opciones.
   const ctaBar = h('div', { class: 'shuffle-cta', id: 'shuffle-cta' },
@@ -1621,7 +1621,7 @@ function shufflePanel() {
     h('div', { class: 'dest-line' }, h('p', {}, destSummary, destNote), destChange),
     go);
   // El modo va arriba, antes de la lista: se ve antes de elegir.
-  const kindBox = h('div', { class: 'kind-box' }, h('h2', {}, t('kindTitle')), kindSel.el, timeBox);
+  const kindBox = h('div', { class: 'kind-box' }, h('h2', { class: 'q-title' }, t('kindTitle')), kindSel.el, timeBox);
   const moreBox = h('details', { class: 'more', id: 'shuffle-more' },
     h('summary', {}, t('moreOptions')),
     h('label', { class: 'check' }, dedupe, h('span', {}, t('dedupeOpt'))),
@@ -1931,13 +1931,13 @@ function sortPanel() {
   const likedShortcut = h('button', { class: 'btn shortcut', type: 'button', onclick: () => copyLiked() }, t('copyLikedShortcut'));
   const form = h('div', {},
     h('p', { class: 'lead' }, t('sortLead')), likedShortcut,
-    h('h2', {}, t('source')), picker.el,
-    h('h2', {}, t('sortBy')), sortSel,
+    h('h2', { class: 'q-title' }, t('source')), picker.el,
+    h('h2', { class: 'q-title' }, t('sortBy')), sortSel,
     h('label', { class: 'field-wide' }, t('thenBy'), then1),
     h('label', { class: 'field-wide' }, t('thenBy'), then2),
     h('details', { class: 'more' }, h('summary', {}, t('dateFilter')),
       h('div', { class: 'dates' }, h('label', {}, t('addedFrom'), from), h('label', {}, t('addedTo'), to))),
-    h('h2', {}, t('destination')),
+    h('h2', { class: 'q-title' }, t('destination')),
     h('div', { class: 'choices' },
       h('label', { class: 'choice' }, rNew, h('span', {}, h('strong', {}, t('destNew')), nameIn)),
       h('label', { class: 'choice' }, rOver, h('span', {}, h('strong', {}, t('destOverwrite')), h('small', {}, t('destOverwriteHint'))))),
@@ -2008,8 +2008,8 @@ function dupsPanel() {
   });
   const form = h('div', {},
     h('p', { class: 'lead' }, t('dupsLead')),
-    h('h2', {}, t('source')), picker.el,
-    h('h2', {}, t('dupMode')),
+    h('h2', { class: 'q-title' }, t('source')), picker.el,
+    h('h2', { class: 'q-title' }, t('dupMode')),
     h('div', { class: 'choices' },
       h('label', { class: 'choice' }, modeExact, h('span', {}, h('strong', {}, t('modeExact')), h('small', {}, t('modeExactHint')))),
       h('label', { class: 'choice' }, modeSmart, h('span', {}, h('strong', {}, t('modeSmart')), h('small', {}, t('modeSmartHint'))))),
@@ -2224,7 +2224,7 @@ function splitPanel() {
     disabledReason: (pl) => (pl.isLiked ? t('likedNoDup') : pl.readable ? '' : t('notReadable')),
     onChange: (sel) => { go.disabled = sel.length === 0; preview.hidden = true; },
   });
-  const form = h('div', {}, h('h2', {}, t('source')), picker.el, h('h2', {}, t('splitBy')), modeSel, partsLabel, minLabel, go, preview);
+  const form = h('div', {}, h('h2', { class: 'q-title' }, t('source')), picker.el, h('h2', { class: 'q-title' }, t('splitBy')), modeSel, partsLabel, minLabel, go, preview);
 
   const nameOf = (base, mode, g) => {
     const part = mode === 'parts' ? t('splitPartName', { n: g.label })
@@ -2428,7 +2428,7 @@ function backupPanel() {
   return h('section', { class: 'panel', id: 'panel-backup', hidden: true },
     backBar(), h('h2', { class: 'tool-title' }, t('tabBackup')),
     h('p', { class: 'lead' }, t('backupLead')),
-    h('h2', {}, t('source')), picker.el,
+    h('h2', { class: 'q-title' }, t('source')), picker.el,
     h('label', { class: 'check' }, incAlbums, h('span', {}, t('incAlbums'))),
     h('label', { class: 'check' }, incArtists, h('span', {}, t('incArtists'))),
     exportBtn, out,
@@ -2491,7 +2491,7 @@ function settingsPanel() {
       h('h2', {}, t('redirectUri')), copyBox(auth.redirectUri())],
     h('h2', {}, t('language')), langSel,
     h('h2', {}, t('themeTitle')), themeSel,
-    h('h2', {}, t('coverTitle')),
+    h('h2', { class: 'q-title' }, t('coverTitle')),
     h('label', { class: 'check' }, coverToggle, h('span', {}, t('coverToggle'))),
     h('h2', {}, t('shakeTitle')),
     h('label', { class: 'check' }, shakeToggle, h('span', {}, t('shakeToggle'))),
@@ -3555,15 +3555,19 @@ function discoverPanel() {
   return h('section', { class: 'panel', id: 'panel-discover', hidden: true },
     h('h2', { class: 'tool-title' }, t('tabDiscover')),
     h('p', { class: 'lead' }, t('discoverLead')),
-    h('h2', {}, t('discoverNew')),
-    h('div', { class: 'cards' },
-      navCard('new', t('newTitle'), t('cardNewSub')),
-      navCard('explore', t('exploreTitle'), t('cardExploreSub'))),
-    h('h2', {}, t('discoverYours')),
-    h('div', { class: 'cards' },
-      navCard('forgotten', t('forgottenTitle'), t('cardForgottenSub')),
-      navCard('summary', t('summaryTitle'), t('cardSummarySub'))),
-    h('p', { class: 'muted small' }, t('discoverNote')));
+    // En escritorio, los dos grupos lado a lado: llenan el ancho de la página como Inicio y Más.
+    h('div', { class: 'card-groups' },
+      h('div', { class: 'card-group' },
+        h('h2', {}, t('discoverNew')),
+        h('div', { class: 'cards' },
+          navCard('new', t('newTitle'), t('cardNewSub')),
+          navCard('explore', t('exploreTitle'), t('cardExploreSub')))),
+      h('div', { class: 'card-group' },
+        h('h2', {}, t('discoverYours')),
+        h('div', { class: 'cards' },
+          navCard('forgotten', t('forgottenTitle'), t('cardForgottenSub')),
+          navCard('summary', t('summaryTitle'), t('cardSummarySub'))))),
+    h('p', { class: 'muted small discover-note' }, t('discoverNote')));
 }
 
 /** Miniatura decorativa de la prueba: diez barras casi iguales, como las de Shuffl en «¿Es aleatorio de verdad?». */
