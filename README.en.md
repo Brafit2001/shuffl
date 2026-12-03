@@ -42,7 +42,7 @@ That is how Shuffl started: **a truly random shuffle, where every song has the s
   <tr>
     <td align="center" width="25%"><img src="docs/media/screens/en-dark/04-result.png" alt="Shuffle result" width="180"><br><b>Real shuffle</b><br>One or more playlists and Liked Songs, with filters and no duplicates.</td>
     <td align="center" width="25%"><img src="docs/media/screens/en-light/05-time.png" alt="Shuffle by time" width="180"><br><b>By time</b><br>Gym 45 min, Commute 20 or custom from 5 to 180 min.</td>
-    <td align="center" width="25%"><img src="docs/media/screens/en-dark/06-new.png" alt="New releases" width="180"><br><b>New releases and Explore</b><br>Releases from your artists and songs you do not have yet.</td>
+    <td align="center" width="25%"><img src="docs/media/screens/en-dark/06-new.png" alt="New releases" width="180"><br><b>New releases and More from your albums</b><br>Releases from your artists and songs you do not have yet.</td>
     <td align="center" width="25%"><img src="docs/media/screens/en-light/07-summary.png" alt="Your summary" width="180"><br><b>Your summary</b><br>Your top on a card to share.</td>
   </tr>
   <tr>

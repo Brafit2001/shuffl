@@ -42,7 +42,7 @@ Así nació Shuffl: **un aleatorio de verdad, en el que todas las canciones tien
   <tr>
     <td align="center" width="25%"><img src="docs/media/screens/es-dark/04-result.png" alt="Resultado de barajar" width="180"><br><b>Barajar de verdad</b><br>Una o varias playlists y Tus me gusta, con filtros y sin repetidas.</td>
     <td align="center" width="25%"><img src="docs/media/screens/es-light/05-time.png" alt="Barajar por tiempo" width="180"><br><b>Por tiempo</b><br>Gym 45 min, Trayecto 20 o a medida de 5 a 180 min.</td>
-    <td align="center" width="25%"><img src="docs/media/screens/es-dark/06-new.png" alt="Novedades" width="180"><br><b>Novedades y Descubre</b><br>Lanzamientos de tus artistas y canciones que aún no tienes.</td>
+    <td align="center" width="25%"><img src="docs/media/screens/es-dark/06-new.png" alt="Novedades" width="180"><br><b>Novedades y Más de tus álbumes</b><br>Lanzamientos de tus artistas y canciones que aún no tienes.</td>
     <td align="center" width="25%"><img src="docs/media/screens/es-light/07-summary.png" alt="Tu resumen" width="180"><br><b>Tu resumen</b><br>Tu top en una tarjeta para compartir.</td>
   </tr>
   <tr>
