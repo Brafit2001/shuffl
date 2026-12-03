@@ -35,8 +35,14 @@ test('Más en tres grupos por uso: herramientas primero, la prueba en una fila d
   expect(ids).toEqual([
     ['card-sort', 'card-dups', 'card-split', 'card-snap', 'card-orphans', 'card-backup'],
     ['card-proof'],
-    ['card-pin', 'card-settings', 'card-diag'],
+    ['card-pin', 'card-undo', 'card-settings', 'card-diag'],
   ]);
+  // Ronda 6: Deshacer tiene entrada propia (antes solo estaba dentro de Ajustes) y lleva a su apartado.
+  await page.locator('#card-undo').click();
+  await expect(page.locator('#panel-settings')).toBeVisible();
+  await expect(page.locator('#settings-undo')).toBeFocused();
+  await expect(page.locator('#settings-undo')).toBeInViewport();
+  await page.locator('#tab-more').click();
   // La prueba, una fila destacada compacta (56-72 px) con su minigráfico como icono.
   const proof = page.locator('#card-proof');
   await expect(proof).toHaveClass(/promo/);

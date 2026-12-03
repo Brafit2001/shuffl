@@ -133,11 +133,33 @@ test('asistente de alta: elegir camino, un paso a la vista con su progreso, copi
   await expect(page.locator('#setup-panel-setupConnect')).toBeHidden();
   await expect(steps.nth(0).locator('button')).toHaveAttribute('aria-current', 'step');
 
+  // La píldora «Este dispositivo» va en su propia línea, encima de la instrucción (no parte la frase).
+  const tag = await page.locator('.this-device .device-tag').boundingBox();
+  const name = await page.locator('.this-device strong').boundingBox();
+  expect(name.y).toBeGreaterThanOrEqual(tag.y + tag.height - 1);
   await page.locator('#setup-next').click();
   await expect(count).toHaveText('Paso 2 de 3');
-  await expect(steps.nth(0)).toHaveClass(/done/);
-  await expect(steps.nth(0)).toContainText('Hecho');
+  // Ronda 6: pasar «Instalar» desde el navegador no lo hace: queda omitido, no hecho.
+  await expect(steps.nth(0)).not.toHaveClass(/done/);
+  await expect(steps.nth(0)).toContainText('Omitido');
   await expect(page.locator('#setup-panel-setupInstall')).toBeHidden();
+  // «Ya tengo mi Client ID» siempre a mano: en la barra fija, dentro de la primera pantalla y sin bajar.
+  const nextBox = await page.locator('#setup-next').boundingBox();
+  expect(nextBox.y + nextBox.height).toBeLessThanOrEqual(844);
+  await expect(page.locator('#setup-next')).toHaveText('Ya tengo mi Client ID');
+  // Lo que más se equivoca, a la vista; los valores libres, plegados en «Ver todos los campos».
+  for (const field of ['Redirect URIs', 'Which API/SDKs are you planning to use?']) await expect(page.locator('#setup-fields .field-name', { hasText: field }).first()).toBeVisible();
+  await expect(page.locator('#setup-all-fields')).not.toHaveAttribute('open');
+  await expect(page.locator('#setup-fields .field-name', { hasText: 'App name' })).toBeHidden();
+  await page.locator('#setup-all-fields summary').click();
+  // Cada «Copiar», del mismo tamaño (≥ 44 px) y a la derecha, en el mismo sitio.
+  const copies = await page.locator('#setup-fields .field-copy').evaluateAll((els) => els.map((el) => { const r = el.getBoundingClientRect(); return [r.width, r.height, r.right]; }));
+  expect(copies).toHaveLength(3);
+  for (const [w, hgt, right] of copies) {
+    expect(hgt).toBeGreaterThanOrEqual(44);
+    expect(Math.abs(w - copies[0][0])).toBeLessThan(1);
+    expect(Math.abs(right - copies[0][2])).toBeLessThan(1);
+  }
   // Los requisitos (Premium y hasta 5 personas), donde se crea la app.
   await expect(page.locator('#setup-panel-setupCreate #setup-req')).toContainText('Premium');
   await expect(page.locator('#setup-panel-setupCreate #setup-req')).toContainText('5 personas');
@@ -198,6 +220,9 @@ test('asistente en el ordenador: sigue aquí, sin aviso de iPhone; «Ya tengo mi
   await page.locator('#setup-start').click();
   await expect(page.locator('#setup-panel-setupInstall h2')).toHaveText('En el ordenador, sigue aquí');
   await expect(page.locator('#setup-desktop')).toContainText('no hace falta instalarla');
+  // En el ordenador, instalar es opcional y lo dice (en el indicador y en la línea de explicación).
+  await expect(page.locator('.wizard-steps > li').first()).toContainText('Opcional');
+  await expect(page.locator('#setup-desktop')).toContainText('Paso opcional');
   await expect(page.locator('#setup-warn')).toHaveCount(0);
   // Las instrucciones del móvil, plegadas.
   await expect(page.locator('#setup-other-devices')).not.toHaveAttribute('open');
@@ -205,6 +230,7 @@ test('asistente en el ordenador: sigue aquí, sin aviso de iPhone; «Ya tengo mi
   await expect(page.locator('#setup-other-devices')).toContainText('iPhone');
   await page.locator('#setup-next').click();
   await expect(page.locator('#setup-panel-setupCreate h2')).toHaveText('Crea tu app en Spotify for Developers');
+  await expect(page.locator('.wizard-steps > li').first()).toContainText('Omitido');
 
   // Por «Ya tengo mi Client ID»: los pasos 1 y 2 no se han hecho, son opcionales.
   await page.locator('#setup-back').click();

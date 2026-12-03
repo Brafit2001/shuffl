@@ -382,6 +382,7 @@ test('asistente: en la app instalada el paso 1 sale hecho y sin el aviso del nav
   // Ya instalada: el asistente empieza en el paso 2 con el 1 marcado como hecho.
   await expect(page.locator('#setup-count')).toHaveText('Paso 2 de 3');
   await expect(page.locator('#setup-setupInstall')).toHaveClass(/done/);
+  await expect(page.locator('#setup-setupInstall')).toContainText('Hecho');
   await page.locator('#setup-back').click();
   await expect(page.locator('#setup-installed')).toBeVisible();
   await expect(page.locator('#setup-warn')).toHaveCount(0);
