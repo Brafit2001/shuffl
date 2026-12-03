@@ -77,6 +77,8 @@ test('sin sesión el enlace no hace nada y se quita de la dirección', async ({ 
 test('«Crear atajo de Siri» muestra el enlace de la mezcla, los pasos y el aviso de Safari', async ({ page }) => {
   await login(page);
   await page.locator('#tab-home').click();
+  // v1.6: el atajo está en el menú «⋯» de la mezcla.
+  await page.getByRole('button', { name: 'Más acciones de Coche' }).click();
   await page.getByRole('button', { name: 'Crear atajo de Siri para Coche' }).click();
   const sheet = page.locator('#shortcut-sheet');
   await expect(sheet).toBeVisible();
@@ -101,6 +103,7 @@ test('la ayuda explica CarPlay y el atajo sale en inglés', async ({ page }) => 
   await openPanel(page, 'settings');
   await page.locator('#lang-select').selectOption('en');
   await page.locator('#tab-home').click();
+  await page.getByRole('button', { name: 'More actions for Coche' }).click();
   await page.getByRole('button', { name: 'Create Siri shortcut for Coche' }).click();
   await expect(page.locator('#shortcut-sheet')).toContainText('Open URLs');
 });
