@@ -104,6 +104,8 @@ const ICONS = {
   undo: ['M9 14 4 9l5-5', 'M4 9h10.5a5.5 5.5 0 0 1 0 11H11'],
   plus: ['M12 5v14', 'M5 12h14'],
   check: ['M20 6 9 17l-5-5'],
+  play: ['M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5Z'],
+  chevron: ['m9 6 6 6-6 6'],
   // Ejemplos por tiempo (v1.6): el mismo trazo de 2 px que el resto, en vez de emoji (que cambian con cada sistema).
   commute: ['M5 17H3v-4.5L5.5 7h13l2.5 5.5V17h-2', 'M3 12.5h18', 'M9 17h6', 'M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4', 'M17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4'],
   gym: ['M6 6v12', 'M3 9v6', 'M18 6v12', 'M21 9v6', 'M6 12h12'],
@@ -1052,7 +1054,7 @@ function makeRemovable(li, tr, onRemove) {
 
 /**
  * Resultado común (v1.6). A un lado (fija en escritorio) todo lo que se hace con la playlist: «‹ Volver a…» arriba,
- * el nombre, canciones y duración, «▶ Reproducir ahora» y «Abrir en Spotify», la acción propia de la pantalla
+ * el nombre, canciones y duración, «Reproducir ahora» (con su icono) y «Abrir en Spotify», la acción propia de la pantalla
  * (`headExtra`) y las secundarias (Compartir, `extra`, Deshacer). Al otro, la lista: las primeras filas y «Ver N más».
  * Si se puede editar, «Editar canciones» lo dice a la vista y cada canción quitada se puede recuperar con «Deshacer».
  * Al terminar, el foco va al nombre y se anuncia lo creado. `kicker`: línea corta encima del nombre («Listo»).
@@ -1217,7 +1219,7 @@ function renderResult(container, status, o) {
       title,
       meta,
       h('div', { class: 'result-main' },
-        h('button', { class: 'btn primary', type: 'button', id: 'play-now', onclick: () => playNow(o.playlistId, info, status) }, t('playNow')),
+        h('button', { class: 'btn primary', type: 'button', id: 'play-now', onclick: () => playNow(o.playlistId, info, status) }, icon(...ICONS.play), h('span', {}, t('playNow'))),
         h('a', { class: 'btn', href: spotifyUrl(o.playlistId), target: '_blank', rel: 'noopener noreferrer', id: 'open-spotify' }, t('openInSpotify'))),
       o.headExtra ?? null,
       h('div', { class: 'result-tools', role: 'group', 'aria-label': t('moreActions') }, tools),
@@ -1325,6 +1327,25 @@ async function uploadCover(playlistId, title) {
 }
 
 /** Grupo de opciones excluyentes con aspecto de pastillas (radios nativos: teclado y lector de pantalla gratis). */
+/**
+ * Barra de acción fija del móvil (la de Barajar): mide su altura real y la publica en --cta-h para que el contenido, los
+ * avisos y el scroll del foco dejen ese sitio libre. Sin barra a la vista (otra pantalla, resultado, escritorio), 0.
+ */
+function dockCta(bar) {
+  const root = document.documentElement;
+  const sync = () => {
+    const docked = bar.isConnected && bar.getClientRects().length > 0 && getComputedStyle(bar).position === 'fixed';
+    root.classList.toggle('has-dock', docked);
+    if (docked) root.style.setProperty('--cta-h', `${Math.ceil(bar.getBoundingClientRect().height)}px`);
+    else root.style.removeProperty('--cta-h');
+  };
+  if (typeof ResizeObserver === 'function') new ResizeObserver(sync).observe(bar);
+  matchMedia('(width < 1024px)').addEventListener?.('change', sync);
+}
+
+/** La marca ✓ de lo elegido (segmentos y ejemplos por tiempo): decorativa, el estado ya lo dicen checked y aria-pressed. */
+const selMark = () => h('span', { class: 'sel-mark', 'aria-hidden': 'true' }, icon(...ICONS.check));
+
 function segmented(name, label, options, onChange) {
   const inputs = new Map();
   const el = h('div', { class: 'segmented', role: 'radiogroup', 'aria-label': label, id: name },
@@ -1332,7 +1353,7 @@ function segmented(name, label, options, onChange) {
       const input = h('input', { type: 'radio', name, value, id: `${name}-${value}`, onchange: () => onChange?.(value) });
       if (i === 0) input.checked = true;
       inputs.set(value, input);
-      return h('label', { class: 'seg', for: `${name}-${value}` }, input, h('span', {}, text));
+      return h('label', { class: 'seg', for: `${name}-${value}` }, input, h('span', {}, selMark(), text));
     }));
   return {
     el,
@@ -1403,7 +1424,7 @@ function shufflePanel() {
   const presetBtns = new Map();
   const presetBtn = (key, label, sub) => {
     const b = h('button', { type: 'button', class: 'preset', id: `sh-preset-${key}`, 'aria-pressed': 'false', onclick: () => { preset = key; syncTime(); } },
-      icon(...ICONS[key]), h('span', { class: 'preset-name' }, label), sub ? h('span', { class: 'preset-min' }, sub) : null);
+      selMark(), icon(...ICONS[key]), h('span', { class: 'preset-name' }, label), sub ? h('span', { class: 'preset-min' }, sub) : null);
     presetBtns.set(key, b);
     return b;
   };
@@ -1460,6 +1481,8 @@ function shufflePanel() {
   let programmatic = false;
   const libraryIds = () => S.playlists.filter((p) => !baseReason(p)).map((p) => p.id);
   const selInfo = h('span', { id: 'selection-info', role: 'status' });
+  // Las de otras personas que se saltan con «toda mi biblioteca»: su propia línea, para que el resumen quepa en una.
+  const skipInfo = h('p', { class: 'cta-skip', id: 'library-skipped', role: 'status', hidden: true });
   const libBtn = h('button', { class: 'btn small', type: 'button', id: 'select-library', onclick: () => {
     libraryMode = true;
     programmatic = true;
@@ -1539,8 +1562,9 @@ function shufflePanel() {
     saveMixBtn.disabled = sel.length === 0;
     const songs = sel.reduce((n, p) => n + (p.total ?? 0), 0);
     const unreadable = S.playlists.filter((p) => !p.isLiked && !p.readable).length;
-    setKids(selInfo, sel.length ? t('selectionSummary', { n: fmt(sel.length), m: fmt(songs) }) : t('pickHint'),
-      libraryMode && unreadable ? ` ${t('librarySkipped', { n: fmt(unreadable) })}` : '');
+    setKids(selInfo, sel.length ? t('selectionSummary', { n: fmt(sel.length), m: fmt(songs) }) : t('pickHint'));
+    skipInfo.textContent = libraryMode && unreadable ? t('librarySkipped', { n: fmt(unreadable) }) : '';
+    skipInfo.hidden = !skipInfo.textContent;
     syncDestination();
     refreshCount();
   }
@@ -1628,7 +1652,9 @@ function shufflePanel() {
   const ctaBar = h('div', { class: 'shuffle-cta', id: 'shuffle-cta' },
     h('p', { class: 'cta-summary' }, selInfo, h('span', { class: 'cta-sep', 'aria-hidden': 'true' }, ' · '), ctaMode),
     h('div', { class: 'dest-line' }, h('p', {}, destSummary, destNote), destChange),
+    skipInfo,
     go);
+  dockCta(ctaBar);
   // El modo va arriba, antes de la lista: se ve antes de elegir.
   const kindBox = h('div', { class: 'kind-box' }, h('h2', { class: 'q-title' }, t('kindTitle')), kindSel.el, timeBox);
   const moreBox = h('details', { class: 'more', id: 'shuffle-more' },
@@ -1637,7 +1663,7 @@ function shufflePanel() {
     filtersBox,
     linkBox,
     h('div', { class: 'actions' }, saveMixBtn, cancelEditBtn));
-  const form = h('div', {},
+  const form = h('div', { class: 'shuffle-form' },
     h('h2', { class: 'tool-title' }, t('shuffleTitle')),
     h('p', { class: 'lead' }, t('shuffleLead')),
     kindBox,
@@ -3556,9 +3582,14 @@ const PANEL_ICON = {
 };
 const tabOf = (key) => PARENT[key] ?? key;
 
+/**
+ * Entrada a una pantalla. `extra`: «feature» (la destacada, una por pantalla), «tile» (baldosa de una rejilla), «tile
+ * wide» (baldosa a lo ancho) o «list-row» (fila de lista con flecha, sin tarjeta).
+ */
 const navCard = (key, title, sub, extra = '') => h('button', { class: `card ${extra}`.trim(), type: 'button', id: `card-${key}`, onclick: () => S.show(key) },
   h('span', { class: 'card-icon' }, icon(...ICONS[PANEL_ICON[key] ?? key])),
-  h('span', {}, h('span', { class: 'card-title' }, title), sub ? h('span', { class: 'card-sub' }, sub) : null));
+  h('span', { class: 'card-text' }, h('span', { class: 'card-title' }, title), sub ? h('span', { class: 'card-sub' }, sub) : null),
+  extra.includes('list-row') ? h('span', { class: 'card-chevron', 'aria-hidden': 'true' }, icon(...ICONS.chevron)) : null);
 
 function discoverPanel() {
   return h('section', { class: 'panel', id: 'panel-discover', hidden: true },
@@ -3566,16 +3597,17 @@ function discoverPanel() {
     h('p', { class: 'lead' }, t('discoverLead')),
     // En escritorio, los dos grupos lado a lado: llenan el ancho de la página como Inicio y Más.
     h('div', { class: 'card-groups' },
+      // Novedades, la entrada destacada; «Más de tus álbumes», una baldosa a lo ancho; «Tu música», dos baldosas.
       h('div', { class: 'card-group' },
         h('h2', {}, t('discoverNew')),
-        h('div', { class: 'cards' },
-          navCard('new', t('newTitle'), t('cardNewSub')),
-          navCard('explore', t('exploreTitle'), t('cardExploreSub')))),
+        h('div', { class: 'cards tiles' },
+          navCard('new', t('newTitle'), t('cardNewSub'), 'feature'),
+          navCard('explore', t('exploreTitle'), t('cardExploreSub'), 'tile wide'))),
       h('div', { class: 'card-group' },
         h('h2', {}, t('discoverYours')),
-        h('div', { class: 'cards' },
-          navCard('forgotten', t('forgottenTitle'), t('cardForgottenSub')),
-          navCard('summary', t('summaryTitle'), t('cardSummarySub'))))),
+        h('div', { class: 'cards tiles' },
+          navCard('forgotten', t('forgottenTitle'), t('cardForgottenSub'), 'tile'),
+          navCard('summary', t('summaryTitle'), t('cardSummarySub'), 'tile')))),
     h('p', { class: 'muted small discover-note' }, t('discoverNote')));
 }
 
@@ -3596,19 +3628,20 @@ function morePanel() {
     h('h2', { class: 'tool-title' }, t('tabMore')),
     h('h2', {}, t('moreWhy')),
     h('div', { class: 'cards' }, proof),
+    // Las herramientas, baldosas compactas en rejilla; la cuenta y la app, filas de lista sin tarjeta.
     h('h2', {}, t('moreTools')),
-    h('div', { class: 'cards' },
-      navCard('sort', t('tabSort'), t('cardSortSub')),
-      navCard('dups', t('tabDups'), t('cardDupsSub')),
-      navCard('split', t('splitTitle'), t('cardSplitSub')),
-      navCard('snap', t('snapTitle'), t('cardSnapSub')),
-      navCard('orphans', t('orphansTitle'), t('cardOrphansSub')),
-      navCard('backup', t('tabBackup'), t('cardBackupSub'))),
+    h('div', { class: 'cards tiles' },
+      navCard('sort', t('tabSort'), t('cardSortSub'), 'tile'),
+      navCard('dups', t('tabDups'), t('cardDupsSub'), 'tile'),
+      navCard('split', t('splitTitle'), t('cardSplitSub'), 'tile'),
+      navCard('snap', t('snapTitle'), t('cardSnapSub'), 'tile'),
+      navCard('orphans', t('orphansTitle'), t('cardOrphansSub'), 'tile'),
+      navCard('backup', t('tabBackup'), t('cardBackupSub'), 'tile')),
     h('h2', {}, t('moreAccount')),
-    h('div', { class: 'cards' },
-      navCard('pin', t('pinTitle'), t('cardPinSub')),
-      navCard('settings', t('settings'), t('cardSettingsSub')),
-      navCard('diag', t('diagTitle2'), t('cardDiagSub'))));
+    h('div', { class: 'cards rows' },
+      navCard('pin', t('pinTitle'), t('cardPinSub'), 'list-row'),
+      navCard('settings', t('settings'), t('cardSettingsSub'), 'list-row'),
+      navCard('diag', t('diagTitle2'), t('cardDiagSub'), 'list-row')));
 }
 
 /** «hoy, 18:30», «ayer, 09:10» o «12 nov, 18:30». */

@@ -4,8 +4,10 @@
    --control es el borde de campos y controles (≥ 3:1 contra --bg, --surface y --surface-2).
    --line es el borde de las superficies (tarjetas, paneles); --label, el gris de los rótulos mono «// SECCIÓN».
    Debajo de los colores, los papeles que cambian de un tema a otro (sin colores nuevos, solo var() y mezclas):
-   --link (texto de enlaces y botones fantasma), --sel-* (lo elegido: pastilla, segmento, ejemplo, pestaña),
-   --row-sel (fila marcada), --icon-* (cuadro de los iconos de tarjeta), --lift (sombra dura de lo destacado). */
+   --link (texto de enlaces y botones fantasma), --sel-* (lo elegido: pastilla, segmento, ejemplo, pestaña; un tinte de
+   lima sobre la superficie con borde de 2 px, igual en los dos temas), --row-sel (fila marcada), --icon-* (baldosa
+   neutra de los iconos de tarjeta), --lift (sombra dura de lo destacado). El relleno lima sólido es solo del botón
+   principal y de la entrada destacada (.card.feature). */
 @property --tint { syntax: '<color>'; inherits: true; initial-value: #0b0b0b; }
 
 /* Tipografía autoalojada (OFL, licencias en css/fonts/). Solo el subconjunto latino: español e inglés. */
@@ -50,10 +52,10 @@
   /* Papeles (oscuro): lima como texto y selección en tinte de lima. */
   --link: var(--accent);
   --slash: var(--accent);
-  --sel-bg: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  --sel-bg: color-mix(in srgb, var(--lime) 14%, var(--surface));
   --sel-line: var(--accent);
   --sel-fg: var(--text);
-  --row-sel: color-mix(in srgb, var(--accent) 11%, transparent);
+  --row-sel: var(--sel-bg);
   --icon-bg: var(--surface-2);
   --icon-fg: var(--accent);
   --icon-line: var(--surface-2);
@@ -69,8 +71,8 @@
   --font-display: "Bricolage Grotesque", "Instrument Sans", system-ui, sans-serif;
   --font-body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  /* Escala: 12 · 14 · 16 · 18 · 22 · 28→36 · 32→44 */
-  --fs-xs: .75rem;
+  /* Escala: 13 · 14 · 16 · 18 · 22 · 28→36 · 32→44 (nada de lo que se lee baja de 13 px) */
+  --fs-xs: .8125rem;
   --fs-s: .875rem;
   --fs-m: 1rem;
   --fs-l: 1.125rem;
@@ -94,6 +96,10 @@
   --radius: var(--r-3);
   /* Medidas */
   --tab-h: 64px;
+  /* Lo que ocupa el bloque fijo de abajo en el móvil: las pestañas y, en Barajar, su barra de acción (--cta-h, la altura
+     real que mide la app). Todo lo que flota o se reserva abajo se calcula con --dock. */
+  --cta-h: 0px;
+  --dock: calc(var(--tab-h) + env(safe-area-inset-bottom) + var(--cta-h));
   --top-h: 60px;
   --work: 70rem;
   --read: 44rem;
@@ -105,11 +111,11 @@
   --lime: #c6ff3d; --on-lime: #0b0b0b; --edge: #0b0b0b;
   --danger: #b42318; --focus: #3d6b00; --cover-line: rgba(11, 11, 11, .12);
   --shadow: 0 12px 32px rgba(17, 17, 17, .12); --tint-mix: 14%;
-  /* Papeles (claro): texto en tinta, la lima como relleno con texto negro, bordes de tinta y sombra dura. */
+  /* Papeles (claro): texto en tinta, lo elegido en tinte de lima con borde de tinta, bordes de tinta y sombra dura. */
   --link: var(--text); --slash: var(--accent);
-  --sel-bg: var(--lime); --sel-line: var(--line); --sel-fg: var(--on-lime);
-  --row-sel: color-mix(in srgb, var(--lime) 55%, var(--surface));
-  --icon-bg: var(--lime); --icon-fg: var(--on-lime); --icon-line: var(--line);
+  --sel-bg: color-mix(in srgb, var(--lime) 32%, var(--surface)); --sel-line: var(--line); --sel-fg: var(--text);
+  --row-sel: var(--sel-bg);
+  --icon-bg: var(--surface-2); --icon-fg: var(--accent); --icon-line: var(--surface-2);
   --lift: 3px 3px 0 var(--edge); --mark-bg: var(--lime); --mark-fg: var(--on-lime); --card-bw: 1.5px; --feature-line: var(--line);
   --bar: var(--lime); --bar-line: var(--line);
   color-scheme: light;
@@ -121,11 +127,11 @@
     --lime: #c6ff3d; --on-lime: #0b0b0b; --edge: #0b0b0b;
     --danger: #b42318; --focus: #3d6b00; --cover-line: rgba(11, 11, 11, .12);
     --shadow: 0 12px 32px rgba(17, 17, 17, .12); --tint-mix: 14%;
-    /* Papeles (claro): texto en tinta, la lima como relleno con texto negro, bordes de tinta y sombra dura. */
+    /* Papeles (claro): texto en tinta, lo elegido en tinte de lima con borde de tinta, bordes de tinta y sombra dura. */
     --link: var(--text); --slash: var(--accent);
-    --sel-bg: var(--lime); --sel-line: var(--line); --sel-fg: var(--on-lime);
-    --row-sel: color-mix(in srgb, var(--lime) 55%, var(--surface));
-    --icon-bg: var(--lime); --icon-fg: var(--on-lime); --icon-line: var(--line);
+    --sel-bg: color-mix(in srgb, var(--lime) 32%, var(--surface)); --sel-line: var(--line); --sel-fg: var(--text);
+    --row-sel: var(--sel-bg);
+    --icon-bg: var(--surface-2); --icon-fg: var(--accent); --icon-line: var(--surface-2);
     --lift: 3px 3px 0 var(--edge); --mark-bg: var(--lime); --mark-fg: var(--on-lime); --card-bw: 1.5px; --feature-line: var(--line);
   --bar: var(--lime); --bar-line: var(--line);
     color-scheme: light;
@@ -184,8 +190,7 @@ strong { font-weight: 600; }
 svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------- Cabecera y navegación ---------- */
-/* El fondo translúcido va en ::before: un backdrop-filter en la propia cabecera haría de bloque contenedor de la
-   barra de pestañas (fija abajo en el móvil) y la sacaría de su sitio. */
+/* El fondo va en ::before y es opaco: lo que pasa por debajo al hacer scroll no se lee a través de la cabecera. */
 .top {
   position: sticky; top: 0; z-index: 5;
   display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--s-4);
@@ -193,8 +198,7 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 }
 .top::before {
   content: ""; position: absolute; inset: 0; z-index: -1;
-  background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--border);
+  background: var(--bg); border-bottom: 1px solid var(--border);
 }
 .top h1 { font-size: var(--fs-xl); letter-spacing: -.02em; gap: var(--s-2); }
 .top h1 img { width: 32px; height: 32px; }
@@ -203,19 +207,20 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 
 .tabs {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: grid; grid-template-columns: repeat(4, 1fr);
-  background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-  border-top: 1px solid var(--border);
+  background: var(--surface); border-top: 1px solid var(--border);
   padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 .tabs button {
-  position: relative; min-height: var(--tab-h); border: 0; background: transparent; color: var(--muted);
+  position: relative; min-height: var(--tab-h); border: 0; border-radius: var(--r-2); background: transparent; color: var(--muted);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
   font: 500 var(--fs-xs)/1.2 var(--font-body); cursor: pointer;
 }
+/* El foco, dentro del botón y con su forma: ni sobresale por encima de la barra ni se corta contra el borde. */
+.tabs button:focus-visible { outline-offset: -4px; }
 .tabs button svg { width: 22px; height: 22px; }
 .tabs button svg { box-sizing: content-box; padding: 3px 14px; border-radius: var(--r-pill); transition: background-color .15s, color .15s; }
 .tabs button[aria-current="page"] { color: var(--text); font-weight: 600; }
-.tabs button[aria-current="page"] svg { color: var(--icon-fg); background: var(--sel-bg); box-shadow: inset 0 0 0 1px var(--icon-line); }
+.tabs button[aria-current="page"] svg { color: var(--icon-fg); background: var(--sel-bg); box-shadow: inset 0 0 0 1.5px var(--sel-line); }
 @media (hover: hover) { .tabs button:hover { color: var(--text); } }
 
 /* Modo demo: una línea neutra bajo la marca (en escritorio ancho, una pastilla dentro de la cabecera). */
@@ -232,7 +237,7 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 main {
   display: flow-root; /* el margen del primer elemento no se sale de main: no se mueve al cambiar de pestaña */
   max-width: 40rem; margin: 0 auto; overflow-x: clip;
-  padding: var(--s-2) var(--s-4) calc(var(--tab-h) + env(safe-area-inset-bottom) + var(--s-6));
+  padding: var(--s-2) var(--s-4) calc(var(--dock) + var(--s-6));
 }
 main.setup { padding-top: var(--s-6); padding-bottom: var(--s-7); }
 .brand { display: flex; flex-direction: column; align-items: center; gap: var(--s-3); margin-bottom: var(--s-4); }
@@ -302,6 +307,8 @@ main.setup { padding-top: var(--s-6); padding-bottom: var(--s-7); }
   background: var(--bg); border: 1.5px solid var(--control); border-radius: var(--r-2);
 }
 .text.mono { font-family: var(--font-mono); font-size: var(--fs-m); }
+/* Ejemplo de los campos en --muted (≥ 4,5:1 en los dos temas), no el gris del navegador. */
+::placeholder { color: var(--muted); opacity: 1; }
 @media (hover: hover) {
   .text:hover, select:hover, input[type="search"]:hover, input[type="date"]:hover, input[type="number"]:hover { border-color: var(--text); }
 }
@@ -330,7 +337,7 @@ main.setup { padding-top: var(--s-6); padding-bottom: var(--s-7); }
 @media (hover: hover) { .row:hover { background: var(--surface-2); } .row:has(input:checked):hover { background: var(--row-sel); } }
 button.row { width: 100%; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; }
 .followed .cover { opacity: .75; }
-.row input { width: 22px; height: 22px; accent-color: var(--accent); flex: none; }
+.row input { width: 24px; height: 24px; margin: 0 var(--s-1); accent-color: var(--accent); flex: none; }
 .cover {
   width: 44px; height: 44px; border-radius: var(--r-1); object-fit: cover; flex: none; background: var(--surface-2);
   display: grid; place-items: center; color: var(--muted);
@@ -349,8 +356,8 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
   background: var(--surface); border: 1.5px solid var(--control); border-radius: var(--r-3); padding: var(--s-3) var(--s-4);
   transition: border-color .15s, background-color .15s;
 }
-.choice:has(input:checked) { border-color: var(--sel-line); background: var(--row-sel); box-shadow: inset 0 0 0 1px var(--sel-line); }
-.choice input, .check input { width: 22px; height: 22px; margin-top: 1px; accent-color: var(--accent); flex: none; }
+.choice:has(input:checked) { border-width: 2px; border-color: var(--sel-line); background: var(--sel-bg); padding: calc(var(--s-3) - .5px) calc(var(--s-4) - .5px); }
+.choice input, .check input { width: 24px; height: 24px; margin: 0; accent-color: var(--accent); flex: none; }
 .choice span { display: flex; flex-direction: column; flex: 1; gap: 2px; }
 .choice strong { font-weight: 600; }
 .choice small { color: var(--muted); font-size: var(--fs-s); }
@@ -372,13 +379,18 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
 .segmented { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--s-2); margin: var(--s-3) 0 var(--s-1); }
 .seg { position: relative; min-width: 0; }
 .seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.seg span {
+.seg > span {
   display: flex; align-items: center; justify-content: center; min-height: 48px; height: 100%; padding: var(--s-1) var(--s-2); text-align: center;
   border: 1.5px solid var(--control); border-radius: var(--r-2); font-weight: 600; line-height: 1.15; overflow-wrap: anywhere;
   transition: background-color .15s, color .15s, border-color .15s;
 }
-/* Seleccionado: el mismo lenguaje en toda la app (--sel-*): tinte y borde de lima en oscuro, relleno lima en claro. */
-.seg input:checked + span { background: var(--sel-bg); border-color: var(--sel-line); color: var(--sel-fg); box-shadow: inset 0 0 0 1px var(--sel-line); }
+/* Seleccionado: el mismo lenguaje en toda la app y en los dos temas (--sel-*): tinte de lima sobre la superficie, borde
+   de 2 px (lima en oscuro, tinta en claro) y la marca ✓ (.sel-mark), que no depende del color. */
+.seg input:checked + span { background: var(--sel-bg); border-width: 2px; border-color: var(--sel-line); color: var(--sel-fg); }
+.sel-mark { display: none; flex: none; }
+.sel-mark svg { width: 16px; height: 16px; stroke-width: 3; color: var(--icon-fg); }
+.seg > span { gap: var(--s-1); }
+.seg input:checked + span > .sel-mark { display: inline-grid; }
 .seg input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
 @media (hover: hover) { .seg input:not(:checked):hover + span { border-color: var(--text); } }
 
@@ -560,7 +572,7 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
 
 .update-banner {
   position: fixed; z-index: 20; left: var(--s-4); right: var(--s-4);
-  bottom: calc(var(--tab-h) + env(safe-area-inset-bottom) + var(--s-3));
+  bottom: calc(var(--dock) + var(--s-3));
   display: flex; align-items: center; justify-content: space-between; gap: var(--s-3);
   max-width: 38rem; margin: 0 auto; padding: var(--s-2) var(--s-3) var(--s-2) var(--s-4);
   background: var(--surface); border: var(--card-bw) solid var(--line); border-radius: var(--r-3); box-shadow: var(--shadow);
@@ -592,13 +604,16 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
 
 /* Aviso flotante (errores que no son de una pantalla) */
 .toast {
-  position: fixed; left: var(--s-4); right: var(--s-4); bottom: calc(env(safe-area-inset-bottom) + var(--tab-h) + var(--s-4)); z-index: 30;
+  position: fixed; left: var(--s-4); right: var(--s-4); bottom: calc(var(--dock) + var(--s-4)); z-index: 30;
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); padding: var(--s-3) var(--s-4); border-radius: var(--r-3);
   background: var(--surface); border: var(--card-bw) solid var(--line); box-shadow: var(--shadow); max-width: 38rem; margin: 0 auto;
 }
 .toast p { flex: 1 1 100%; margin: 0; }
 
-/* ---------- Tarjetas de navegación (Descubrir, Más) ---------- */
+/* ---------- Tarjetas de navegación (Descubrir, Más) ----------
+   Tres pesos: la entrada destacada (.feature, una por pantalla, con el icono en lima sólido), baldosas compactas en
+   rejilla (.tile; .tile.wide a lo ancho) y filas de lista sin tarjeta (.list-row, con flecha). Los iconos, en una
+   baldosa neutra con el icono en el acento del tema (--icon-*), como las mezclas de Inicio. */
 .cards { display: grid; gap: var(--s-3); margin-top: var(--s-3); }
 .card {
   display: flex; align-items: center; gap: var(--s-4); width: 100%; min-height: 76px; padding: var(--s-4); text-align: left;
@@ -612,14 +627,43 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
   background: var(--icon-bg); color: var(--icon-fg); border: 1.5px solid var(--icon-line);
 }
 .card-icon svg { width: 22px; height: 22px; }
+.card-text { display: block; min-width: 0; }
 .card-title { display: block; font: 600 var(--fs-l)/1.25 var(--font-display); letter-spacing: -.01em; }
 .card-sub { display: block; margin-top: 2px; font-size: var(--fs-s); color: var(--muted); }
-.card.feature { grid-column: 1 / -1; border-color: var(--feature-line); box-shadow: var(--lift); width: calc(100% - 3px); }
+.card.feature { grid-column: 1 / -1; min-height: 112px; padding: var(--s-5) var(--s-4); border-color: var(--feature-line); box-shadow: var(--lift); width: calc(100% - 3px); }
+.card.feature .card-icon { width: 48px; height: 48px; background: var(--lime); color: var(--on-lime); border-color: var(--on-lime); }
+.card.feature .card-icon svg { width: 26px; height: 26px; }
+.card.feature .card-title { font-size: var(--fs-xl); }
 /* Miniatura decorativa de la prueba: diez barras casi iguales a la derecha de la tarjeta destacada. */
 .proof-mini { flex: none; margin-left: auto; display: flex; align-items: flex-end; gap: 2px; width: 64px; height: 36px; border-bottom: 1px solid var(--control); }
 .proof-mini span { flex: 1; height: var(--v); background: var(--bar); box-shadow: inset 0 0 0 1px var(--bar-line); border-radius: 2px 2px 0 0; }
-.card-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
-.card-pair .card { flex-direction: column; align-items: flex-start; min-height: 132px; }
+.cards.tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* Baldosas: dos por fila en el móvil; icono y nombre en una línea y la explicación debajo. */
+.card.tile {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; align-content: start; gap: var(--s-2) 10px;
+  min-height: 0; padding: var(--s-3) var(--s-3) var(--s-4);
+}
+.card.tile .card-text { display: contents; }
+.card.tile .card-icon { width: 36px; height: 36px; }
+.card.tile .card-icon svg { width: 20px; height: 20px; }
+.card.tile .card-title { font-size: var(--fs-m); line-height: 1.25; overflow-wrap: anywhere; }
+.card.tile .card-sub { grid-column: 1 / -1; margin: 0; }
+.card.tile.wide { grid-column: 1 / -1; display: flex; gap: var(--s-4); align-items: center; padding: var(--s-4); }
+.card.tile.wide .card-text { display: block; }
+.card.tile.wide .card-sub { margin-top: 2px; }
+/* Filas de lista: sin superficie ni borde propio, separadas por una línea; icono, texto y flecha. */
+.cards.rows { gap: 0; border-top: 1px solid var(--border); }
+.card.list-row {
+  gap: var(--s-3); min-height: 64px; padding: var(--s-3) var(--s-1) var(--s-3) var(--s-2); background: transparent;
+  border: 0; border-bottom: 1px solid var(--border); border-radius: 0;
+}
+.card.list-row .card-icon { width: 32px; height: 32px; background: transparent; border-color: transparent; }
+.card.list-row .card-title { font: 600 var(--fs-m)/1.3 var(--font-body); letter-spacing: 0; }
+.card-chevron { flex: none; margin-left: auto; display: grid; color: var(--muted); }
+.card-chevron svg { width: 20px; height: 20px; }
+.card.list-row:focus-visible { outline-offset: -3px; border-radius: var(--r-2); }
+.card.list-row:active { scale: 1; background: var(--surface-2); }
+@media (hover: hover) { .card.list-row:hover { background: var(--surface-2); box-shadow: none; } }
 
 /* ---------- Inicio ---------- */
 .home { display: grid; gap: var(--s-4); margin-top: var(--s-4); }
@@ -658,7 +702,6 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
 .mix-row + .mix-row { margin-top: calc(-1 * var(--s-1)); }
 .mix-row .mix-main { flex: 1; min-width: 0; min-height: 80px; gap: var(--s-3); border: 0; background: transparent; padding: var(--s-3) var(--s-2) var(--s-3) var(--s-4); }
 .mix-text { flex: 1; min-width: 0; }
-.mix-row .card-icon { background: var(--surface-2); color: var(--accent); border-color: var(--surface-2); }
 .mix-row .card-sub { overflow-wrap: anywhere; }
 .mix-play {
   flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r-pill);
@@ -696,7 +739,7 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
   }
 }
 @supports not (position-area: block-end) {
-  .mix-menu { position: fixed; inset: auto var(--s-4) calc(var(--tab-h) + env(safe-area-inset-bottom) + var(--s-3)); width: auto; max-width: 30rem; margin: 0 auto; }
+  .mix-menu { position: fixed; inset: auto var(--s-4) calc(var(--dock) + var(--s-3)); width: auto; max-width: 30rem; margin: 0 auto; }
 }
 
 .empty { margin-top: var(--s-5); padding: var(--s-5) var(--s-4); background: var(--surface); border: var(--card-bw) solid var(--line); border-radius: var(--r-3); text-align: center; }
@@ -759,7 +802,7 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
 .ref-key::before { content: ""; width: 20px; border-top: 2px dashed var(--text); }
 /* Ejes a 13-14 px con rótulos explícitos: «Veces que salió primera» arriba y «Canción» debajo. */
 .plot { display: grid; grid-template-columns: auto 1fr; column-gap: var(--s-2); }
-.axis-title { grid-column: 1 / -1; margin-bottom: var(--s-2); font: 500 var(--fs-s)/1.3 var(--font-body); color: var(--muted); }
+.axis-title { grid-column: 1 / -1; margin-bottom: var(--s-4); font: 500 var(--fs-s)/1.3 var(--font-body); color: var(--muted); }
 .axis-title.x { grid-column: 2; margin: var(--s-1) 0 0; text-align: center; }
 .axis { position: relative; height: 112px; min-width: 2.75rem; font: 500 .8125rem/1 var(--font-mono); color: var(--muted); }
 .axis span { position: absolute; right: 0; bottom: var(--at); translate: 0 50%; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -771,7 +814,7 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
   .proof-chart { padding: var(--s-2) var(--s-3) var(--s-3); }
   .proof-chart figcaption { margin-bottom: var(--s-1); }
   .proof-chart figcaption strong { font-size: var(--fs-m); }
-  .proof-chart .axis-title { margin-bottom: var(--s-1); }
+  .proof-chart .axis-title { margin-bottom: var(--s-3); }
   .proof-chart .axis, .proof-chart .bars { height: 64px; }
   .proof-chart .bar-labels { line-height: 1.5; }
 }
@@ -835,7 +878,7 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
 .show-all { width: 100%; margin-top: var(--s-2); }
 /* Canción quitada: «Deshacer» se queda a la vista (fija abajo) mientras recorres la lista. */
 .removed-bar {
-  position: sticky; z-index: 3; bottom: calc(var(--tab-h) + env(safe-area-inset-bottom) + var(--s-2));
+  position: sticky; z-index: 3; bottom: calc(var(--dock) + var(--s-2));
   display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin-top: var(--s-2);
   padding: var(--s-2) var(--s-2) var(--s-2) var(--s-4); border: var(--card-bw) solid var(--line); border-radius: var(--r-3);
   background: color-mix(in srgb, var(--surface) 96%, transparent); box-shadow: var(--shadow);
@@ -904,9 +947,13 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
 }
 .preset:active { scale: .96; }
 .preset svg { color: var(--accent); margin-bottom: 2px; }
-.preset[aria-pressed="true"] { border-color: var(--sel-line); background: var(--sel-bg); color: var(--sel-fg); box-shadow: inset 0 0 0 1px var(--sel-line); }
+.preset { position: relative; }
+.preset[aria-pressed="true"] { border-width: 2px; border-color: var(--sel-line); background: var(--sel-bg); color: var(--sel-fg); padding: calc(var(--s-2) - .5px) calc(var(--s-1) - .5px); }
 .preset[aria-pressed="true"] svg { color: var(--icon-fg); }
 .preset[aria-pressed="true"] .preset-min { color: var(--sel-fg); }
+.preset .sel-mark { position: absolute; top: 5px; right: 5px; }
+.preset[aria-pressed="true"] .sel-mark { display: grid; }
+.preset .sel-mark svg { margin: 0; }
 .preset:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 @media (hover: hover) { .preset:not([aria-pressed="true"]):hover { border-color: var(--text); } }
 .preset-name { font-weight: 600; font-size: var(--fs-s); }
@@ -915,20 +962,36 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
 .slider-head { display: flex; justify-content: space-between; align-items: baseline; font-weight: 600; }
 .slider-head output { font: 700 var(--fs-xl)/1 var(--font-display); color: var(--accent); font-variant-numeric: tabular-nums; }
 #sh-slider { width: 100%; min-height: 44px; accent-color: var(--accent); }
-/* Barra de acción de Barajar: el resumen de lo elegido y el botón, siempre juntos. En el móvil se queda fija encima de las
-   pestañas mientras recorres la lista (sticky dentro de la pantalla: al llegar a su sitio vuelve a su lugar). */
+/* Barra de acción de Barajar: lo elegido, el destino y el botón, siempre juntos. En escritorio, una tarjeta en la
+   columna de opciones; en el móvil, fija y pegada encima de las pestañas (ver abajo). */
 .shuffle-cta { display: grid; gap: var(--s-1); margin-top: var(--s-5); }
 .shuffle-cta .btn.big { margin-top: var(--s-1); }
+.cta-skip { margin: 0; font-size: var(--fs-s); color: var(--muted); }
 @media (width < 1024px) {
-  html { scroll-padding-bottom: calc(var(--tab-h) + env(safe-area-inset-bottom) + 12rem); }
-  /* Las opciones se integran en la pantalla para que la barra se quede fija mientras se ve la lista. */
+  html { scroll-padding-bottom: calc(var(--dock) + var(--s-4)); }
+  /* Las opciones se integran en la pantalla: el destino y «Más opciones» siguen a la lista. */
   .shuffle-opts { display: contents; }
+  /* Pestañas y acción, un solo bloque fijo: la barra se apoya justo encima de las pestañas, con su misma superficie
+     y una sola línea arriba (las pestañas pierden la suya). Compacta (≤ 112 px): dos líneas cortas de resumen con
+     «Cambiar» al lado y el botón, a 8 px de las pestañas. La app mide su altura real en --cta-h y reserva ese sitio. */
   .shuffle-cta {
-    position: sticky; z-index: 4; bottom: calc(var(--tab-h) + env(safe-area-inset-bottom) + var(--s-2));
-    padding: var(--s-3); border: var(--card-bw) solid var(--line); border-radius: var(--r-3); box-shadow: var(--shadow);
-    background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    position: fixed; z-index: 10; left: 0; right: 0; bottom: calc(var(--tab-h) + env(safe-area-inset-bottom) + 1px);
+    margin: 0; padding: 6px max(var(--s-4), calc((100% - 40rem) / 2 + var(--s-4)), env(safe-area-inset-right)) var(--s-2)
+      max(var(--s-4), calc((100% - 40rem) / 2 + var(--s-4)), env(safe-area-inset-left));
+    grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s-2); row-gap: 0; align-items: center;
+    background: var(--surface); border-top: 1px solid var(--border);
   }
-  .shuffle-cta .btn.big { min-height: 52px; }
+  :root.has-dock .tabs { border-top-color: transparent; }
+  .shuffle-cta .dest-line { display: contents; }
+  .shuffle-cta .cta-summary, .shuffle-cta .dest-line p {
+    grid-column: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.35;
+  }
+  .shuffle-cta .cta-summary { grid-row: 1; align-self: end; }
+  .shuffle-cta .dest-line p { grid-row: 2; align-self: start; font-size: var(--fs-s); }
+  .shuffle-cta .dest-note { white-space: normal; }
+  .shuffle-cta #dest-change { grid-column: 2; grid-row: 1 / span 2; margin-right: calc(-1 * var(--s-2)); }
+  .shuffle-cta .cta-skip { grid-column: 1 / -1; grid-row: 3; padding-top: var(--s-1); }
+  .shuffle-cta .btn.big { grid-column: 1 / -1; grid-row: 4; min-height: 48px; margin-top: var(--s-1); }
 }
 
 /* ---------- Carga, transiciones ---------- */
@@ -1015,23 +1078,30 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
   .tabs button { flex-direction: row; gap: var(--s-2); min-height: 44px; padding: 0 var(--s-3); border-radius: var(--r-pill); font-size: var(--fs-s); }
   .tabs button svg { width: 20px; height: 20px; padding: 0; background: none; }
   .tabs button[aria-current="page"] svg { background: none; box-shadow: none; }
-  /* La pestaña activa, una pastilla: tinte de lima en oscuro, lima con borde de tinta en claro. */
-  .tabs button[aria-current="page"] { background: var(--sel-bg); color: var(--sel-fg); box-shadow: inset 0 0 0 1.5px var(--icon-line); }
+  /* La pestaña activa, una pastilla con el estado elegido de siempre: tinte de lima y borde de 2 px. */
+  .tabs button[aria-current="page"] { background: var(--sel-bg); color: var(--sel-fg); box-shadow: inset 0 0 0 2px var(--sel-line); }
+  .tabs button:focus-visible { outline-offset: 2px; border-radius: var(--r-pill); }
   @media (hover: hover) { .tabs button:not([aria-current="page"]):hover { background: var(--surface-2); } }
   .top #demo-connect { order: 3; }
 
   main { max-width: calc(var(--work) + 2 * var(--s-6)); padding: var(--s-5) var(--s-6) var(--s-8); }
   main.setup { max-width: calc(var(--read) + 2 * var(--s-6)); padding-top: var(--s-7); }
   /* Alta: el mismo ancho de página que la app; el texto y la elección a la izquierda y la muestra a la derecha. */
+  /* Centrado en vertical en la primera pantalla; la muestra, a la derecha y a la escala del texto. */
   main.setup-home {
-    max-width: calc(var(--work) + 2 * var(--s-6)); display: grid; align-items: start;
-    grid-template-columns: minmax(0, 38rem) minmax(0, 1fr); column-gap: var(--s-8);
+    max-width: calc(var(--work) + 2 * var(--s-6)); min-height: 100dvh; display: grid; align-items: start; align-content: center;
+    grid-template-columns: minmax(0, 36rem) minmax(0, 1fr); column-gap: var(--s-8); padding-block: var(--s-7);
   }
   main.setup-home > * { grid-column: 1; }
-  main.setup-home > .setup-preview { grid-column: 2; grid-row: 2 / span 5; align-self: center; margin: 0; padding-left: 132px; }
-  .setup-home .sp-deck { top: var(--s-5); }
-  .setup-home .sp-card { width: 112px; height: 112px; }
-  .setup-home .sp-result { max-width: 22rem; padding: var(--s-4); }
+  main.setup-home > .setup-preview { grid-column: 2; grid-row: 1 / span 6; align-self: center; margin: 0; padding-left: 156px; }
+  .setup-home .sp-deck { top: var(--s-5); width: 168px; height: 168px; }
+  .setup-home .sp-card { width: 136px; height: 136px; }
+  .setup-home .sp-result { max-width: 26rem; padding: var(--s-5); }
+  .setup-home .sp-head { gap: var(--s-4); padding-bottom: var(--s-3); }
+  .setup-home .sp-cover { width: 56px; height: 56px; }
+  .setup-home .sp-tracks { gap: var(--s-3); margin-top: var(--s-3); }
+  .setup-home .sp-thumb { width: 36px; height: 36px; }
+  .setup-home .sp-go { width: 40px; height: 40px; }
   /* Un solo borde izquierdo en todas las pantallas: el de la cabecera. Las de una tarea usan una columna de lectura
      (--read) alineada a la izquierda, no centrada; Inicio, Barajar, Descubrir y Más usan todo el ancho. */
   .panel { max-width: var(--read); margin-inline: 0; }
@@ -1044,22 +1114,37 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
   .sheet-backdrop { align-items: center; padding: var(--s-5); }
   .sheet { max-width: 34rem; border-radius: var(--r-3); padding: var(--s-5); }
 
-  /* Inicio: tu última baraja a la izquierda; mezclas guardadas a la derecha. */
-  .home { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--s-6); align-items: start; margin-top: var(--s-2); }
-  .again { padding: var(--s-6); gap: var(--s-6); }
-  .again-cover { width: 128px; height: 128px; }
+  /* Inicio: rejilla 7/5. A la izquierda, tu última baraja en grande (la carátula manda); a la derecha, las mezclas. */
+  .home { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--s-6); align-items: start; margin-top: var(--s-2); }
+  .again {
+    grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 1fr auto; gap: var(--s-5) var(--s-6); padding: var(--s-6);
+    min-height: min(24rem, calc(100dvh - var(--top-h) - 8rem));
+  }
+  .again-head { display: contents; }
+  .again-cover { grid-row: 1 / -1; align-self: center; width: clamp(200px, 19vw, 272px); height: clamp(200px, 19vw, 272px); }
+  .again-text { align-self: center; }
+  .again-actions { grid-column: 2; align-self: end; }
+  .welcome { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; align-content: center; min-height: 0; }
   .mix-row .mix-main { min-height: 96px; }
   .again-name { font-size: 2.25rem; }
   .home-side > h2:first-child { margin-top: 0; }
 
-  /* Descubrir y Más: rejilla. En Descubrir, los dos grupos lado a lado. */
-  #panel-discover .cards, #panel-more .cards { grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: var(--s-4); }
-  .card-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-4); }
-  .card-groups .cards { grid-template-columns: minmax(0, 1fr); }
-  #panel-discover .card-groups .card { min-height: 112px; }
+  /* Descubrir: los dos grupos lado a lado, a la misma altura. Más: herramientas en tres columnas y la cuenta en filas
+     de tres. */
+  .card-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-5); }
+  .card-group { display: grid; grid-template-rows: auto 1fr; }
+  .card-group .cards { align-content: stretch; }
+  #panel-discover .card-group .cards { grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; }
   .discover-note { margin-top: var(--s-4); }
-  #panel-discover .card, #panel-more .card { min-height: 96px; align-items: flex-start; padding: var(--s-5); }
   #panel-discover > .lead { margin-bottom: var(--s-2); }
+  .card.feature { padding: var(--s-5); min-height: 128px; }
+  #panel-more .cards.tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); }
+  .card.tile { display: flex; align-items: flex-start; gap: var(--s-4); padding: var(--s-5); }
+  .card.tile .card-text { display: block; }
+  .card.tile .card-icon { width: 40px; height: 40px; }
+  .card.tile .card-title { font-size: var(--fs-l); }
+  .card.tile .card-sub { margin-top: 2px; }
+  .cards.rows { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s-5); }
 
   /* Barajar: el modo arriba a todo el ancho; debajo, la biblioteca a la izquierda y, a la derecha (fija al hacer
      scroll), lo mismo que la barra del móvil: lo elegido, el destino en una línea, el botón y «Más opciones». */
@@ -1071,9 +1156,9 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
   .shuffle-cta { margin-top: var(--s-4); padding: var(--s-4); background: var(--surface); border: var(--card-bw) solid var(--line); border-radius: var(--r-3); box-shadow: var(--lift); margin-right: 3px; }
   #panel-shuffle > .tool-title, #panel-shuffle .lead { max-width: var(--read); }
 
-  /* Tu resumen: controles y acciones a la izquierda, la tarjeta a la derecha. */
+  /* Tu resumen: a todo el ancho; controles y acciones a la izquierda, la tarjeta (≥ 380 px) centrada a la derecha. */
   #panel-summary {
-    max-width: 54rem; display: grid; grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); column-gap: var(--s-7);
+    max-width: none; display: grid; grid-template-columns: minmax(0, 28rem) minmax(0, 1fr); column-gap: var(--s-7);
     grid-template-rows: auto auto auto auto 1fr; align-items: start;
   }
   #panel-summary > :not(.summary-controls, .summary-out) { grid-column: 1 / -1; }
@@ -1081,6 +1166,12 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
   #panel-summary .summary-out { display: contents; }
   #panel-summary .summary-card { grid-column: 2; grid-row: 4 / span 2; position: sticky; top: calc(var(--top-h) + var(--s-5)); }
   #panel-summary .summary-actions { grid-column: 1; grid-row: 5; }
+  #panel-summary > .tool-title, #panel-summary > .lead { max-width: var(--read); }
+  .summary-preview { width: min(400px, 100%); }
+  /* ¿Es aleatorio de verdad?: los dos gráficos al 50 % del ancho completo; el texto, en columna de lectura. */
+  #panel-proof { max-width: none; }
+  #panel-proof > :not(.proof-charts) { max-width: var(--read); }
+  #panel-proof .proof-charts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); }
   .proof-chart .axis, .proof-chart .bars { height: 150px; }
 
   .result-head .reshuffle { margin-top: var(--s-3); }

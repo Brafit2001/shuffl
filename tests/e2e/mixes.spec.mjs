@@ -58,7 +58,7 @@ test('toda la biblioteca: resumen, salta las de otros y no se lee a sí misma', 
   page.on('request', (r) => requested.push(r.url()));
   await page.locator('#select-library').click();
   await expect(page.locator('#selection-info')).toContainText('4 playlists · 268 canciones');
-  await expect(page.locator('#selection-info')).toContainText('Se saltan 1 playlists de otras personas');
+  await expect(page.locator('#library-skipped')).toContainText('Se saltan 1 playlists de otras personas');
   await page.locator('#shuffle-go').click();
   await expect(page.locator('#panel-shuffle .result-kicker')).toContainText('Listo');
   await idle(page);
