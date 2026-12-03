@@ -76,7 +76,6 @@ function icon(...paths) {
 }
 
 const ICONS = {
-  snap: ['M4 7h3l2-3h6l2 3h3v13H4Z', 'M12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8'],
   orphans: ['M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z'],
   split: ['M12 3v18', 'M3 8l4 4-4 4', 'M21 8l-4 4 4 4'],
   edit: ['M12 20h9', 'M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z'],
@@ -90,13 +89,15 @@ const ICONS = {
   dups: ['M9 9h11a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2z', 'M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1'],
   backup: ['M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4', 'm7 10 5 5 5-5', 'M12 15V3'],
   discover: ['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18', 'm15.5 8.5-2 5-5 2 2-5Z'],
-  compass: ['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18', 'm15.5 8.5-2 5-5 2 2-5Z'],
   more: ['M4 6h16', 'M4 12h16', 'M4 18h16'],
   spark: ['M12 3v4', 'M12 17v4', 'M3 12h4', 'M17 12h4', 'm6 6 2.5 2.5', 'm15.5 15.5 2.5 2.5', 'm6 18 2.5-2.5', 'm15.5 8.5 2.5-2.5'],
   calendar: ['M4 6h16v15H4Z', 'M4 10h16', 'M8 3v4', 'M16 3v4'],
   clock: ['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18', 'M12 7v5l3 2'],
   trophy: ['M8 4h8v5a4 4 0 0 1-8 0Z', 'M8 6H4a3 3 0 0 0 4 4', 'M16 6h4a3 3 0 0 1-4 4', 'M12 13v4', 'M8 21h8', 'M10 17h4v4h-4Z'],
   album: ['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18', 'M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4'],
+  // Ronda 6, un concepto por icono: imagen (Tu top en una imagen) y capas (una mezcla de varias playlists).
+  image: ['M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z', 'm4 16 4.5-4.5 4 4L15 13l5 5', 'M15 7.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3'],
+  layers: ['m12 2 10 5-10 5L2 7Z', 'm2 12 10 5 10-5', 'm2 17 10 5 10-5'],
   pin: ['M12 17v5', 'M9 4h6l-1 6 3 3H7l3-3Z'],
   diag: ['M3 12h4l3-8 4 16 3-8h4'],
   settings: ['M4 21v-7', 'M4 10V3', 'M12 21v-9', 'M12 8V3', 'M20 21v-5', 'M20 12V3', 'M1 14h6', 'M9 8h6', 'M17 16h6'],
@@ -116,6 +117,7 @@ const ICONS = {
   custom: ['M4 21v-7', 'M4 10V3', 'M12 21v-9', 'M12 8V3', 'M20 21v-5', 'M20 12V3', 'M1 14h6', 'M9 8h6', 'M17 16h6'],
   shake: ['M9 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z', 'M11.5 17.5h1', 'M3.5 9v6', 'M20.5 9v6'],
   dots: ['M5 12h.01', 'M12 12h.01', 'M19 12h.01'],
+  close: ['M18 6 6 18', 'm6 6 12 12'],
   expand: ['M15 3h6v6', 'M9 21H3v-6', 'M21 3l-7 7', 'M3 21l7-7'],
 };
 
@@ -783,6 +785,8 @@ function createPicker({ multi, disabledReason, onChange, compact = 0, onShowSele
     const none = q !== '' && rows.length > 0 && n === 0;
     emptyMsg.textContent = none ? t('pickerNoMatch', { q: search.value.trim() }) : '';
     clearBtn.hidden = !none;
+    // Sin resultados ya está «Borrar búsqueda» junto al motivo: la × del campo sobra.
+    searchX.hidden = search.value === '' || none;
     // Lo elegido sigue valiendo aunque la búsqueda lo esconda: se dice junto a «Borrar búsqueda» (con «Ver» si son varias).
     const sel = none ? picker.getSelected() : [];
     keptBox.hidden = !sel.length;
@@ -798,6 +802,13 @@ function createPicker({ multi, disabledReason, onChange, compact = 0, onShowSele
     }
   }
   const search = h('input', { type: 'search', class: 'search', id: searchId, placeholder: t('search'), oninput: () => filter() });
+  // Borrar lo escrito: un botón propio de 44 px dentro del campo (la × del navegador, azul, se oculta en CSS).
+  const searchX = h('button', { class: 'search-x', type: 'button', hidden: true, 'aria-label': t('pickerClear'), onclick: () => {
+    search.value = '';
+    filter();
+    search.focus();
+  } }, icon(...ICONS.close));
+  const searchField = h('div', { class: 'search-field' }, search, searchX);
   const emptyMsg = h('p', { class: 'picker-empty-msg', id: `${group}-empty`, role: 'status' });
   const clearBtn = h('button', { class: 'btn small ghost', type: 'button', id: `${group}-clear`, hidden: true, onclick: () => {
     search.value = '';
@@ -835,9 +846,9 @@ function createPicker({ multi, disabledReason, onChange, compact = 0, onShowSele
   }
 
   const picker = {
-    el: h('div', { class: 'picker-wrap' }, h('label', { class: compact ? 'search-label visually-hidden' : 'search-label', for: searchId }, t('searchLabel')), search, empty, list, more, spotifyAttribution()),
+    el: h('div', { class: 'picker-wrap' }, h('label', { class: compact ? 'search-label visually-hidden' : 'search-label', for: searchId }, t('searchLabel')), searchField, empty, list, more, spotifyAttribution()),
     /** Hueco para una acción pequeña al lado del buscador (Barajar: «Elige por mí»). */
-    addBeside(el) { const row = h('div', { class: 'search-row' }); search.replaceWith(row); row.append(search, el); },
+    addBeside(el) { const row = h('div', { class: 'search-row' }); searchField.replaceWith(row); row.append(searchField, el); },
     getSelected: () => S.playlists.filter((p) => selected.has(p.id)),
     /** Sustituye la selección por las playlists de `ids` que se puedan elegir. Devuelve cuántas quedaron. */
     setSelected(ids) {
@@ -2699,10 +2710,11 @@ const urlBreaks = (value) => value.split(/(?<=:\/\/|[./])/).flatMap((part, i) =>
  * Valor para copiar (una dirección) con su botón. Es texto, no un campo: se parte solo tras «://», «.» o «/» (<wbr>, que
  * no añade nada al copiarlo a mano), nunca a mitad de palabra, y un toque lo selecciona entero.
  */
-function copyBox(value, label = t('redirectUri'), id = null) {
+function copyBox(value, label = t('redirectUri'), id = null, { field = false } = {}) {
   const input = h('code', { class: 'copy-value', id, translate: 'no' }, urlBreaks(value));
-  const [btn, note] = copyButton(value, input, { class: 'btn', id: id && `${id}-copy` });
-  return h('div', { class: 'copybox', role: 'group', 'aria-label': label }, input, btn, note);
+  // En el formulario del asistente, «Copiar» es el de los demás campos: el mismo tamaño y a la derecha del valor.
+  const [btn, note] = copyButton(value, input, { class: field ? 'btn small field-copy' : 'btn', id: id && `${id}-copy`, ...(field ? { 'aria-label': t('copyField', { name: label }) } : {}) });
+  return h('div', { class: field ? 'copybox field-box' : 'copybox', role: 'group', 'aria-label': label }, input, btn, note);
 }
 
 /**
@@ -2765,7 +2777,7 @@ function settingsPanel() {
     h('label', { class: 'check' }, purgeToggle, h('span', {}, t('purgeToggle'))),
     h('p', { class: 'muted small' }, t('purgeRecover')),
 
-    h('h2', {}, t('undoTitle')), undoInfo, undoBtn,
+    h('h2', { id: 'settings-undo', tabindex: '-1' }, t('undoTitle')), undoInfo, undoBtn,
     h('h2', {}, t('account')), h('p', { class: 'muted' }, S.me?.display_name || S.me?.id || ''),
     S.demo
       ? h('button', { class: 'btn primary', type: 'button', id: 'logout', onclick: exitDemo }, t('demoConnect'))
@@ -3845,8 +3857,10 @@ const PANEL_LABEL = {
   roulette: 'rouletteTitle', proof: 'proofTitle', diag: 'diagTitle2',
 };
 const PANEL_ICON = {
-  new: 'spark', explore: 'compass', forgotten: 'clock', summary: 'trophy',
-  sort: 'sort', dups: 'dups', backup: 'backup', snap: 'snap', orphans: 'orphans', split: 'split',
+  // Un concepto, un icono (ronda 6): el compás es solo la pestaña Descubrir; el reloj, solo «por tiempo»; el trofeo, tu
+  // top en playlist; la imagen, tu top en una imagen; el calendario, lo de hace años.
+  new: 'spark', explore: 'album', forgotten: 'calendar', summary: 'image',
+  sort: 'sort', dups: 'dups', backup: 'backup', snap: 'trophy', orphans: 'orphans', split: 'split',
   roulette: 'roulette', proof: 'proof', pin: 'pin', settings: 'settings', diag: 'diag',
 };
 const tabOf = (key) => PARENT[key] ?? key;
@@ -3909,6 +3923,13 @@ function morePanel() {
     h('h2', {}, t('moreAccount')),
     h('div', { class: 'cards rows' },
       navCard('pin', t('pinTitle'), t('cardPinSub'), 'list-row'),
+      // Deshacer, a la vista (ronda 6): abre Ajustes en su apartado, con el foco en él.
+      navCard('undo', t('undo'), t('cardUndoSub'), 'list-row', { iconKey: 'undo', onclick: () => {
+        S.show('settings');
+        const title = document.getElementById('settings-undo');
+        title?.focus({ preventScroll: true });
+        title?.scrollIntoView({ block: 'start' });
+      } }),
       navCard('settings', t('settings'), t('cardSettingsSub'), 'list-row'),
       navCard('diag', t('diagTitle2'), t('cardDiagSub'), 'list-row')));
 }
@@ -3930,7 +3951,7 @@ function lastCover(mix) {
   const first = mix.library ? null : S.playlists.find((p) => p.id === mix.ids[0]);
   if (first?.isLiked) return h('span', { class: 'again-cover liked', 'aria-hidden': 'true' }, '♥');
   if (isImageUrl(first?.image)) return h('img', { class: 'again-cover', src: first.image, alt: '', width: '72', height: '72' });
-  return h('span', { class: 'again-cover', 'aria-hidden': 'true' }, icon(...ICONS.shuffle));
+  return h('span', { class: 'again-cover', 'aria-hidden': 'true' }, icon(...ICONS.layers));
 }
 
 function homePanel() {
@@ -3955,7 +3976,9 @@ function homePanel() {
         setMixes(removeMix(getMixes(), mix.id));
         panel.refresh();
       }));
-    const kind = mix.kind === 'time' ? (presetByKey(mix.preset)?.key ?? 'clock') : 'shuffle';
+    // El icono dice el tipo de mezcla (por tiempo: el del ejemplo o el reloj; varias playlists: capas); el botón redondo,
+    // la acción (barajar).
+    const kind = mix.kind === 'time' ? (presetByKey(mix.preset)?.key ?? 'clock') : 'layers';
     return h('div', { class: 'mix-row' },
       h('button', { class: 'card mix-main', type: 'button', 'data-mix': mix.id, onclick: () => S.runMix(mix, mixOrigin(mix)) },
         h('span', { class: 'card-icon' }, icon(...ICONS[kind])),
@@ -4199,8 +4222,9 @@ function renderSetup(problem) {
   // Con un Client ID guardado (cerraste sesión, o volviste de Spotify con un error) se va directo a conectar.
   const known = !!auth.getClientId() || !!problem;
   let step = known ? 2 : Number.isInteger(saved) && saved >= 0 && saved < SETUP_STEPS.length ? saved : null;
-  // Pasos hechos: los que pasaste con Siguiente. Si saltas a uno posterior («Ya tengo mi Client ID»), los de antes
-  // quedan como opcionales, no como hechos. Al volver a un paso guardado, se dan por hechos los anteriores.
+  // Pasos pasados con Siguiente. Si saltas a uno posterior («Ya tengo mi Client ID»), los de antes quedan como
+  // opcionales, no como hechos. Al volver a un paso guardado, se dan por pasados los anteriores. Instalar solo está
+  // hecho en la app instalada: pasarlo desde el navegador es omitirlo (ronda 6).
   const done = new Set(known || step === null ? [] : Array.from({ length: step }, (_, i) => i));
 
   const idIn = h('input', { type: 'text', id: 'client-id', class: 'text mono', value: auth.getClientId(), placeholder: t('clientIdPlaceholder'), autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-describedby': 'client-id-hint' });
@@ -4212,7 +4236,7 @@ function renderSetup(problem) {
     auth.setClientId(id);
     try { await auth.startLogin(); } catch (e) { err.textContent = errorMessage(e); err.hidden = false; }
   } }, t('connect'));
-  const langSel = h('select', { 'aria-label': t('language'), onchange: () => { setLang(langSel.value); renderSetup(problem); } },
+  const langSel = h('select', { class: 'lang-pill', id: 'setup-lang', 'aria-label': t('language'), onchange: () => { setLang(langSel.value); renderSetup(problem); } },
     LANGS.map(([code, label]) => { const o = h('option', { value: code }, label); if (code === getLang()) o.selected = true; return o; }));
 
   // Paso 1: instalar. Las instrucciones de este dispositivo, primero. En el ordenador no hace falta: lo dice primero y
@@ -4222,8 +4246,14 @@ function renderSetup(problem) {
   const desktop = device === 'desktop';
   const howTo = [['ios', 'setupInstallIos'], ['android', 'setupInstallAndroid']]
     .sort(([a], [b]) => (b === device) - (a === device))
-    .map(([kind, key]) => h('li', { class: kind === device ? 'this-device' : null },
-      kind === device ? h('span', { class: 'device-tag' }, t('setupThisDevice')) : null, t(key)));
+    .map(([kind, key]) => {
+      // «iPhone: abre…» → «iPhone» en negrita y el resto normal; la píldora «Este dispositivo», encima, en su línea.
+      const text = t(key);
+      const cut = text.indexOf(': ');
+      return h('li', { class: kind === device ? 'this-device' : null },
+        kind === device ? h('span', { class: 'device-tag' }, t('setupThisDevice')) : null,
+        cut > 0 ? [h('strong', {}, text.slice(0, cut)), text.slice(cut)] : text);
+    });
   /**
    * Un campo del formulario de Spotify: su nombre tal cual sale en su web (en inglés) con una explicación breve al lado y,
    * debajo, lo que hay que poner; si es un texto, con su botón «Copiar».
@@ -4260,15 +4290,21 @@ function renderSetup(problem) {
         block(1, t('setupBlockOpen'),
           h('p', {}, t('setupCreate1')),
           h('a', { class: 'btn', href: 'https://developer.spotify.com/dashboard', target: '_blank', rel: 'noopener noreferrer', id: 'open-dashboard' }, t('openDashboard'))),
+        // Lo que más se equivoca (la Redirect URI y «Web API»), a la vista; los valores libres (nombre, descripción y
+        // web), plegados en «Ver todos los campos». Los nombres de campo, tal cual salen en Spotify.
         block(2, t('setupBlockForm'),
-          h('p', {}, t('setupFormLead')),
-          h('dl', { class: 'fields', id: 'setup-fields', 'aria-label': t('setupFieldsLabel') },
-            field('App name', t('fieldNameGloss'), t('fieldNameValue'), { copy: true, note: t('fieldNameNote') }),
-            field('App description', t('fieldDescGloss'), t('fieldDescValue'), { copy: true, note: t('fieldDescNote') }),
-            field('Website', t('fieldWebsiteGloss'), t('fieldWebsiteValue')),
-            field('Redirect URIs', t('fieldRedirectGloss'), null, { extra: copyBox(auth.redirectUri()), note: t('fieldRedirectNote') }),
-            field('Which API/SDKs are you planning to use?', t('fieldApiGloss'), t('fieldApiValue')),
-            field(t('fieldTermsName'), t('fieldTermsGloss'), t('fieldTermsValue')))),
+          h('p', {}, t('setupFormLeadKey')),
+          h('div', { class: 'fields-wrap', id: 'setup-fields' },
+            h('dl', { class: 'fields', 'aria-label': t('setupFieldsLabel') },
+              field('Redirect URIs', t('fieldRedirectGloss'), null, { extra: copyBox(auth.redirectUri(), 'Redirect URIs', null, { field: true }), note: t('fieldRedirectNote') }),
+              field('Which API/SDKs are you planning to use?', t('fieldApiGloss'), t('fieldApiValue')),
+              field(t('fieldTermsName'), t('fieldTermsGloss'), t('fieldTermsValue'))),
+            h('details', { class: 'more fields-more', id: 'setup-all-fields' },
+              h('summary', {}, h('span', { class: 'sum-text' }, t('setupAllFields'))),
+              h('dl', { class: 'fields' },
+                field('App name', t('fieldNameGloss'), t('fieldNameValue'), { copy: true, note: t('fieldNameNote') }),
+                field('App description', t('fieldDescGloss'), t('fieldDescValue'), { copy: true, note: t('fieldDescNote') }),
+                field('Website', t('fieldWebsiteGloss'), t('fieldWebsiteValue')))))),
         block(3, t('setupBlockId'), h('p', {}, t('setupCreate3')))),
     ],
     setupConnect: [
@@ -4291,11 +4327,15 @@ function renderSetup(problem) {
   titles.forEach((el, i) => { el.id = `setup-title-${i}`; });
   const back = h('button', { class: 'btn', type: 'button', id: 'setup-back', onclick: () => (step === 0 ? choose() : go(step - 1)) }, t('setupBack'));
   const next = h('button', { class: 'btn primary', type: 'button', id: 'setup-next', onclick: () => { done.add(step); go(step + 1); } }, t('setupNext'));
+  // En el móvil, Atrás y el avance van en una barra fija abajo (el sistema de --cta-h): «Ya tengo mi Client ID» queda
+  // siempre a mano, aunque el paso 2 sea largo y vuelvas de Spotify a media página.
+  const wizardNav = h('div', { class: 'wizard-nav', id: 'setup-nav', role: 'group', 'aria-label': t('setupNavLabel') }, back, next);
+  dockCta(wizardNav);
   const wizard = h('section', { class: 'wizard', id: 'setup-wizard', 'aria-labelledby': 'setup-count' },
     count,
     h('ol', { class: 'wizard-steps', 'aria-label': t('setupProgress') }, stepItems),
     panels,
-    h('div', { class: 'wizard-nav' }, back, next));
+    wizardNav);
 
   // La primera vez (sin Client ID ni un paso empezado), la demo es la acción principal: se ve qué hace en segundos.
   // Si ya empezaste a configurar, Configurar pasa a principal.
@@ -4308,8 +4348,16 @@ function renderSetup(problem) {
   const haveId = h('button', { class: 'btn ghost setup-link', type: 'button', id: 'setup-have-id', onclick: () => go(2) }, t('setupHaveId'));
   const preview = setupPreview();
 
-  /** Paso 1 hecho si ya estás en la app instalada; los demás, al pasarlos con Siguiente. */
-  const isDone = (i) => done.has(i) || (i === 0 && installed);
+  /** Paso 1 hecho solo en la app instalada (pasarlo desde el navegador es omitirlo); los demás, al pasarlos con Siguiente. */
+  const isDone = (i) => (i === 0 ? installed : done.has(i));
+  /** Estado de cada paso en el indicador. En el ordenador instalar es opcional: lo dice mientras no lo pases. */
+  const stateOf = (i) => {
+    if (isDone(i)) return 'setupStateDone';
+    if (i === 0 && done.has(0)) return 'setupStateSkipped';
+    if (i === step) return i === 0 && desktop ? 'setupStateSkip' : 'setupStateNow';
+    if (i < step || (i === 0 && desktop)) return 'setupStateSkip';
+    return 'setupStateTodo';
+  };
   const headline = h('h2', { class: 'setup-headline' });
   const lead = h('p', { class: 'lead', id: 'setup-lead' }, t('setupLead'));
   function sync() {
@@ -4317,12 +4365,12 @@ function renderSetup(problem) {
     for (const el of [chooser, haveId, preview, headline, lead]) el.hidden = step !== null;
     wizard.hidden = step === null;
     root.firstElementChild?.classList.toggle('in-wizard', step !== null);
-    if (step === null) return;
+    if (step === null) { syncDock(); return; }
     count.textContent = t('setupCount', { n: step + 1, m: SETUP_STEPS.length });
     SETUP_STEPS.forEach((s, i) => {
-      const state = i === step ? 'setupStateNow' : isDone(i) ? 'setupStateDone' : i < step ? 'setupStateSkip' : 'setupStateTodo';
+      const state = stateOf(i);
       stepItems[i].classList.toggle('done', isDone(i));
-      stepItems[i].classList.toggle('skipped', state === 'setupStateSkip');
+      stepItems[i].classList.toggle('skipped', state === 'setupStateSkip' || state === 'setupStateSkipped');
       stepItems[i].classList.toggle('current', i === step);
       if (i === step) stepBtns[i].setAttribute('aria-current', 'step'); else stepBtns[i].removeAttribute('aria-current');
       stepBtns[i].querySelector('.ws-state').textContent = t(state);
@@ -4332,6 +4380,7 @@ function renderSetup(problem) {
     // Al volver de Spotify con el Client ID copiado, el botón dice exactamente eso.
     next.textContent = t(SETUP_STEPS[step] === 'setupCreate' ? 'setupNextHaveId' : 'setupNext');
     back.textContent = t(step === 0 ? 'setupBackChoose' : 'setupBack');
+    syncDock();
   }
   function go(i) {
     const first = step === null;
@@ -4362,13 +4411,14 @@ function renderSetup(problem) {
     chooser,
     preview,
     wizard,
-    // Los enlaces de ayuda, juntos y con el mismo estilo: Client ID, guía y errores típicos.
-    h('div', { class: 'setup-links' },
+    // Un solo bloque de ayuda: Client ID, guía y errores típicos, alineados y con el mismo peso.
+    h('div', { class: 'setup-links', role: 'group', 'aria-label': t('setupHelpLabel') },
       haveId,
       h('a', { class: 'setup-link', href: t('guideUrl'), target: '_blank', rel: 'noopener noreferrer', id: 'setup-guide' }, t('guideLink')),
       h('details', { class: 'more', id: 'setup-diagnosis' }, h('summary', { class: 'setup-link' }, h('span', { class: 'sum-text' }, t('diagTitle'))),
         h('ul', { class: 'diag' }, ['diagRedirect', 'diagUserMgmt', 'diagPremium', 'diagQuota', 'diagClientId'].map((k) => h('li', {}, t(k)))))),
-    h('div', { class: 'setup-foot' }, h('p', { class: 'muted small' }, t('notAffiliated')), langSel)));
+    // El idioma, una píldora compacta junto al texto legal (el <select> nativo, con su etiqueta accesible).
+    h('div', { class: 'setup-foot' }, h('p', { class: 'setup-legal' }, t('notAffiliated')), langSel)));
   sync();
 }
 

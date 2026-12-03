@@ -255,11 +255,11 @@ const es = {
   setupInstall: 'Instala Shuffl en tu móvil',
   setupInstallIos: 'iPhone: abre esta página en Safari, pulsa Compartir y elige «Añadir a pantalla de inicio».',
   setupInstallAndroid: 'Android: abre esta página en Chrome, pulsa el menú ⋮ y elige «Instalar app».',
-  setupInstallDesktop: 'En el ordenador no hace falta instalarla: pulsa Siguiente y sigue aquí mismo.',
+  setupInstallDesktop: 'Paso opcional: en el ordenador no hace falta instalarla. Instalarla solo sirve en el móvil; pulsa Siguiente y sigue aquí mismo.',
   setupInstallWarn: 'No inicies sesión todavía en el navegador. En iPhone, Safari y la app instalada guardan los datos por separado y tendrías que conectarte dos veces. Instálala y sigue desde la app instalada.',
   setupInstallDone: 'Ya estás en la app instalada: este paso está hecho.',
   setupCreate: 'Desde la app instalada, crea tu app en Spotify for Developers',
-  setupCreate1: 'Abre Spotify for Developers e inicia sesión con tu cuenta de Spotify.',
+  setupCreate1: 'Inicia sesión con tu cuenta de Spotify.',
   setupCreate2: 'Pulsa «Create app» y rellena el formulario:',
   fieldName: '«Shuffl» o el nombre que quieras.',
   fieldDesc: 'cualquier texto, por ejemplo «Barajar mis playlists».',
@@ -528,11 +528,11 @@ const en = {
   setupInstall: 'Install Shuffl on your phone',
   setupInstallIos: 'iPhone: open this page in Safari, tap Share and choose “Add to Home Screen”.',
   setupInstallAndroid: 'Android: open this page in Chrome, tap the ⋮ menu and choose “Install app”.',
-  setupInstallDesktop: 'On a computer you do not need to install it: tap Next and carry on here.',
+  setupInstallDesktop: 'Optional step: on a computer you do not need to install it. Installing only matters on a phone; press Next and carry on here.',
   setupInstallWarn: 'Do not sign in in the browser yet. On iPhone, Safari and the installed app keep their data separately, so you would have to connect twice. Install it and carry on from the installed app.',
   setupInstallDone: 'You are already in the installed app: this step is done.',
   setupCreate: 'From the installed app, create your app in Spotify for Developers',
-  setupCreate1: 'Open Spotify for Developers and sign in with your Spotify account.',
+  setupCreate1: 'Sign in with your Spotify account.',
   setupCreate2: 'Tap “Create app” and fill in the form:',
   fieldName: '“Shuffl” or any name you like.',
   fieldDesc: 'any text, for example “Shuffle my playlists”.',
@@ -557,7 +557,7 @@ Object.assign(es, {
   welcomeTitle: 'Aleatorio de verdad para tus playlists', welcomeText: 'Elige una playlist y Shuffl la ordena al azar: todas las canciones tienen las mismas posibilidades, sin mirar lo que has escuchado.',
   startBtn: 'Empezar',
   recentTitle: 'Lo último', mixesEmpty: 'Aún no tienes mezclas. En Barajar, «Más opciones» → «Guardar como mezcla» para tenerla aquí a un toque.',
-  cardPinSub: 'Fijarla, accesos de Inicio, CarPlay y Siri', cardSettingsSub: 'Idioma, tema, cuenta y Deshacer',
+  cardPinSub: 'Fijarla, accesos de Inicio, CarPlay y Siri', cardSettingsSub: 'Idioma, tema y cuenta', cardUndoSub: 'Vuelve a dejar una playlist como antes del último cambio',
   timeToggle: 'Por tiempo', timeHint: 'Justo lo que dura tu trayecto, el gym o tu carrera (±2 min).',
   timeLabel: 'Duración', minutesShort: '{n} min', timeCustom: 'Otra', timeCustomLabel: 'Minutos (de 5 a 600)',
   durationHours: '{h} h {m} min',
@@ -638,7 +638,7 @@ Object.assign(en, {
   welcomeTitle: 'Truly shuffle your playlists', welcomeText: 'Pick a playlist and Shuffl puts it in random order: every song has the same chance, whatever you have listened to.',
   startBtn: 'Get started',
   recentTitle: 'Recent', mixesEmpty: 'No mixes yet. In Shuffle, “More options” → “Save as mix” to have it here one tap away.',
-  cardPinSub: 'Pinning, Home shortcuts, CarPlay and Siri', cardSettingsSub: 'Language, theme, account and Undo',
+  cardPinSub: 'Pinning, Home shortcuts, CarPlay and Siri', cardSettingsSub: 'Language, theme and account', cardUndoSub: 'Put a playlist back as it was before the last change',
   timeToggle: 'By time', timeHint: 'Just as long as your commute, workout or run (±2 min).',
   timeLabel: 'Length', minutesShort: '{n} min', timeCustom: 'Other', timeCustomLabel: 'Minutes (5 to 600)',
   durationHours: '{h} h {m} min',
@@ -1097,6 +1097,20 @@ Object.assign(en, {
   moreWhy: 'About Shuffl',
   quickTimeShort: 'By time', quickProofShort: 'Is it random?',
   demoRealLine: 'Connect your Spotify to really play and share.',
+});
+
+// Ronda 6: alta con los campos que fallan a la vista, paso de instalar omitido u opcional.
+Object.assign(es, {
+  setupStateSkipped: 'Omitido',
+  setupFormLeadKey: 'Pulsa «Create app». En el nombre y la descripción vale lo que quieras; estos tres campos, exactamente así:',
+  setupAllFields: 'Ver todos los campos (nombre, descripción y web)',
+  setupNavLabel: 'Navegación del asistente', setupHelpLabel: 'Ayuda',
+});
+Object.assign(en, {
+  setupStateSkipped: 'Skipped',
+  setupFormLeadKey: 'Tap “Create app”. Name and description can be anything; these three fields, exactly like this:',
+  setupAllFields: 'See all fields (name, description and website)',
+  setupNavLabel: 'Setup navigation', setupHelpLabel: 'Help',
 });
 
 const DICT = { es, en };

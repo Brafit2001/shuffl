@@ -48,20 +48,23 @@
   --cover-line: rgba(245, 245, 245, .08);
   --shadow: 0 12px 32px rgba(11, 11, 11, .55);
   --tint: var(--bg);
-  --tint-mix: 20%;
-  /* Papeles (oscuro): lima como texto y selección en tinte de lima. */
-  --link: var(--accent);
-  --slash: var(--accent);
-  --sel-bg: color-mix(in srgb, var(--lime) 14%, var(--surface));
+  /* En oscuro, la pantalla de resultado no se tiñe de la carátula (salía un lavado marrón): fondo liso. */
+  --tint-mix: 0%;
+  /* Papeles (oscuro, ronda 6): la lima sólida solo en la acción principal, la marca y la pestaña activa. Los enlaces, en
+     color de texto con el subrayado en lima; los iconos de baldosa, neutros; lo elegido, un tinte sutil con borde lima. */
+  --link: var(--text);
+  --link-line: var(--accent);
+  --slash: var(--accent-2);
+  --sel-bg: color-mix(in srgb, var(--lime) 7%, var(--surface));
   --sel-line: var(--accent);
   --sel-fg: var(--text);
+  --sel-ink: var(--accent);
   --row-sel: var(--sel-bg);
   --icon-bg: var(--surface-2);
-  --icon-fg: var(--accent);
+  --icon-fg: var(--text);
   --icon-line: var(--surface-2);
-  /* Lo destacado, como en claro: borde y sombra dura del mismo color (aquí el gris de los controles, el que más se separa
-     del fondo sin ser texto). */
-  --lift: 3px 3px 0 var(--feature-line);
+  /* Lo destacado, como el botón principal: sombra dura en --edge (oliva en oscuro, tinta en claro), no en gris. */
+  --lift: 3px 3px 0 var(--edge);
   --mark-bg: transparent;
   --mark-fg: var(--accent);
   --card-bw: 1px;
@@ -118,10 +121,10 @@
   --danger: #b42318; --focus: #3d6b00; --cover-line: rgba(11, 11, 11, .2);
   --shadow: 0 12px 32px rgba(17, 17, 17, .12); --tint-mix: 14%;
   /* Papeles (claro): enlaces en verde oscuro, lo elegido en tinte de lima con borde de tinta, bordes de tinta y sombra dura. */
-  --link: var(--accent); --slash: var(--accent);
-  --sel-bg: color-mix(in srgb, var(--lime) 32%, var(--surface)); --sel-line: var(--accent); --sel-fg: var(--text);
+  --link: var(--accent); --link-line: var(--accent); --slash: var(--accent);
+  --sel-bg: color-mix(in srgb, var(--lime) 32%, var(--surface)); --sel-line: var(--accent); --sel-fg: var(--text); --sel-ink: var(--accent);
   --row-sel: var(--sel-bg);
-  --icon-bg: var(--surface-2); --icon-fg: var(--accent); --icon-line: var(--surface-2);
+  --icon-bg: var(--surface-2); --icon-fg: var(--text); --icon-line: var(--surface-2);
   --lift: 3px 3px 0 var(--edge); --mark-bg: var(--lime); --mark-fg: var(--on-lime); --card-bw: 1.5px; --feature-line: var(--line);
   --bar: var(--lime); --bar-line: var(--line);
   color-scheme: light;
@@ -134,10 +137,10 @@
     --danger: #b42318; --focus: #3d6b00; --cover-line: rgba(11, 11, 11, .2);
     --shadow: 0 12px 32px rgba(17, 17, 17, .12); --tint-mix: 14%;
     /* Papeles (claro): enlaces en verde oscuro, lo elegido en tinte de lima con borde de tinta, bordes de tinta y sombra dura. */
-    --link: var(--accent); --slash: var(--accent);
-    --sel-bg: color-mix(in srgb, var(--lime) 32%, var(--surface)); --sel-line: var(--accent); --sel-fg: var(--text);
+    --link: var(--accent); --link-line: var(--accent); --slash: var(--accent);
+    --sel-bg: color-mix(in srgb, var(--lime) 32%, var(--surface)); --sel-line: var(--accent); --sel-fg: var(--text); --sel-ink: var(--accent);
     --row-sel: var(--sel-bg);
-    --icon-bg: var(--surface-2); --icon-fg: var(--accent); --icon-line: var(--surface-2);
+    --icon-bg: var(--surface-2); --icon-fg: var(--text); --icon-line: var(--surface-2);
     --lift: 3px 3px 0 var(--edge); --mark-bg: var(--lime); --mark-fg: var(--on-lime); --card-bw: 1.5px; --feature-line: var(--line);
   --bar: var(--lime); --bar-line: var(--line);
     color-scheme: light;
@@ -185,14 +188,14 @@ h2.q-title {
 }
 h2.q-title::before { content: none; }
 p { margin: var(--s-2) 0; text-wrap: pretty; }
-a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: .2em; }
+a { color: var(--link); text-decoration-color: var(--link-line); text-decoration-thickness: 1px; text-underline-offset: .2em; }
 a:hover { text-decoration-thickness: 2px; }
 /* Acción de texto (enlace, botón fantasma, «‹ Volver…», «› Más opciones», «Cambiar»): el mismo aspecto en toda la app
-   y en los dos temas, en --link (lima en oscuro, verde oscuro en claro) y subrayada. Se subraya el texto, nunca el
-   icono ni la flecha (van fuera del subrayado). */
+   y en los dos temas, en --link (color de texto en oscuro, verde oscuro en claro) con el subrayado en --link-line (lima
+   en oscuro). Se subraya el texto, nunca el icono ni la flecha (van fuera del subrayado). */
 .btn.ghost, .back-link, .more > summary { color: var(--link); }
 .btn.ghost:not(:has(> span)), .btn.ghost > span, .back-link > span:last-child, .more > summary > .sum-text {
-  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em;
+  text-decoration: underline; text-decoration-color: var(--link-line); text-decoration-thickness: 1px; text-underline-offset: .2em;
 }
 @media (hover: hover) {
   .btn.ghost:hover:not(:disabled):not(:has(> span)), .btn.ghost:hover:not(:disabled) > span,
@@ -237,7 +240,7 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 .tabs button svg { width: 22px; height: 22px; }
 .tabs button svg { box-sizing: content-box; padding: 3px 14px; border-radius: var(--r-pill); transition: background-color .15s, color .15s; }
 .tabs button[aria-current="page"] { color: var(--text); font-weight: 600; }
-.tabs button[aria-current="page"] svg { color: var(--icon-fg); background: var(--sel-bg); box-shadow: inset 0 0 0 1.5px var(--sel-line); }
+.tabs button[aria-current="page"] svg { color: var(--sel-ink); background: var(--sel-bg); box-shadow: inset 0 0 0 1.5px var(--sel-line); }
 @media (hover: hover) { .tabs button:hover { color: var(--text); } }
 
 /* Modo demo: una línea neutra bajo la marca (en escritorio ancho, una pastilla dentro de la cabecera). */
@@ -320,7 +323,7 @@ main.setup { padding-top: var(--s-6); padding-bottom: var(--s-7); }
 /* Agitar para barajar: un botón pequeño con su icono, alineado con las tarjetas; con permiso, una línea de ayuda. */
 #shake-enable { justify-self: start; margin: 0; }
 .shake-hint { display: flex; align-items: center; gap: var(--s-2); margin: 0; }
-.shake-hint svg { width: 18px; height: 18px; flex: none; color: var(--accent); }
+.shake-hint svg { width: 18px; height: 18px; flex: none; color: var(--muted); }
 /* Secundario fuerte (alta): contorno de 2 px en tinta. */
 .btn.strong { border: 2px solid var(--text); }
 .actions { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-5); }
@@ -408,7 +411,8 @@ select {
 .picker li.disabled { opacity: .55; }
 .picker-group { margin: var(--s-4) var(--s-2) var(--s-1); font: 500 var(--fs-label)/1.4 var(--font-mono); text-transform: uppercase; letter-spacing: var(--track-label); color: var(--label); }
 .row { display: flex; align-items: center; gap: var(--s-3); min-height: 56px; padding: var(--s-1) var(--s-2); border-radius: var(--r-2); cursor: pointer; }
-.row:has(input:checked) { background: var(--row-sel); box-shadow: inset 0 0 0 2px var(--sel-line); }
+/* Fila marcada: tinte sutil, filete lima de 3 px a la izquierda y la casilla marcada (no depende solo del color). */
+.row:has(input:checked) { background: var(--row-sel); box-shadow: inset 3px 0 0 var(--sel-line); border-radius: var(--r-1); }
 @media (hover: hover) { .row:hover { background: var(--surface-2); } .row:has(input:checked):hover { background: var(--row-sel); } }
 button.row { width: 100%; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; }
 .followed .cover { opacity: .75; }
@@ -438,7 +442,8 @@ input:is([type="checkbox"], [type="radio"]):not(.seg > input):disabled { opacity
   width: 44px; height: 44px; border-radius: var(--r-1); object-fit: cover; flex: none; background: var(--surface-2);
   display: grid; place-items: center; color: var(--muted);
 }
-.cover.liked { background: var(--lime); color: var(--on-lime); font-size: 1.3rem; }
+/* Tus me gusta: el corazón en --accent sobre la baldosa neutra (no un bloque de lima sólida en cada lista). */
+.cover.liked { background: var(--surface-2); color: var(--accent); font-size: 1.3rem; }
 .row-text { display: flex; flex-direction: column; min-width: 0; }
 .row-name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .row-meta { font: 500 var(--fs-s)/1.4 var(--font-mono); color: var(--muted); }
@@ -484,7 +489,7 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
    de 2 px (lima en oscuro, tinta en claro) y la marca ✓ (.sel-mark), que no depende del color. */
 .seg input:checked + span { background: var(--sel-bg); border-width: 2px; border-color: var(--sel-line); color: var(--sel-fg); }
 .sel-mark { display: none; flex: none; }
-.sel-mark svg { width: 16px; height: 16px; stroke-width: 3; color: var(--icon-fg); }
+.sel-mark svg { width: 16px; height: 16px; stroke-width: 3; color: var(--sel-ink); }
 .seg > span { gap: var(--s-1); }
 .seg input:checked + span > .sel-mark { display: inline-grid; }
 .seg input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
@@ -496,7 +501,7 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
   background: var(--surface); color: var(--text); border: 1.5px solid var(--control); border-radius: var(--r-pill);
   font: 500 var(--fs-s)/1.2 var(--font-body);
 }
-.chip svg { width: 18px; height: 18px; color: var(--accent); }
+.chip svg { width: 18px; height: 18px; color: var(--muted); }
 @media (hover: hover) { .chip:hover { border-color: var(--text); } }
 
 /* ---------- Alta: elegir camino y asistente de un paso a la vista ---------- */
@@ -543,7 +548,7 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
 .sp-meta { font: 400 var(--fs-xs)/1.3 var(--font-body); color: var(--muted); }
 .sp-go {
   flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--r-pill);
-  background: var(--lime); color: var(--on-lime); border: 1.5px solid var(--on-lime);
+  background: var(--surface-2); color: var(--text); border: 1.5px solid var(--control);
 }
 .sp-go svg { width: 18px; height: 18px; }
 .sp-tracks { list-style: none; margin: var(--s-2) 0 0; padding: 0; display: grid; gap: var(--s-2); }
@@ -555,24 +560,30 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
   .setup-preview:hover .sp-card-1 { rotate: -20deg; translate: -8px 12px; }
   .setup-preview:hover .sp-card-3 { rotate: 15deg; translate: 24px 16px; }
 }
-/* Ayuda: Client ID, guía y errores típicos, con el mismo estilo y el mismo borde izquierdo. */
-.setup-links { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 var(--s-5); margin-top: var(--s-5); }
+/* Ayuda (ronda 6): un solo bloque de enlaces alineados (Client ID, guía y errores típicos), del mismo peso y a 15 px,
+   en columna en el móvil y en una fila en el escritorio. Color de texto con el subrayado de --link-line. */
+.setup-links { display: grid; justify-items: start; margin-top: var(--s-5); }
 .setup-links > .more { margin-top: 0; }
 .setup-links > .more[open] { flex-basis: 100%; }
 .setup-links .setup-link {
   display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; border-radius: var(--r-1); background: none;
-  color: var(--link); font: 600 var(--fs-s)/1.3 var(--font-body); text-decoration: underline; text-decoration-thickness: 1px;
-  text-underline-offset: .2em; cursor: pointer;
+  color: var(--link); font: 500 .9375rem/1.3 var(--font-body); text-decoration: underline; text-decoration-color: var(--link-line);
+  text-decoration-thickness: 1px; text-underline-offset: .2em; cursor: pointer;
 }
 /* «Si algo falla ›»: el subrayado va en su texto (.sum-text), no en la flecha. */
+.setup-links summary.setup-link .sum-text { text-decoration: underline; text-decoration-color: var(--link-line); text-decoration-thickness: 1px; text-underline-offset: .2em; }
 .setup-links summary.setup-link { text-decoration: none; }
 @media (hover: hover) { .setup-links .setup-link:hover { background: none; text-decoration-thickness: 2px; } }
 .setup-links summary.setup-link::before { content: none; }
 .setup-links summary.setup-link::after { content: "›"; display: inline-block; margin-left: var(--s-1); font-size: 1.2rem; line-height: 1; transition: rotate .15s ease; }
 .setup-links .more[open] > summary.setup-link::after { rotate: 90deg; }
 .setup-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); margin-top: var(--s-5); padding-top: var(--s-4); border-top: 1px solid var(--border); }
-.setup-foot p { margin: 0; flex: 1 1 18rem; }
-.setup-foot select { margin-top: 0; width: auto; min-width: 10rem; flex: none; }
+/* El texto legal, a 13 px; el idioma, una píldora compacta a su lado (el <select> nativo con el aspecto de la app). */
+.setup-legal { margin: 0; flex: 1 1 13rem; font-size: var(--fs-xs); line-height: 1.45; color: var(--muted); }
+.setup .setup-foot .lang-pill {
+  flex: none; width: auto; margin: 0; min-height: 44px; padding-block: 0; padding-left: var(--s-4);
+  border-radius: var(--r-pill); font: 600 var(--fs-s)/1.2 var(--font-body);
+}
 
 .wizard { margin-top: var(--s-5); scroll-margin-top: var(--s-4); }
 .wizard-count { margin: 0; font: 500 var(--fs-label)/1.4 var(--font-mono); text-transform: uppercase; letter-spacing: var(--track-label); color: var(--label); }
@@ -601,9 +612,10 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
 .step-title::before { content: none; }
 .step-title:focus { outline: none; }
 .step-title:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; border-radius: var(--r-1); }
-.setup-list .this-device { font-weight: 600; }
+/* «Este dispositivo», una píldora en su propia línea encima de sus instrucciones (no parte la frase). Solo el nombre de
+   la plataforma va en negrita. */
 .device-tag {
-  display: inline-block; margin-right: var(--s-2); padding: 0 var(--s-2); border: 1px solid var(--control); border-radius: var(--r-pill);
+  display: block; width: fit-content; margin: 0 0 var(--s-1); padding: 0 var(--s-2); border: 1px solid var(--control); border-radius: var(--r-pill);
   font: 500 var(--fs-label)/1.6 var(--font-mono); text-transform: uppercase; letter-spacing: var(--track-label); color: var(--muted);
 }
 .setup-ok { margin: 0 0 var(--s-3); color: var(--accent); font-weight: 600; }
@@ -612,6 +624,17 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
 .connect-row .btn { flex: 1 0 auto; margin-top: 0; }
 .wizard-nav { display: flex; gap: var(--s-3); margin-top: var(--s-4); }
 .wizard-nav .btn { flex: 1 1 0; min-width: 0; }
+/* En el móvil, Atrás y el avance en una barra fija abajo (como la de Barajar): el avance siempre a mano. La app mide su
+   altura en --cta-h y el contenido deja ese sitio libre. */
+@media (width < 1024px) {
+  .wizard-nav {
+    position: fixed; z-index: 10; left: 0; right: 0; bottom: 0; margin: 0;
+    padding: var(--s-2) max(var(--s-4), calc((100% - 40rem) / 2 + var(--s-4)), env(safe-area-inset-right))
+      calc(var(--s-2) + env(safe-area-inset-bottom)) max(var(--s-4), calc((100% - 40rem) / 2 + var(--s-4)), env(safe-area-inset-left));
+    background: var(--surface); border-top: 1px solid var(--border);
+  }
+  :root.has-dock main.setup { padding-bottom: calc(var(--cta-h) + var(--s-6)); }
+}
 /* «Atrás» a su medida y el avance con el resto: «Ya tengo mi Client ID» cabe en una línea a 390 px. */
 .wizard-nav #setup-back { flex: 0 1 auto; padding-inline: var(--s-5); }
 
@@ -640,21 +663,28 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
 }
 .substep-num {
   flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--r-pill);
-  background: var(--sel-bg); color: var(--sel-fg); box-shadow: inset 0 0 0 1.5px var(--sel-line); font: 500 var(--fs-s)/1 var(--font-mono);
+  background: var(--surface-2); color: var(--text); box-shadow: inset 0 0 0 1.5px var(--control); font: 500 var(--fs-s)/1 var(--font-mono);
 }
 /* El formulario de Spotify, campo → valor: el nombre tal cual (en inglés, mono) con su explicación al lado y lo que hay
    que poner debajo (o a la derecha si cabe), con «Copiar» en los textos. */
 .fields { margin: 0; display: grid; border-top: 1px solid var(--border); }
 .field { display: grid; gap: var(--s-1); padding: var(--s-3) 0; border-bottom: 1px solid var(--border); min-width: 0; }
 .field dt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s-2); }
-.field-name { font: 500 var(--fs-s)/1.4 var(--font-mono); color: var(--accent); overflow-wrap: anywhere; }
+/* El nombre del campo tal cual sale en Spotify (en inglés), en texto normal: se reconoce sin parecer código. */
+.field-name { font: 600 var(--fs-s)/1.4 var(--font-body); color: var(--text); overflow-wrap: anywhere; }
 .field-gloss { font-size: var(--fs-s); color: var(--muted); }
 .field-gloss::before { content: "· "; }
 .field dd { margin: 0; display: grid; gap: var(--s-1); min-width: 0; }
 .field-value { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
 .field-value:has(.field-copy) { min-height: 44px; }
 .field-text { font-weight: 600; overflow-wrap: anywhere; }
+/* «Copiar», igual en todos los campos: 44 px de alto, el mismo ancho y a la derecha del valor. */
 .field-copy { flex: none; min-width: 6.5rem; }
+.copybox.field-box { align-items: center; }
+.copybox.field-box .copy-value { flex: 999 1 11rem; }
+.copybox.field-box .field-copy { flex: 0 0 auto; margin-left: auto; }
+.fields-more { margin-top: var(--s-2); }
+.fields-more > .fields { margin-top: var(--s-1); }
 .field-copy[data-copied] { border-color: var(--sel-line); background: var(--sel-bg); }
 .field-note { font-size: var(--fs-s); color: var(--muted); }
 .field:last-child { border-bottom: 0; padding-bottom: 0; }
@@ -668,19 +698,22 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
 .setup-plan-title { margin: 0; font: 500 var(--fs-label)/1.4 var(--font-mono); text-transform: uppercase; letter-spacing: var(--track-label); color: var(--label); }
 .setup-plan-title::before { content: "// "; color: var(--slash); }
 .setup-plan-list { margin: var(--s-2) 0 0; padding-left: 1.6rem; display: grid; gap: var(--s-2); }
-.setup-plan-list li::marker { font: 500 var(--fs-s)/1 var(--font-mono); color: var(--accent); }
+.setup-plan-list li::marker { font: 500 var(--fs-s)/1 var(--font-mono); color: var(--label); }
 .setup-plan-time { margin: var(--s-3) 0 0; }
 .setup-warn {
   margin-top: var(--s-3); padding: var(--s-3) var(--s-4); border-left: 3px solid var(--accent);
-  background: color-mix(in srgb, var(--accent) 8%, transparent); border-radius: 0 var(--r-2) var(--r-2) 0; font-weight: 500;
+  background: var(--surface-2); border-radius: 0 var(--r-2) var(--r-2) 0; font-weight: 500;
 }
 .howto { padding-left: 1.4rem; margin: var(--s-2) 0; }
 .howto li { margin: var(--s-2) 0; }
-.howto li::marker { color: var(--accent); font-weight: 700; }
+.howto li::marker { color: var(--label); font-weight: 700; }
 .setup select { margin-top: var(--s-5); }
 .diag { padding-left: 1.2rem; }
 .diag li { margin: var(--s-2) 0; }
 .diag li.bad { color: var(--danger); }
+/* Deshacer, al que se llega desde Más: el título queda bajo la cabecera fija, no detrás. */
+#settings-undo { scroll-margin-top: calc(var(--top-h) + var(--s-5)); }
+#settings-undo:focus:not(:focus-visible) { outline: none; }
 .restore-list li { display: flex; align-items: center; gap: var(--s-3); }
 .restore-list li .text { flex: 1; min-width: 0; }
 
@@ -847,9 +880,9 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
 .again-head { display: flex; gap: var(--s-4); align-items: center; min-width: 0; }
 .again-cover {
   flex: none; width: 84px; height: 84px; border-radius: var(--r-1); object-fit: contain; display: grid; place-items: center;
-  background: var(--surface-2); color: var(--accent);
+  background: var(--surface-2); color: var(--muted);
 }
-.again-cover.liked { background: var(--lime); color: var(--on-lime); font-size: 1.8rem; }
+.again-cover.liked { background: var(--surface-2); color: var(--accent); font-size: 1.8rem; }
 .again-text { min-width: 0; }
 .again-kicker { margin: 0; font: 500 var(--fs-label)/1.4 var(--font-mono); text-transform: uppercase; letter-spacing: var(--track-label); color: var(--label); }
 .again-name {
@@ -878,7 +911,7 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
 .mix-row .card-sub { overflow-wrap: anywhere; }
 .mix-play {
   flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r-pill);
-  background: var(--sel-bg); color: var(--icon-fg); border: 1.5px solid var(--sel-line); transition: background-color .15s, color .15s;
+  background: transparent; color: var(--text); border: 1.5px solid var(--control); transition: background-color .15s, color .15s, border-color .15s;
 }
 .mix-play svg { width: 20px; height: 20px; }
 .mix-row .mix-more { color: var(--muted); }
@@ -890,7 +923,9 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
   .mix-row:has(.mix-main:hover) { border-color: var(--text); }
   .mix-row .mix-main:hover .mix-play { background: var(--lime); color: var(--on-lime); border-color: var(--on-lime); }
 }
-.mix-row .mix-main:focus-visible { outline-offset: -3px; }
+/* El foco rodea la mezcla entera (fila, botón redondo y «⋯»), separado 2 px del borde, no a mitad de la tarjeta. */
+.mix-row .mix-main:focus-visible { outline: none; }
+.mix-row:has(.mix-main:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
 .mix-menu {
   min-width: 13rem; padding: var(--s-1); color: var(--text);
   background: var(--surface); border: var(--card-bw) solid var(--line); border-radius: var(--r-2); box-shadow: var(--shadow);
@@ -1073,8 +1108,8 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
 .result-head { padding: var(--s-1) 0 var(--s-2); }
 .result-head .result-title:focus { outline: none; }
 .result-head .result-title:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; border-radius: var(--r-1); }
-.result-kicker { margin: var(--s-4) 0 0; font: 500 var(--fs-label)/1.4 var(--font-mono); text-transform: uppercase; letter-spacing: var(--track-label); color: var(--accent); }
-.result-kicker::before { content: "✓ "; }
+.result-kicker { margin: var(--s-4) 0 0; font: 500 var(--fs-label)/1.4 var(--font-mono); text-transform: uppercase; letter-spacing: var(--track-label); color: var(--label); }
+.result-kicker::before { content: "✓ "; color: var(--accent); }
 .result-head .result-title { margin: var(--s-1) 0 var(--s-1); overflow-wrap: anywhere; }
 .result-meta { margin: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
 /* La acción principal a todo el ancho y en una línea («Reproducir ahora»; en la demo, «Simular reproducción»). */
@@ -1231,14 +1266,16 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
 .source-head h2:has(+ .picked-toggle:not([hidden])) { margin-right: 0; }
 .source-head .picked-toggle { margin-right: auto; }
 .source-head #select-library { padding-inline: var(--s-2); margin-right: calc(-1 * var(--s-2)); }
-.picked-toggle { gap: var(--s-1); padding: 0 var(--s-2) 0 var(--s-3); min-height: 36px; border-radius: var(--r-pill); border-width: 1.5px; border-color: var(--sel-line); background: var(--sel-bg); color: var(--sel-fg); }
+/* «1 elegida ›»: un botón neutro (no un estado elegido), con las cifras a su ancho para que el número no se pegue. */
+.picked-toggle { gap: var(--s-1); padding: 0 var(--s-2) 0 var(--s-3); min-height: 36px; border-radius: var(--r-pill); border-width: 1.5px; border-color: var(--control); background: transparent; color: var(--text); font-variant-numeric: tabular-nums; word-spacing: .12em; }
+.picked-toggle[aria-expanded="true"] { background: var(--surface-2); }
 /* Su zona táctil llega a 44 px aunque la pastilla mida 36. */
 .picked-toggle { position: relative; }
 .picked-toggle::after { content: ""; position: absolute; inset: -4px 0; }
 .picked-chev { display: grid; }
 .picked-chev svg { width: 16px; height: 16px; transition: rotate .15s; }
 .picked-toggle[aria-expanded="true"] .picked-chev svg { rotate: 90deg; }
-@media (hover: hover) { .picked-toggle:hover:not(:disabled) { background: var(--sel-bg); border-color: var(--sel-line); } }
+@media (hover: hover) { .picked-toggle:hover:not(:disabled) { background: var(--surface-2); border-color: var(--text); } }
 .picked-box { margin: var(--s-2) 0 var(--s-3); padding: var(--s-2) var(--s-2) var(--s-2) var(--s-4); background: var(--surface); border: var(--card-bw) solid var(--line); border-radius: var(--r-3); }
 .picked-total { margin: var(--s-1) 0; font-size: var(--fs-s); color: var(--muted); font-variant-numeric: tabular-nums; }
 .picked-list { list-style: none; margin: 0; padding: 0; }
@@ -1248,7 +1285,18 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
 .picked-list .track-remove { margin-left: 0; }
 #library-skipped { margin: 0 0 var(--s-2); }
 .search-row { display: flex; gap: var(--s-2); align-items: stretch; }
-.search-row .search { flex: 1 1 auto; min-width: 0; }
+.search-row .search-field { flex: 1 1 auto; min-width: 0; }
+/* El buscador con su propia × (44 px, en --muted) en vez de la del navegador. */
+.search-field { position: relative; }
+.search-field .search { padding-right: 44px; }
+.search-field .search::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none; }
+.search-x {
+  position: absolute; top: 50%; right: 2px; translate: 0 -50%; width: 44px; height: 44px; display: grid; place-items: center;
+  border: 0; border-radius: var(--r-2); background: transparent; color: var(--muted); cursor: pointer;
+}
+.search-x svg { width: 18px; height: 18px; }
+.search-x:focus-visible { outline-offset: -4px; }
+@media (hover: hover) { .search-x:hover { color: var(--text); } }
 .search-row .btn { flex: none; min-height: 48px; padding-inline: var(--s-3); }
 #panel-shuffle .picker { max-height: none; overflow: visible; }
 #panel-shuffle .shuffle-form > .lead { margin-bottom: 0; }
@@ -1280,11 +1328,11 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
   transition: scale .1s, background-color .15s, border-color .15s;
 }
 .preset:active { scale: .96; }
-.preset svg { flex: none; color: var(--accent); }
+.preset svg { flex: none; color: var(--muted); }
 .preset-text { display: grid; min-width: 0; }
 .preset { position: relative; }
 .preset[aria-pressed="true"] { border-width: 2px; border-color: var(--sel-line); background: var(--sel-bg); color: var(--sel-fg); padding: calc(var(--s-2) - .5px) calc(var(--s-1) - .5px); }
-.preset[aria-pressed="true"] svg { color: var(--icon-fg); }
+.preset[aria-pressed="true"] svg { color: var(--sel-ink); }
 .preset[aria-pressed="true"] .preset-min { color: var(--sel-fg); }
 .preset .sel-mark { position: absolute; top: 5px; right: 5px; }
 .preset[aria-pressed="true"] .sel-mark { display: grid; }
@@ -1313,7 +1361,7 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
 @media (width < 1024px) and (pointer: coarse) { .presets { scrollbar-width: none; } }
 .slider-box { display: grid; gap: var(--s-2); margin: var(--s-3) 0; }
 .slider-head { display: flex; justify-content: space-between; align-items: baseline; font-weight: 600; }
-.slider-head output { font: 700 var(--fs-xl)/1 var(--font-display); color: var(--accent); font-variant-numeric: tabular-nums; }
+.slider-head output { font: 700 var(--fs-xl)/1 var(--font-display); color: var(--text); font-variant-numeric: tabular-nums; }
 #sh-slider { width: 100%; min-height: 44px; accent-color: var(--accent); }
 /* Barra de acción de Barajar: lo elegido, el destino y el botón, siempre juntos. En escritorio, una tarjeta en la
    columna de opciones; en el móvil, fija y pegada encima de las pestañas (ver abajo). */
@@ -1446,6 +1494,11 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
   }
   main.setup-home > * { grid-column: 1; }
   main.setup-home > .setup-preview { grid-column: 2; grid-row: 1 / span 6; align-self: center; margin: 0; padding-left: 156px; }
+  /* Titular de la portada a la escala del escritorio (48-64 px). */
+  .setup-headline { font-size: clamp(3rem, 4.2vw, 4rem); line-height: 1.02; }
+  .setup-home .lead { font-size: var(--fs-l); }
+  /* Ayuda en una fila: los tres enlaces alineados, con el mismo peso. */
+  .setup-links { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 var(--s-5); }
   /* En el asistente, una sola columna de lectura: la muestra ya no está. */
   main.setup-home.in-wizard { grid-template-columns: minmax(0, 40rem); justify-content: center; align-content: start; }
   .step-panel { padding: var(--s-6); }
@@ -1503,7 +1556,7 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
   #panel-discover .card-group .cards { grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; }
   .discover-note { margin-top: var(--s-4); }
   #panel-discover > .lead { margin-bottom: var(--s-2); }
-  .card.feature { padding: var(--s-5); min-height: 128px; }
+  .card.feature { padding: var(--s-5); min-height: 148px; }
   #panel-more .cards.tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); }
   .card.tile { display: flex; align-items: flex-start; gap: var(--s-4); padding: var(--s-5); }
   /* La flecha, a la altura del centro del icono (40 px) en todas las baldosas, sea cual sea el largo del texto. */
@@ -1512,20 +1565,30 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
   #panel-discover .card.tile { align-items: center; }
   #panel-discover .card.tile .card-chevron { align-self: center; margin-top: 0; }
   .card.tile .card-text { display: block; }
-  .card.tile .card-icon { width: 40px; height: 40px; }
+  .card.tile .card-icon { width: 44px; height: 44px; }
+  .card.tile .card-icon svg { width: 22px; height: 22px; }
   .card.tile .card-title { font-size: var(--fs-l); }
-  .card.tile .card-sub { margin-top: 2px; }
+  .card.tile .card-sub { margin-top: var(--s-1); }
+  /* Ronda 6: más presencia en el escritorio. Baldosas de 148 px (Atajos, Descubrir y Más) y el texto que informa a 15 px. */
+  .home-quick .card.tile, #panel-discover .card, #panel-more .cards.tiles .card.tile { min-height: 148px; }
+  .card-sub, .discover-note, .again-when, .setup-path p, .field-note, .note, .demo-note, .cta-skip, .picked-total,
+  .source-line, .dest-line p, p.muted.small, .muted.small > span { font-size: .9375rem; }
+  .card.list-row .card-sub { font-size: .9375rem; }
   .cards.rows { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s-5); }
 
   /* Barajar: el modo arriba a todo el ancho; debajo, la biblioteca a la izquierda y, a la derecha (fija al hacer
      scroll), lo mismo que la barra del móvil: lo elegido, el destino en una línea, el botón y «Más opciones». */
   .kind-box .segmented { max-width: 32rem; }
-  .kind-box .presets { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .shuffle-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: var(--s-7); align-items: start; }
-  .shuffle-opts { position: sticky; top: calc(var(--top-h) + var(--s-5)); padding-top: var(--s-5); }
+  .kind-box .presets { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* Ronda 6: el panel de acción empieza a la altura del título y queda fijo a 96 px de arriba (cabecera + 24 px), al
+     lado de lo que eliges; el modo, el buscador y la lista, en la columna de la izquierda. */
+  .shuffle-form { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: var(--s-7); align-items: start; }
+  .shuffle-form > :not(.shuffle-grid), .shuffle-grid > .shuffle-pick { grid-column: 1; }
+  .shuffle-grid { display: contents; }
+  .shuffle-opts { grid-column: 2; grid-row: 1 / span 5; position: sticky; top: calc(var(--top-h) + var(--s-5)); margin-top: var(--s-5); }
   .shuffle-opts .dest-wrap h2 { margin-top: 0; }
   .shuffle-cta { margin-top: var(--s-4); padding: var(--s-4); background: var(--surface); border: var(--card-bw) solid var(--line); border-radius: var(--r-3); }
-  #panel-shuffle > .tool-title, #panel-shuffle .lead { max-width: var(--read); }
+  #panel-shuffle .shuffle-cta { margin-top: 0; }
 
   /* Tu resumen: a todo el ancho; controles y acciones a la izquierda, la tarjeta (≥ 380 px) centrada a la derecha. */
   #panel-summary {
