@@ -9,7 +9,7 @@ export const DARK = Object.freeze({
   surface: '#161616',
   surface2: '#1F1F1F',
   border: '#2E2E2E',
-  line: '#3A3A3A',
+  line: '#4A4A4A',
   control: '#707070',
   text: '#F5F5F5',
   muted: '#A3A3A3',

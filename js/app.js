@@ -1016,11 +1016,18 @@ function coverSlot(url) {
   return slot;
 }
 
-/** Fila común de canción (o álbum, o artista): carátula, título y debajo artistas u otro dato. */
+/** «3:07»: la duración de una canción, en minutos y segundos. */
+const clockLabel = (ms) => { const s = Math.round(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+
+/**
+ * Fila común de canción (o álbum, o artista): carátula, título y debajo artistas u otro dato; a la derecha, la duración
+ * si ya está en memoria (no se pide nada para mostrarla). El número de orden lo pone el CSS en las listas de resultado.
+ */
 function trackRow(tr, i = 0, { extra = null } = {}) {
   return h('li', { class: 'track', style: `--i:${Math.min(i, 12)}` },
     coverSlot(tr.thumb),
     h('span', { class: 'track-text' }, h('span', { class: 'track-name' }, tr.name), h('span', { class: 'track-artist' }, tr.sub ?? artistsOf(tr))),
+    tr.durationMs > 0 ? h('span', { class: 'track-dur' }, clockLabel(tr.durationMs)) : null,
     extra);
 }
 
@@ -2626,15 +2633,25 @@ const urlBreaks = (value) => value.split(/(?<=:\/\/|[./])/).flatMap((part, i) =>
  */
 function copyBox(value, label = t('redirectUri'), id = null) {
   const input = h('code', { class: 'copy-value', id, translate: 'no' }, urlBreaks(value));
+  const [btn, note] = copyButton(value, input, { class: 'btn', id: id && `${id}-copy` });
+  return h('div', { class: 'copybox', role: 'group', 'aria-label': label }, input, btn, note);
+}
+
+/**
+ * Botón «Copiar» de un valor y su confirmación («Copiado»): el texto del botón cambia y una región viva aparte lo anuncia
+ * (el texto de un botón que cambia no siempre se lee). Si el portapapeles no deja, selecciona el valor para copiarlo a mano.
+ */
+function copyButton(value, target, attrs = {}) {
   const note = h('span', { class: 'visually-hidden', role: 'status' });
   let timer = null;
-  const btn = h('button', { class: 'btn', type: 'button', id: id && `${id}-copy`, onclick: async () => {
-    try { await navigator.clipboard.writeText(value); btn.textContent = t('copied'); } catch { getSelection().selectAllChildren(input); btn.textContent = t('selected'); }
+  const btn = h('button', { type: 'button', ...attrs, onclick: async () => {
+    try { await navigator.clipboard.writeText(value); btn.textContent = t('copied'); } catch { getSelection().selectAllChildren(target); btn.textContent = t('selected'); }
+    btn.dataset.copied = '';
     note.textContent = btn.textContent;
     clearTimeout(timer);
-    timer = setTimeout(() => { btn.textContent = t('copy'); note.textContent = ''; }, 1800);
+    timer = setTimeout(() => { btn.textContent = t('copy'); delete btn.dataset.copied; note.textContent = ''; }, 1800);
   } }, t('copy'));
-  return h('div', { class: 'copybox', role: 'group', 'aria-label': label }, input, btn, note);
+  return [btn, note];
 }
 
 function settingsPanel() {
@@ -3751,8 +3768,8 @@ const tabOf = (key) => PARENT[key] ?? key;
  * Entrada a una pantalla. `extra`: «feature» (la destacada, una por pantalla), «tile» (baldosa de una rejilla), «tile
  * wide» (baldosa a lo ancho) o «list-row» (fila de lista sin tarjeta). Todas llevan flecha: abren otra pantalla.
  */
-const navCard = (key, title, sub, extra = '') => h('button', { class: `card ${extra}`.trim(), type: 'button', id: `card-${key}`, onclick: () => S.show(key) },
-  h('span', { class: 'card-icon' }, icon(...ICONS[PANEL_ICON[key] ?? key])),
+const navCard = (key, title, sub, extra = '', { id = `card-${key}`, iconKey = PANEL_ICON[key] ?? key, onclick = () => S.show(key) } = {}) => h('button', { class: `card ${extra}`.trim(), type: 'button', id, onclick },
+  h('span', { class: 'card-icon' }, icon(...ICONS[iconKey])),
   h('span', { class: 'card-text' }, h('span', { class: 'card-title' }, title), sub ? h('span', { class: 'card-sub' }, sub) : null),
   h('span', { class: 'card-chevron', 'aria-hidden': 'true' }, icon(...ICONS.chevron)));
 
@@ -3903,8 +3920,25 @@ function homePanel() {
           icon(...ICONS[PANEL_ICON[key]]), h('span', {}, t(PANEL_LABEL[key]))))) : null),
       h('div', { class: 'home-side' },
         h('h2', {}, t('savedMixes')),
-        mixes.length ? mixes.map(mixRow) : h('p', { class: 'muted', id: 'mixes-empty' }, t('mixesEmpty'))));
+        mixes.length ? mixes.map(mixRow) : h('p', { class: 'muted', id: 'mixes-empty' }, t('mixesEmpty'))),
+      quick);
   };
+  /**
+   * Atajos (solo en escritorio, donde Inicio dejaba media pantalla vacía): las mismas baldosas de Descubrir y Más para
+   * barajar por tiempo y llegar a lo que no está en la pestaña. No hay funciones nuevas: abren las pantallas de siempre.
+   */
+  const timeMode = () => {
+    S.show('shuffle');
+    const radio = document.getElementById('sh-kind-time');
+    if (radio && !radio.checked) radio.click();
+  };
+  const quick = h('section', { class: 'home-quick', 'aria-labelledby': 'home-quick-title' },
+    h('h2', { id: 'home-quick-title' }, t('homeQuick')),
+    h('div', { class: 'cards tiles' },
+      navCard('time', t('quickTime'), t('quickTimeSub'), 'tile', { id: 'quick-time', iconKey: 'clock', onclick: timeMode }),
+      navCard('new', t('newTitle'), t('cardNewSub'), 'tile', { id: 'quick-new' }),
+      navCard('summary', t('summaryTitle'), t('cardSummarySub'), 'tile', { id: 'quick-summary' }),
+      navCard('proof', t('proofTitle'), t('cardProofSub'), 'tile', { id: 'quick-proof' })));
   return panel;
 }
 
@@ -4095,12 +4129,29 @@ function renderSetup(problem) {
     .sort(([a], [b]) => (b === device) - (a === device))
     .map(([kind, key]) => h('li', { class: kind === device ? 'this-device' : null },
       kind === device ? h('span', { class: 'device-tag' }, t('setupThisDevice')) : null, t(key)));
-  const field = (name, text, extra = null) => h('li', {}, name ? h('strong', { class: 'field-name' }, name) : null, name ? ' ' : null, text, extra);
+  /**
+   * Un campo del formulario de Spotify: su nombre tal cual sale en su web (en inglés) con una explicación breve al lado y,
+   * debajo, lo que hay que poner; si es un texto, con su botón «Copiar».
+   */
+  const field = (name, gloss, value, { copy = false, note = null, extra = null } = {}) => {
+    const val = h('span', { class: 'field-text', translate: copy ? 'no' : null }, value);
+    const [btn, live] = copy ? copyButton(value, val, { class: 'btn small field-copy', 'aria-label': t('copyField', { name }) }) : [null, null];
+    return h('div', { class: 'field' },
+      h('dt', {}, h('span', { class: 'field-name', lang: 'en', translate: 'no' }, name), gloss ? h('span', { class: 'field-gloss' }, gloss) : null),
+      h('dd', {}, extra ?? h('span', { class: 'field-value' }, val, btn, live), note ? h('span', { class: 'field-note' }, note) : null));
+  };
+  /** Bloque numerado dentro de un paso: un título corto («1 · Abre Spotify for Developers») y lo que hay que hacer. */
+  const block = (n, title, ...kids) => h('li', { class: 'substep' }, h('h3', { class: 'substep-title' }, h('span', { class: 'substep-num', 'aria-hidden': 'true' }, String(n)), title), kids);
   const body = {
     setupInstall: [
       installed ? h('p', { class: 'setup-ok', id: 'setup-installed' }, t('setupInstallDone')) : null,
       desktop
         ? [h('p', { class: 'setup-device', id: 'setup-desktop' }, t('setupInstallDesktop')),
+          // En el ordenador este paso no tiene nada que hacer: enseña lo que viene, para que no parezca vacío.
+          h('div', { class: 'setup-plan', id: 'setup-plan' },
+            h('h3', { class: 'setup-plan-title' }, t('setupDesktopPlan')),
+            h('ol', { class: 'setup-plan-list', start: '2' }, h('li', {}, t('setupDesktopPlan2')), h('li', {}, t('setupDesktopPlan3'))),
+            h('p', { class: 'muted small setup-plan-time' }, t('setupDesktopTime'))),
           h('details', { class: 'more', id: 'setup-other-devices' }, h('summary', {}, h('span', { class: 'sum-text' }, t('setupOtherDevices'))),
             h('ul', { class: 'setup-list' }, howTo))]
         : h('ul', { class: 'setup-list' }, howTo),
@@ -4109,17 +4160,21 @@ function renderSetup(problem) {
     setupCreate: [
       // Los requisitos, donde se crea la app: la cuenta que la crea tiene que ser Premium y sirve para 5 personas.
       h('p', { class: 'setup-req', id: 'setup-req' }, h('strong', {}, t('setupReqLabel')), ' ', t('premiumNote')),
-      h('ol', { class: 'setup-list' },
-        h('li', {}, t('setupCreate1'), h('a', { class: 'btn', href: 'https://developer.spotify.com/dashboard', target: '_blank', rel: 'noopener noreferrer', id: 'open-dashboard' }, t('openDashboard'))),
-        h('li', {}, t('setupCreate2'),
-          h('ul', { class: 'fields', id: 'setup-fields' },
-            field('App name', t('fieldName')),
-            field('App description', t('fieldDesc')),
-            field('Website', t('fieldWebsite')),
-            field('Redirect URIs', t('fieldRedirect'), copyBox(auth.redirectUri())),
-            field('Which API/SDKs are you planning to use?', t('fieldApi')),
-            field('', t('fieldTerms')))),
-        h('li', {}, t('setupCreate3'))),
+      // Tres bloques breves: abrir Spotify for Developers, rellenar el formulario (campo → valor) y copiar el Client ID.
+      h('ol', { class: 'substeps' },
+        block(1, t('setupBlockOpen'),
+          h('p', {}, t('setupCreate1')),
+          h('a', { class: 'btn', href: 'https://developer.spotify.com/dashboard', target: '_blank', rel: 'noopener noreferrer', id: 'open-dashboard' }, t('openDashboard'))),
+        block(2, t('setupBlockForm'),
+          h('p', {}, t('setupFormLead')),
+          h('dl', { class: 'fields', id: 'setup-fields', 'aria-label': t('setupFieldsLabel') },
+            field('App name', t('fieldNameGloss'), t('fieldNameValue'), { copy: true, note: t('fieldNameNote') }),
+            field('App description', t('fieldDescGloss'), t('fieldDescValue'), { copy: true, note: t('fieldDescNote') }),
+            field('Website', t('fieldWebsiteGloss'), t('fieldWebsiteValue')),
+            field('Redirect URIs', t('fieldRedirectGloss'), null, { extra: copyBox(auth.redirectUri()), note: t('fieldRedirectNote') }),
+            field('Which API/SDKs are you planning to use?', t('fieldApiGloss'), t('fieldApiValue')),
+            field(t('fieldTermsName'), t('fieldTermsGloss'), t('fieldTermsValue')))),
+        block(3, t('setupBlockId'), h('p', {}, t('setupCreate3')))),
     ],
     setupConnect: [
       h('label', { class: 'field-label', for: 'client-id' }, t('clientId')),
@@ -4179,6 +4234,8 @@ function renderSetup(problem) {
       panels[i].hidden = i !== step;
     });
     next.hidden = step === SETUP_STEPS.length - 1;
+    // Al volver de Spotify con el Client ID copiado, el botón dice exactamente eso.
+    next.textContent = t(SETUP_STEPS[step] === 'setupCreate' ? 'setupNextHaveId' : 'setupNext');
     back.textContent = t(step === 0 ? 'setupBackChoose' : 'setupBack');
   }
   function go(i) {
@@ -4188,7 +4245,9 @@ function renderSetup(problem) {
     sync();
     // El foco va al título del paso: el lector de pantalla lo anuncia y el siguiente Tab sigue desde ahí.
     titles[step].focus({ preventScroll: true });
-    if (!first || window.scrollY > 0) wizard.scrollIntoView({ block: 'start', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    // Arriba del todo: la marca y el progreso siempre a la vista (sin la cabecera cortada al entrar desde abajo). Sin
+    // animar: el paso ya es otro, no hay nada que seguir con la vista.
+    if (!first || window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'instant' });
   }
   function choose() {
     step = null;

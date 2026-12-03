@@ -1033,6 +1033,50 @@ Object.assign(en, {
   snapTitle: 'Your top as a playlist', cardSnapSub: 'Or what you played last',
 });
 
+// v1.6, ronda 5: el paso 2 del alta en tres bloques (abrir, rellenar, copiar) y el formulario de Spotify como una lista
+// «campo → valor». Los nombres de los campos, en inglés como en la web de Spotify, con una explicación al lado.
+Object.assign(es, {
+  copied: 'Copiado', selected: 'Seleccionado',
+  setupBlockOpen: 'Abre Spotify for Developers',
+  setupBlockForm: 'Rellena el formulario',
+  setupBlockId: 'Copia el Client ID',
+  setupFormLead: 'Pulsa «Create app» y pon esto en cada campo:',
+  setupFieldsLabel: 'Campos del formulario de Spotify',
+  fieldNameGloss: 'nombre de la app', fieldDescGloss: 'descripción', fieldWebsiteGloss: 'web',
+  fieldRedirectGloss: 'dirección de vuelta', fieldApiGloss: 'qué API vas a usar', fieldTermsGloss: 'condiciones',
+  fieldNameValue: 'Shuffl', fieldNameNote: 'o el nombre que quieras',
+  fieldDescValue: 'Barajar mis playlists', fieldDescNote: 'vale cualquier texto',
+  fieldWebsiteValue: 'Déjalo vacío', fieldRedirectNote: 'con la barra final; después pulsa «Add»',
+  fieldApiValue: 'Marca «Web API»', fieldTermsName: 'Terms', fieldTermsValue: 'Marca la casilla y pulsa «Save»',
+  copyField: 'Copiar «{name}»',
+  setupNextHaveId: 'Ya tengo mi Client ID',
+  setupDesktopPlan: 'Lo que viene',
+  setupDesktopPlan2: 'Crear tu app en Spotify for Developers: un formulario corto, con cada valor listo para copiar.',
+  setupDesktopPlan3: 'Pegar el Client ID y conectar. Spotify te pide permiso una vez.',
+  setupDesktopTime: 'Unos 5 minutos, una sola vez.',
+  homeQuick: 'Atajos', quickTime: 'Barajar por tiempo', quickTimeSub: 'Para el gym, un trayecto o un viaje',
+});
+Object.assign(en, {
+  copied: 'Copied', selected: 'Selected',
+  setupBlockOpen: 'Open Spotify for Developers',
+  setupBlockForm: 'Fill in the form',
+  setupBlockId: 'Copy the Client ID',
+  setupFormLead: 'Tap “Create app” and enter this in each field:',
+  setupFieldsLabel: 'Spotify form fields',
+  fieldNameGloss: '', fieldDescGloss: '', fieldWebsiteGloss: '', fieldRedirectGloss: '', fieldApiGloss: '', fieldTermsGloss: '',
+  fieldNameValue: 'Shuffl', fieldNameNote: 'or any name you like',
+  fieldDescValue: 'Shuffle my playlists', fieldDescNote: 'any text works',
+  fieldWebsiteValue: 'Leave it empty', fieldRedirectNote: 'with the trailing slash; then tap “Add”',
+  fieldApiValue: 'Tick “Web API”', fieldTermsName: 'Terms', fieldTermsValue: 'Tick the box and tap “Save”',
+  copyField: 'Copy “{name}”',
+  setupNextHaveId: 'I have my Client ID',
+  setupDesktopPlan: 'What comes next',
+  setupDesktopPlan2: 'Create your app in Spotify for Developers: a short form, with every value ready to copy.',
+  setupDesktopPlan3: 'Paste the Client ID and connect. Spotify asks for permission once.',
+  setupDesktopTime: 'About 5 minutes, one time only.',
+  homeQuick: 'Shortcuts', quickTime: 'Shuffle by time', quickTimeSub: 'For the gym, a commute or a trip',
+});
+
 const DICT = { es, en };
 let lang = 'es';
 

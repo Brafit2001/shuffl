@@ -1,6 +1,6 @@
-// Guía de instalación (guia/, guide/): botón para copiar la Redirect URI (el texto del <code>, sin los <wbr>). Sin
-// módulos ni dependencias.
-const LABELS = document.documentElement.lang === 'en' ? { copied: 'Copied', selected: 'Selected' } : { copied: 'Copiada', selected: 'Seleccionada' };
+// Guía de instalación (guia/, guide/): botones para copiar los valores del formulario de Spotify (el texto del elemento,
+// sin los <wbr>) con la confirmación «Copiado». Sin módulos ni dependencias.
+const LABELS = document.documentElement.lang === 'en' ? { copied: 'Copied', selected: 'Selected' } : { copied: 'Copiado', selected: 'Seleccionado' };
 
 for (const btn of document.querySelectorAll('button[data-copy]')) {
   const field = document.getElementById(btn.dataset.copy);
@@ -18,8 +18,9 @@ for (const btn of document.querySelectorAll('button[data-copy]')) {
       getSelection().selectAllChildren(field);
       btn.textContent = LABELS.selected;
     }
+    btn.dataset.copied = '';
     note.textContent = btn.textContent;
     clearTimeout(timer);
-    timer = setTimeout(() => { btn.textContent = label; note.textContent = ''; }, 1800);
+    timer = setTimeout(() => { btn.textContent = label; delete btn.dataset.copied; note.textContent = ''; }, 1800);
   });
 }

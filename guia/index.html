@@ -52,6 +52,7 @@
 
     <ol class="steps guide-steps">
       <li class="step" id="paso-1">
+        <p class="step-kicker">Paso 1 de 3</p>
         <h2 class="step-title">Instala Shuffl en tu móvil</h2>
         <p>Abre <a href="../">juandelmazovazquez.github.io/shuffl</a> en el móvil:</p>
         <ul class="setup-list">
@@ -63,26 +64,42 @@
       </li>
 
       <li class="step" id="paso-2">
+        <p class="step-kicker">Paso 2 de 3</p>
         <h2 class="step-title">Desde la app instalada, crea tu app en Spotify for Developers</h2>
-        <ol class="setup-list">
-          <li>Abre Spotify for Developers e inicia sesión con tu cuenta de Spotify.
-            <a class="btn" href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener noreferrer">Abrir Spotify for Developers</a></li>
-          <li>Pulsa «Create app» y rellena el formulario:
-            <ul class="fields">
-              <li><strong class="field-name">App name</strong> «Shuffl» o el nombre que quieras.</li>
-              <li><strong class="field-name">App description</strong> cualquier texto, por ejemplo «Barajar mis playlists».</li>
-              <li><strong class="field-name">Website</strong> opcional, puedes dejarlo vacío.</li>
-              <li><strong class="field-name">Redirect URIs</strong> pega exactamente esta dirección (con la barra final) y pulsa «Add».
-                <span class="copybox" role="group" aria-label="Redirect URI"><code class="copy-value" id="redirect-uri" translate="no">https://<wbr>juandelmazovazquez.<wbr>github.<wbr>io/<wbr>shuffl/</code><button class="btn" type="button" data-copy="redirect-uri">Copiar</button></span></li>
-              <li><strong class="field-name">Which API/SDKs are you planning to use?</strong> marca «Web API».</li>
-              <li>Marca la casilla de aceptar las condiciones de Spotify y pulsa «Save».</li>
-            </ul>
+        <p class="setup-req"><strong>Antes de empezar:</strong> la cuenta de Spotify con la que crees la app tiene que ser Premium, y cada app sirve para hasta 5 personas.</p>
+        <ol class="substeps">
+          <li class="substep">
+            <h3 class="substep-title"><span class="substep-num" aria-hidden="true">1</span>Abre Spotify for Developers</h3>
+            <p>Abre Spotify for Developers e inicia sesión con tu cuenta de Spotify.</p>
+            <a class="btn" href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener noreferrer">Abrir Spotify for Developers</a>
           </li>
-          <li>Spotify te lleva a la página de tu app y el Client ID aparece ahí mismo (32 letras y números): cópialo. No hace falta abrir Settings.</li>
+          <li class="substep">
+            <h3 class="substep-title"><span class="substep-num" aria-hidden="true">2</span>Rellena el formulario</h3>
+            <p>Pulsa «Create app» y pon esto en cada campo:</p>
+            <dl class="fields" aria-label="Campos del formulario de Spotify">
+              <div class="field"><dt><span class="field-name" lang="en" translate="no">App name</span><span class="field-gloss">nombre de la app</span></dt>
+                <dd><span class="field-value"><span class="field-text" id="app-name" translate="no">Shuffl</span><button class="btn small field-copy" type="button" data-copy="app-name" aria-label="Copiar «App name»">Copiar</button></span><span class="field-note">o el nombre que quieras</span></dd></div>
+              <div class="field"><dt><span class="field-name" lang="en" translate="no">App description</span><span class="field-gloss">descripción</span></dt>
+                <dd><span class="field-value"><span class="field-text" id="app-description" translate="no">Barajar mis playlists</span><button class="btn small field-copy" type="button" data-copy="app-description" aria-label="Copiar «App description»">Copiar</button></span><span class="field-note">vale cualquier texto</span></dd></div>
+              <div class="field"><dt><span class="field-name" lang="en" translate="no">Website</span><span class="field-gloss">web</span></dt>
+                <dd><span class="field-value"><span class="field-text">Déjalo vacío</span></span></dd></div>
+              <div class="field"><dt><span class="field-name" lang="en" translate="no">Redirect URIs</span><span class="field-gloss">dirección de vuelta</span></dt>
+                <dd><span class="copybox" role="group" aria-label="Redirect URI"><code class="copy-value" id="redirect-uri" translate="no">https://<wbr>juandelmazovazquez.<wbr>github.<wbr>io/<wbr>shuffl/</code><button class="btn" type="button" data-copy="redirect-uri">Copiar</button></span><span class="field-note">con la barra final; después pulsa «Add»</span></dd></div>
+              <div class="field"><dt><span class="field-name" lang="en" translate="no">Which API/SDKs are you planning to use?</span><span class="field-gloss">qué API vas a usar</span></dt>
+                <dd><span class="field-value"><span class="field-text">Marca «Web API»</span></span></dd></div>
+              <div class="field"><dt><span class="field-name" lang="en" translate="no">Terms</span><span class="field-gloss">condiciones</span></dt>
+                <dd><span class="field-value"><span class="field-text">Marca la casilla y pulsa «Save»</span></span></dd></div>
+            </dl>
+          </li>
+          <li class="substep">
+            <h3 class="substep-title"><span class="substep-num" aria-hidden="true">3</span>Copia el Client ID</h3>
+            <p>Spotify te lleva a la página de tu app y el Client ID aparece ahí mismo (32 letras y números): cópialo. No hace falta abrir Settings.</p>
+          </li>
         </ol>
       </li>
 
       <li class="step" id="paso-3">
+        <p class="step-kicker">Paso 3 de 3</p>
         <h2 class="step-title">Pega el Client ID en la app instalada y conecta</h2>
         <p>Vuelve a Shuffl y pulsa «Configurar con mi Spotify» (o «Ya tengo mi Client ID» si ya estás en el último paso). Pega el Client ID y pulsa «Conectar con Spotify». Spotify te pedirá permiso una vez y volverás a la app.</p>
       </li>

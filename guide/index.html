@@ -52,6 +52,7 @@
 
     <ol class="steps guide-steps">
       <li class="step" id="step-1">
+        <p class="step-kicker">Step 1 of 3</p>
         <h2 class="step-title">Install Shuffl on your phone</h2>
         <p>Open <a href="../">juandelmazovazquez.github.io/shuffl</a> on your phone:</p>
         <ul class="setup-list">
@@ -63,26 +64,42 @@
       </li>
 
       <li class="step" id="step-2">
+        <p class="step-kicker">Step 2 of 3</p>
         <h2 class="step-title">From the installed app, create your app in Spotify for Developers</h2>
-        <ol class="setup-list">
-          <li>Open Spotify for Developers and sign in with your Spotify account.
-            <a class="btn" href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener noreferrer">Open Spotify for Developers</a></li>
-          <li>Tap “Create app” and fill in the form:
-            <ul class="fields">
-              <li><strong class="field-name">App name</strong> “Shuffl” or any name you like.</li>
-              <li><strong class="field-name">App description</strong> any text, for example “Shuffle my playlists”.</li>
-              <li><strong class="field-name">Website</strong> optional, you can leave it empty.</li>
-              <li><strong class="field-name">Redirect URIs</strong> paste exactly this address (with the trailing slash) and tap “Add”.
-                <span class="copybox" role="group" aria-label="Redirect URI"><code class="copy-value" id="redirect-uri" translate="no">https://<wbr>juandelmazovazquez.<wbr>github.<wbr>io/<wbr>shuffl/</code><button class="btn" type="button" data-copy="redirect-uri">Copy</button></span></li>
-              <li><strong class="field-name">Which API/SDKs are you planning to use?</strong> tick “Web API”.</li>
-              <li>Tick the box to accept Spotify’s terms and tap “Save”.</li>
-            </ul>
+        <p class="setup-req"><strong>Before you start:</strong> the Spotify account you create the app with must be Premium, and each app works for up to 5 people.</p>
+        <ol class="substeps">
+          <li class="substep">
+            <h3 class="substep-title"><span class="substep-num" aria-hidden="true">1</span>Open Spotify for Developers</h3>
+            <p>Open Spotify for Developers and sign in with your Spotify account.</p>
+            <a class="btn" href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener noreferrer">Open Spotify for Developers</a>
           </li>
-          <li>Spotify takes you to your app’s page and the Client ID is right there (32 letters and numbers): copy it. You do not need to open Settings.</li>
+          <li class="substep">
+            <h3 class="substep-title"><span class="substep-num" aria-hidden="true">2</span>Fill in the form</h3>
+            <p>Tap “Create app” and enter this in each field:</p>
+            <dl class="fields" aria-label="Spotify form fields">
+              <div class="field"><dt><span class="field-name" lang="en" translate="no">App name</span></dt>
+                <dd><span class="field-value"><span class="field-text" id="app-name" translate="no">Shuffl</span><button class="btn small field-copy" type="button" data-copy="app-name" aria-label="Copy “App name”">Copy</button></span><span class="field-note">or any name you like</span></dd></div>
+              <div class="field"><dt><span class="field-name" lang="en" translate="no">App description</span></dt>
+                <dd><span class="field-value"><span class="field-text" id="app-description" translate="no">Shuffle my playlists</span><button class="btn small field-copy" type="button" data-copy="app-description" aria-label="Copy “App description”">Copy</button></span><span class="field-note">any text works</span></dd></div>
+              <div class="field"><dt><span class="field-name" lang="en" translate="no">Website</span></dt>
+                <dd><span class="field-value"><span class="field-text">Leave it empty</span></span></dd></div>
+              <div class="field"><dt><span class="field-name" lang="en" translate="no">Redirect URIs</span></dt>
+                <dd><span class="copybox" role="group" aria-label="Redirect URI"><code class="copy-value" id="redirect-uri" translate="no">https://<wbr>juandelmazovazquez.<wbr>github.<wbr>io/<wbr>shuffl/</code><button class="btn" type="button" data-copy="redirect-uri">Copy</button></span><span class="field-note">with the trailing slash; then tap “Add”</span></dd></div>
+              <div class="field"><dt><span class="field-name" lang="en" translate="no">Which API/SDKs are you planning to use?</span></dt>
+                <dd><span class="field-value"><span class="field-text">Tick “Web API”</span></span></dd></div>
+              <div class="field"><dt><span class="field-name" lang="en" translate="no">Terms</span></dt>
+                <dd><span class="field-value"><span class="field-text">Tick the box and tap “Save”</span></span></dd></div>
+            </dl>
+          </li>
+          <li class="substep">
+            <h3 class="substep-title"><span class="substep-num" aria-hidden="true">3</span>Copy the Client ID</h3>
+            <p>Spotify takes you to your app’s page and the Client ID is right there (32 letters and numbers): copy it. You do not need to open Settings.</p>
+          </li>
         </ol>
       </li>
 
       <li class="step" id="step-3">
+        <p class="step-kicker">Step 3 of 3</p>
         <h2 class="step-title">Paste the Client ID in the installed app and connect</h2>
         <p>Go back to Shuffl and tap “Set up with my Spotify” (or “I already have my Client ID” if you are already on the last step). Paste the Client ID and tap “Connect to Spotify”. Spotify asks for permission once and you come back to the app.</p>
       </li>

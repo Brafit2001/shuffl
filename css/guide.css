@@ -14,7 +14,7 @@
 .guide-title { margin: 0 0 var(--s-3); }
 .guide .lead { margin-bottom: var(--s-3); }
 /* Antes de empezar: los requisitos, a la vista y antes que los pasos. */
-.guide-before { margin-top: var(--s-5); padding: var(--s-4); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-3); }
+.guide-before { margin-top: var(--s-5); padding: var(--s-4); background: var(--surface); border: var(--card-bw) solid var(--line); border-radius: var(--r-3); }
 .guide-before h2, .guide-toc h2 { margin-top: 0; }
 .guide-before .setup-list { margin: 0; }
 /* Índice: salta a cada paso. */
@@ -23,13 +23,18 @@
 .guide-toc li::marker { font: 500 var(--fs-s)/1 var(--font-mono); color: var(--accent); }
 .guide-toc a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
 .guide-steps { margin-top: var(--s-6); }
+.guide-steps { gap: var(--s-4); }
 .guide-steps .step { padding: var(--s-5) var(--s-4); scroll-margin-top: calc(var(--top-h) + var(--s-3)); }
-.guide-steps .step-title::before { content: counter(step, decimal-leading-zero) "  "; font: 500 var(--fs-s)/1 var(--font-mono); letter-spacing: 0; color: var(--accent); vertical-align: .2em; }
+/* Cada paso, como el panel del asistente: «PASO 2 DE 3» en rótulo mono y el título del paso debajo. */
+.step-kicker { margin: 0 0 var(--s-2); font: 500 var(--fs-label)/1.4 var(--font-mono); text-transform: uppercase; letter-spacing: var(--track-label); color: var(--label); }
+.guide-steps .step-title { margin-bottom: var(--s-3); }
+.guide-steps .setup-req { margin: 0; }
 .guide h2[id="si-algo-falla"], .guide h2[id="if-something-fails"] { scroll-margin-top: calc(var(--top-h) + var(--s-3)); }
-.guide .copybox { display: flex; margin-top: var(--s-2); }
+.guide .copybox { display: flex; }
 .guide-cta { margin: var(--s-6) 0 var(--s-4); }
 .guide-cta .btn { display: flex; width: 100%; }
 @media (min-width: 1024px) {
   .guide-page main.guide { padding-inline: var(--s-6); }
+  .guide-steps .step { padding: var(--s-6); }
   .guide-page .top { padding-inline: max(var(--s-6), calc((100% - var(--read)) / 2 + var(--s-6))); }
 }

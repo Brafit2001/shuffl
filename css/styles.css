@@ -32,7 +32,7 @@
   --surface: #161616;
   --surface-2: #1f1f1f;
   --border: #2e2e2e;
-  --line: #3a3a3a;
+  --line: #4a4a4a;
   --control: #707070;
   --text: #f5f5f5;
   --muted: #a3a3a3;
@@ -59,7 +59,9 @@
   --icon-bg: var(--surface-2);
   --icon-fg: var(--accent);
   --icon-line: var(--surface-2);
-  --lift: 0 0 0 transparent;
+  /* Lo destacado, como en claro: borde y sombra dura del mismo color (aquí el gris de los controles, el que más se separa
+     del fondo sin ser texto). */
+  --lift: 3px 3px 0 var(--feature-line);
   --mark-bg: transparent;
   --mark-fg: var(--accent);
   --card-bw: 1px;
@@ -71,7 +73,8 @@
   --font-display: "Bricolage Grotesque", "Instrument Sans", system-ui, sans-serif;
   --font-body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  /* Escala: 13 · 14 · 16 · 18 · 22 · 28→36 · 32→44 (nada de lo que se lee baja de 13 px) */
+  /* Escala: 13 · 14 · 16 · 18 · 22 · 28→36 · 32→44. Lo que informa (recuentos, metadatos, pestañas, rótulos) va a
+     14 px como mínimo; 13 px solo queda para lo decorativo (la muestra del alta). */
   --fs-xs: .8125rem;
   --fs-s: .875rem;
   --fs-m: 1rem;
@@ -79,6 +82,9 @@
   --fs-xl: 1.375rem;
   --fs-2xl: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
   --fs-3xl: clamp(2rem, 1.55rem + 1.5vw, 2.75rem);
+  /* Rótulos mono en mayúsculas («// SECCIÓN», «PASO 2 DE 3», el antetítulo de la última baraja): 14 px con un tracking contenido. */
+  --fs-label: .875rem;
+  --track-label: .06em;
   /* Espaciado en pasos de 4 px */
   --s-1: .25rem;
   --s-2: .5rem;
@@ -109,11 +115,11 @@
   --bg: #f3f0e6; --surface: #ffffff; --surface-2: #e8e4d6; --border: #d9d4c4; --line: #0b0b0b; --control: #77725f;
   --text: #111111; --muted: #57534a; --label: #3f3c35; --accent: #3d6b00; --accent-2: #5a8f0a; --on-accent: #ffffff;
   --lime: #c6ff3d; --on-lime: #0b0b0b; --edge: #0b0b0b;
-  --danger: #b42318; --focus: #3d6b00; --cover-line: rgba(11, 11, 11, .12);
+  --danger: #b42318; --focus: #3d6b00; --cover-line: rgba(11, 11, 11, .2);
   --shadow: 0 12px 32px rgba(17, 17, 17, .12); --tint-mix: 14%;
   /* Papeles (claro): enlaces en verde oscuro, lo elegido en tinte de lima con borde de tinta, bordes de tinta y sombra dura. */
   --link: var(--accent); --slash: var(--accent);
-  --sel-bg: color-mix(in srgb, var(--lime) 32%, var(--surface)); --sel-line: var(--line); --sel-fg: var(--text);
+  --sel-bg: color-mix(in srgb, var(--lime) 32%, var(--surface)); --sel-line: var(--accent); --sel-fg: var(--text);
   --row-sel: var(--sel-bg);
   --icon-bg: var(--surface-2); --icon-fg: var(--accent); --icon-line: var(--surface-2);
   --lift: 3px 3px 0 var(--edge); --mark-bg: var(--lime); --mark-fg: var(--on-lime); --card-bw: 1.5px; --feature-line: var(--line);
@@ -125,11 +131,11 @@
     --bg: #f3f0e6; --surface: #ffffff; --surface-2: #e8e4d6; --border: #d9d4c4; --line: #0b0b0b; --control: #77725f;
     --text: #111111; --muted: #57534a; --label: #3f3c35; --accent: #3d6b00; --accent-2: #5a8f0a; --on-accent: #ffffff;
     --lime: #c6ff3d; --on-lime: #0b0b0b; --edge: #0b0b0b;
-    --danger: #b42318; --focus: #3d6b00; --cover-line: rgba(11, 11, 11, .12);
+    --danger: #b42318; --focus: #3d6b00; --cover-line: rgba(11, 11, 11, .2);
     --shadow: 0 12px 32px rgba(17, 17, 17, .12); --tint-mix: 14%;
     /* Papeles (claro): enlaces en verde oscuro, lo elegido en tinte de lima con borde de tinta, bordes de tinta y sombra dura. */
     --link: var(--accent); --slash: var(--accent);
-    --sel-bg: color-mix(in srgb, var(--lime) 32%, var(--surface)); --sel-line: var(--line); --sel-fg: var(--text);
+    --sel-bg: color-mix(in srgb, var(--lime) 32%, var(--surface)); --sel-line: var(--accent); --sel-fg: var(--text);
     --row-sel: var(--sel-bg);
     --icon-bg: var(--surface-2); --icon-fg: var(--accent); --icon-line: var(--surface-2);
     --lift: 3px 3px 0 var(--edge); --mark-bg: var(--lime); --mark-fg: var(--on-lime); --card-bw: 1.5px; --feature-line: var(--line);
@@ -168,7 +174,7 @@ h1 {
 /* Rótulo de catálogo: el rasgo mono de la marca, «// SECCIÓN», a 13 px y en --label (más claro que --muted).
    Solo para agrupar (Herramientas, Mezclas guardadas…); las preguntas que guían una decisión usan .q-title. */
 h2 {
-  font: 500 .8125rem/1.4 var(--font-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--label);
+  font: 500 var(--fs-label)/1.4 var(--font-mono); text-transform: uppercase; letter-spacing: var(--track-label); color: var(--label);
   margin: var(--s-6) 0 var(--s-3);
 }
 h2::before { content: "// "; color: var(--slash); }
@@ -224,7 +230,7 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 .tabs button {
   position: relative; min-height: var(--tab-h); border: 0; border-radius: var(--r-2); background: transparent; color: var(--muted);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-  font: 500 var(--fs-xs)/1.2 var(--font-body); cursor: pointer;
+  font: 500 var(--fs-s)/1.2 var(--font-body); cursor: pointer;
 }
 /* El foco, dentro del botón y con su forma: ni sobresale por encima de la barra ni se corta contra el borde. */
 .tabs button:focus-visible { outline-offset: -4px; }
@@ -238,7 +244,7 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 .demo-strip {
   flex-basis: 100%; order: 5; margin: var(--s-1) 0 0; padding: var(--s-1) 0 0;
   display: flex; align-items: baseline; gap: var(--s-2);
-  font: 500 .8125rem/1.4 var(--font-body); color: var(--muted);
+  font: 500 var(--fs-s)/1.4 var(--font-body); color: var(--muted);
 }
 .demo-strip::before {
   content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--lime);
@@ -249,7 +255,7 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 .demo-tag {
   position: absolute; left: var(--tag-x, 9rem); top: var(--tag-y, 50%); translate: 0 -50%;
   display: inline-flex; align-items: center; gap: 6px;
-  font: 500 .8125rem/1.4 var(--font-body); color: var(--muted);
+  font: 500 var(--fs-s)/1.4 var(--font-body); color: var(--muted);
   visibility: hidden;
 }
 .demo-tag::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 1px var(--on-lime); }
@@ -342,6 +348,34 @@ main.setup { padding-top: var(--s-6); padding-bottom: var(--s-7); }
   background: var(--bg); border: 1.5px solid var(--control); border-radius: var(--r-2);
 }
 .text.mono { font-family: var(--font-mono); font-size: var(--fs-m); }
+/* Desplegables: el mismo campo que el resto (borde --control, fondo --bg), sin el aspecto del sistema (azul en claro) y
+   con una flecha propia en --text dibujada con dos degradados. Donde hay <select> personalizable (base-select), también
+   la lista: superficie, borde y la ✓ de la opción elegida en --accent. Sigue siendo el <select> nativo. */
+select {
+  appearance: none; padding-right: 2.75rem; cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, var(--text) 50%), linear-gradient(135deg, var(--text) 50%, transparent 50%);
+  background-position: calc(100% - 1.3125rem) 55%, calc(100% - .9375rem) 55%; background-size: 6px 6px; background-repeat: no-repeat;
+}
+@supports (appearance: base-select) {
+  select, select::picker(select) { appearance: base-select; }
+  select { display: flex; align-items: center; gap: var(--s-2); padding-right: .875rem; background-image: none; }
+  /* La flecha del sistema (un triángulo relleno) se cambia por el mismo chevron fino de las tarjetas. */
+  select::picker-icon {
+    content: ""; flex: none; width: 14px; height: 14px; margin-left: auto; background: var(--text);
+    mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>") no-repeat center / contain;
+  }
+  select:open::picker-icon { rotate: 180deg; }
+  @media (prefers-reduced-motion: no-preference) { select::picker-icon { transition: rotate .15s ease; } }
+  select::picker(select) {
+    margin-block: var(--s-1); padding: var(--s-1); color: var(--text); background: var(--surface);
+    border: var(--card-bw) solid var(--line); border-radius: var(--r-2); box-shadow: var(--shadow);
+  }
+  select option { display: flex; align-items: center; gap: var(--s-2); min-height: 44px; padding: 0 var(--s-3); border-radius: var(--r-1); }
+  select option:is(:hover, :focus-visible) { background: var(--surface-2); }
+  select option:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+  select option:checked { font-weight: 600; }
+  select option::checkmark { color: var(--accent); }
+}
 /* Ejemplo de los campos en --muted (≥ 4,5:1 en los dos temas), no el gris del navegador. */
 ::placeholder { color: var(--muted); opacity: 1; }
 @media (hover: hover) {
@@ -372,13 +406,34 @@ main.setup { padding-top: var(--s-6); padding-bottom: var(--s-7); }
 .picker { list-style: none; margin: var(--s-2) 0 0; padding: 0; max-height: 18rem; overflow: auto; overscroll-behavior: contain; }
 .picker li[hidden] { display: none; }
 .picker li.disabled { opacity: .55; }
-.picker-group { margin: var(--s-4) var(--s-2) var(--s-1); font: 500 .8125rem/1.4 var(--font-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--label); }
+.picker-group { margin: var(--s-4) var(--s-2) var(--s-1); font: 500 var(--fs-label)/1.4 var(--font-mono); text-transform: uppercase; letter-spacing: var(--track-label); color: var(--label); }
 .row { display: flex; align-items: center; gap: var(--s-3); min-height: 56px; padding: var(--s-1) var(--s-2); border-radius: var(--r-2); cursor: pointer; }
-.row:has(input:checked) { background: var(--row-sel); }
+.row:has(input:checked) { background: var(--row-sel); box-shadow: inset 0 0 0 2px var(--sel-line); }
 @media (hover: hover) { .row:hover { background: var(--surface-2); } .row:has(input:checked):hover { background: var(--row-sel); } }
 button.row { width: 100%; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; }
 .followed .cover { opacity: .75; }
-.row input { width: 24px; height: 24px; margin: 0 var(--s-1); accent-color: var(--accent); flex: none; }
+.row input { width: 24px; height: 24px; margin: 0 var(--s-1); flex: none; }
+/* Casillas y radios propios (no los del sistema): borde de 2 px en --control, ≥ 3:1 contra cualquier superficie en los
+   dos temas, así que una casilla sin marcar se ve igual de clara que una marcada. Marcada: relleno --accent con la ✓ en
+   --on-accent; radio: el punto en --accent. Siguen siendo <input> nativos (teclado, formularios, lector). */
+input:is([type="checkbox"], [type="radio"]):not(.seg > input) {
+  appearance: none; flex: none; display: inline-grid; place-content: center; width: 24px; height: 24px;
+  border: 2px solid var(--control); border-radius: 6px; background: var(--surface); color: var(--on-accent); cursor: pointer;
+  transition: background-color .15s, border-color .15s;
+}
+input[type="radio"]:not(.seg > input) { border-radius: 50%; }
+input:is([type="checkbox"], [type="radio"]):not(.seg > input)::before { content: ""; scale: 0; transition: scale .12s ease; }
+input[type="checkbox"]:not(.seg > input)::before {
+  width: 16px; height: 16px; background: currentColor;
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='20 6 9 17 4 12'/></svg>") no-repeat center / contain;
+}
+input[type="radio"]:not(.seg > input)::before { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+input[type="checkbox"]:not(.seg > input):checked { background: var(--accent); border-color: var(--accent); }
+input[type="radio"]:not(.seg > input):checked { border-color: var(--accent); }
+input:is([type="checkbox"], [type="radio"]):not(.seg > input):checked::before { scale: 1; }
+input:is([type="checkbox"], [type="radio"]):not(.seg > input):disabled { opacity: .4; cursor: not-allowed; }
+@media (hover: hover) { input:is([type="checkbox"], [type="radio"]):not(.seg > input):not(:checked, :disabled):hover { border-color: var(--text); } }
+@media (forced-colors: active) { input:is([type="checkbox"], [type="radio"]):not(.seg > input)::before { background: CanvasText; } }
 .cover {
   width: 44px; height: 44px; border-radius: var(--r-1); object-fit: cover; flex: none; background: var(--surface-2);
   display: grid; place-items: center; color: var(--muted);
@@ -386,7 +441,7 @@ button.row { width: 100%; border: 0; background: transparent; color: inherit; fo
 .cover.liked { background: var(--lime); color: var(--on-lime); font-size: 1.3rem; }
 .row-text { display: flex; flex-direction: column; min-width: 0; }
 .row-name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.row-meta { font: 500 var(--fs-xs)/1.4 var(--font-mono); color: var(--muted); }
+.row-meta { font: 500 var(--fs-s)/1.4 var(--font-mono); color: var(--muted); }
 /* Carátulas: un filo interior sutil para que no se fundan con la tarjeta (sobre todo en claro). */
 img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-line); outline-offset: -1px; }
 
@@ -398,7 +453,7 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
   transition: border-color .15s, background-color .15s;
 }
 .choice:has(input:checked) { border-width: 2px; border-color: var(--sel-line); background: var(--sel-bg); padding: calc(var(--s-3) - .5px) calc(var(--s-4) - .5px); }
-.choice input, .check input { width: 24px; height: 24px; margin: 0; accent-color: var(--accent); flex: none; }
+.choice input, .check input { width: 24px; height: 24px; margin: 0; flex: none; }
 .choice span { display: flex; flex-direction: column; flex: 1; gap: 2px; }
 .choice strong { font-weight: 600; }
 .choice small { color: var(--muted); font-size: var(--fs-s); }
@@ -468,7 +523,7 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
 .sp-deck { position: absolute; left: 4px; top: var(--s-6); width: 120px; height: 120px; }
 .sp-card {
   position: absolute; left: 0; top: 0; width: 84px; height: 84px; border-radius: var(--r-2); object-fit: cover;
-  border: var(--card-bw) solid var(--line); box-shadow: var(--lift); background: var(--surface-2);
+  border: var(--card-bw) solid var(--line); background: var(--surface-2);
 }
 .sp-card-1 { rotate: -14deg; translate: -2px 10px; }
 .sp-card-2 { rotate: -3deg; translate: 8px 0; }
@@ -520,16 +575,16 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
 .setup-foot select { margin-top: 0; width: auto; min-width: 10rem; flex: none; }
 
 .wizard { margin-top: var(--s-5); scroll-margin-top: var(--s-4); }
-.wizard-count { margin: 0; font: 500 .8125rem/1.4 var(--font-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--label); }
+.wizard-count { margin: 0; font: 500 var(--fs-label)/1.4 var(--font-mono); text-transform: uppercase; letter-spacing: var(--track-label); color: var(--label); }
 .wizard-steps { list-style: none; padding: 0; margin: var(--s-2) 0 var(--s-4); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
 .wizard-step {
   display: flex; align-items: flex-start; gap: var(--s-2); width: 100%; min-height: 48px; padding: var(--s-2) 0 0;
   border: 0; border-top: 3px solid var(--border); background: transparent; color: var(--muted); text-align: left; font: inherit; cursor: pointer;
 }
-.ws-num { flex: none; font: 500 var(--fs-xs)/1.5 var(--font-mono); }
+.ws-num { flex: none; font: 500 var(--fs-s)/1.4 var(--font-mono); }
 .ws-text { display: flex; flex-direction: column; min-width: 0; }
 .ws-name { font: 600 var(--fs-s)/1.25 var(--font-body); color: var(--text); overflow-wrap: anywhere; }
-.ws-state { font-size: var(--fs-xs); }
+.ws-state { font-size: var(--fs-s); }
 .wizard-steps .done .wizard-step { border-top-color: var(--accent); }
 .wizard-steps .done .ws-state::before { content: "✓ "; color: var(--accent); }
 .wizard-steps .current .wizard-step { border-top-color: var(--text); }
@@ -549,7 +604,7 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
 .setup-list .this-device { font-weight: 600; }
 .device-tag {
   display: inline-block; margin-right: var(--s-2); padding: 0 var(--s-2); border: 1px solid var(--control); border-radius: var(--r-pill);
-  font: 500 var(--fs-xs)/1.6 var(--font-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted);
+  font: 500 var(--fs-label)/1.6 var(--font-mono); text-transform: uppercase; letter-spacing: var(--track-label); color: var(--muted);
 }
 .setup-ok { margin: 0 0 var(--s-3); color: var(--accent); font-weight: 600; }
 .connect-row { display: flex; flex-wrap: wrap; gap: var(--s-2); }
@@ -557,6 +612,8 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
 .connect-row .btn { flex: 1 0 auto; margin-top: 0; }
 .wizard-nav { display: flex; gap: var(--s-3); margin-top: var(--s-4); }
 .wizard-nav .btn { flex: 1 1 0; min-width: 0; }
+/* «Atrás» a su medida y el avance con el resto: «Ya tengo mi Client ID» cabe en una línea a 390 px. */
+.wizard-nav #setup-back { flex: 0 1 auto; padding-inline: var(--s-5); }
 
 /* ---------- Pasos de la guía ---------- */
 .steps { list-style: none; padding: 0; counter-reset: step; display: grid; gap: var(--s-3); margin: var(--s-4) 0; }
@@ -570,10 +627,49 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
 .setup-list { margin: var(--s-2) 0 0; padding-left: 1.2rem; }
 .setup-list > li { margin: var(--s-2) 0; }
 .setup-list > li > .btn { display: flex; width: 100%; margin-top: var(--s-2); }
-.fields { list-style: none; padding: 0; margin: var(--s-3) 0 0; display: grid; gap: var(--s-3); }
-.fields li { border-left: 2px solid var(--border); padding: 2px 0 2px var(--s-3); overflow-wrap: anywhere; }
-.fields .field-name { display: block; font: 500 var(--fs-xs)/1.5 var(--font-mono); color: var(--accent); }
-.fields .copybox { margin-top: var(--s-2); }
+/* Paso 2 del alta (y de la guía): tres bloques numerados (abrir, rellenar, copiar), separados por una línea. */
+.step-panel, .guide-steps .step { container-type: inline-size; }
+.substeps { list-style: none; margin: var(--s-4) 0 0; padding: 0; display: grid; gap: var(--s-5); }
+.substep { display: grid; gap: var(--s-3); min-width: 0; }
+.substep + .substep { padding-top: var(--s-5); border-top: 1px solid var(--border); }
+.substep p { margin: 0; }
+.substep > .btn { width: 100%; }
+.substep-title {
+  display: flex; align-items: center; gap: var(--s-3); margin: 0;
+  font: 600 var(--fs-l)/1.3 var(--font-display); letter-spacing: -.01em; color: var(--text);
+}
+.substep-num {
+  flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--r-pill);
+  background: var(--sel-bg); color: var(--sel-fg); box-shadow: inset 0 0 0 1.5px var(--sel-line); font: 500 var(--fs-s)/1 var(--font-mono);
+}
+/* El formulario de Spotify, campo → valor: el nombre tal cual (en inglés, mono) con su explicación al lado y lo que hay
+   que poner debajo (o a la derecha si cabe), con «Copiar» en los textos. */
+.fields { margin: 0; display: grid; border-top: 1px solid var(--border); }
+.field { display: grid; gap: var(--s-1); padding: var(--s-3) 0; border-bottom: 1px solid var(--border); min-width: 0; }
+.field dt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s-2); }
+.field-name { font: 500 var(--fs-s)/1.4 var(--font-mono); color: var(--accent); overflow-wrap: anywhere; }
+.field-gloss { font-size: var(--fs-s); color: var(--muted); }
+.field-gloss::before { content: "· "; }
+.field dd { margin: 0; display: grid; gap: var(--s-1); min-width: 0; }
+.field-value { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+.field-value:has(.field-copy) { min-height: 44px; }
+.field-text { font-weight: 600; overflow-wrap: anywhere; }
+.field-copy { flex: none; min-width: 6.5rem; }
+.field-copy[data-copied] { border-color: var(--sel-line); background: var(--sel-bg); }
+.field-note { font-size: var(--fs-s); color: var(--muted); }
+.field:last-child { border-bottom: 0; padding-bottom: 0; }
+@container (min-width: 32rem) {
+  .field { grid-template-columns: minmax(0, 12rem) minmax(0, 1fr); column-gap: var(--s-4); align-items: start; }
+  .field dt { flex-direction: column; gap: 0; padding-top: .6875rem; }
+  .field-gloss::before { content: none; }
+}
+/* Paso 1 en el ordenador: lo que viene, para que el paso no quede vacío. */
+.setup-plan { margin-top: var(--s-4); padding: var(--s-4); background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-2); }
+.setup-plan-title { margin: 0; font: 500 var(--fs-label)/1.4 var(--font-mono); text-transform: uppercase; letter-spacing: var(--track-label); color: var(--label); }
+.setup-plan-title::before { content: "// "; color: var(--slash); }
+.setup-plan-list { margin: var(--s-2) 0 0; padding-left: 1.6rem; display: grid; gap: var(--s-2); }
+.setup-plan-list li::marker { font: 500 var(--fs-s)/1 var(--font-mono); color: var(--accent); }
+.setup-plan-time { margin: var(--s-3) 0 0; }
 .setup-warn {
   margin-top: var(--s-3); padding: var(--s-3) var(--s-4); border-left: 3px solid var(--accent);
   background: color-mix(in srgb, var(--accent) 8%, transparent); border-radius: 0 var(--r-2) var(--r-2) 0; font-weight: 500;
@@ -670,7 +766,7 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
   font: inherit; cursor: pointer; transition: border-color .15s, background-color .15s, box-shadow .15s, scale .1s;
 }
 .card:active { scale: .985; }
-@media (hover: hover) { .card:hover { border-color: var(--feature-line); box-shadow: var(--lift); } }
+@media (hover: hover) { .card:hover { border-color: var(--text); } }
 .card-icon {
   flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--r-2);
   background: var(--icon-bg); color: var(--icon-fg); border: 1.5px solid var(--icon-line);
@@ -686,7 +782,7 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
 /* Miniatura decorativa de la prueba: diez barras casi iguales a la derecha de la tarjeta destacada. */
 .proof-mini { flex: none; margin-left: auto; display: flex; align-items: flex-end; gap: 2px; width: 64px; height: 36px; border-bottom: 1px solid var(--control); }
 .proof-mini span { flex: 1; height: var(--v); background: var(--bar); box-shadow: inset 0 0 0 1px var(--bar-line); border-radius: 2px 2px 0 0; }
-.cards.tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cards.tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; }
 /* Baldosas: dos por fila en el móvil; icono y nombre en una línea y la explicación debajo. */
 .card.tile {
   display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; align-content: start; gap: var(--s-2) 10px;
@@ -713,10 +809,13 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
 /* Toda tarjeta abre otra pantalla: la flecha lo dice. En la baldosa va en la línea del nombre. */
 /* En la baldosa del móvil la flecha va abajo, junto a la explicación: el nombre conserva todo el ancho (sin partir
    «Duplicados» a mitad de palabra). */
-.card.tile { grid-template-columns: auto minmax(0, 1fr) auto; }
+.card.tile { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto 1fr; align-content: stretch; }
 .card.tile .card-title { grid-column: 2 / -1; }
-.card.tile .card-sub { grid-column: 1 / 3; }
+.card.tile .card-sub { grid-column: 1 / 3; align-self: start; }
+/* En la baldosa de dos columnas, la flecha siempre abajo a la derecha; en las tarjetas horizontales (destacada, baldosa
+   a lo ancho, filas y baldosas de escritorio), centrada en vertical. Con filas de la misma altura, en el mismo sitio. */
 .card.tile .card-chevron { grid-column: 3; grid-row: 2; align-self: end; margin-right: calc(-1 * var(--s-1)); }
+.card.tile.wide .card-chevron { align-self: center; margin-right: 0; }
 .proof-mini + .card-chevron { margin-left: 0; }
 .card.list-row:focus-visible { outline-offset: -3px; border-radius: var(--r-2); }
 .card.list-row:active { scale: 1; background: var(--surface-2); }
@@ -724,6 +823,7 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
 
 /* ---------- Inicio ---------- */
 .home { display: grid; gap: var(--s-4); margin-top: var(--s-4); }
+.home-quick { display: none; }
 .home-main, .home-side { display: grid; gap: var(--s-4); align-content: start; min-width: 0; }
 .home h2 { margin: var(--s-4) 0 0; }
 .again {
@@ -737,7 +837,7 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
 }
 .again-cover.liked { background: var(--lime); color: var(--on-lime); font-size: 1.8rem; }
 .again-text { min-width: 0; }
-.again-kicker { margin: 0; font: 500 .8125rem/1.4 var(--font-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--label); }
+.again-kicker { margin: 0; font: 500 var(--fs-label)/1.4 var(--font-mono); text-transform: uppercase; letter-spacing: var(--track-label); color: var(--label); }
 .again-name {
   margin: var(--s-1) 0; font: 700 1.625rem/1.08 var(--font-display); letter-spacing: -.02em; color: var(--text);
   text-transform: none; overflow-wrap: anywhere; text-wrap: balance;
@@ -771,7 +871,7 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
 @media (hover: hover) {
   .mix-row .mix-more:hover { color: var(--text); }
   .mix-row .mix-main:hover { border: 0; box-shadow: none; }
-  .mix-row:has(.mix-main:hover) { border-color: var(--feature-line); box-shadow: var(--lift); }
+  .mix-row:has(.mix-main:hover) { border-color: var(--text); }
   .mix-row .mix-main:hover .mix-play { background: var(--lime); color: var(--on-lime); border-color: var(--on-lime); }
 }
 .mix-row .mix-main:focus-visible { outline-offset: -3px; }
@@ -889,7 +989,7 @@ h2.proof-question { margin: var(--s-4) 0 var(--s-1); }
 .plot { display: grid; grid-template-columns: auto 1fr; column-gap: var(--s-2); }
 .axis-title { grid-column: 1 / -1; margin-bottom: var(--s-4); font: 500 var(--fs-s)/1.3 var(--font-body); color: var(--muted); }
 .axis-title.x { grid-column: 2; margin: var(--s-1) 0 0; text-align: center; }
-.axis { position: relative; height: 112px; min-width: 2.75rem; font: 500 .8125rem/1 var(--font-mono); color: var(--muted); }
+.axis { position: relative; height: 112px; min-width: 3rem; font: 500 var(--fs-s)/1 var(--font-mono); color: var(--muted); }
 .axis span { position: absolute; right: 0; bottom: var(--at); translate: 0 50%; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .gridline { position: absolute; left: 0; right: 0; bottom: var(--at); border-top: 1px solid var(--border); pointer-events: none; }
 .bars { position: relative; height: 112px; display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; align-items: end; border-bottom: 1px solid var(--control); }
@@ -909,7 +1009,7 @@ h2.proof-question { margin: var(--s-4) 0 var(--s-1); }
 .grow .bar-fill { height: var(--h); }
 .bar:hover .bar-fill { filter: brightness(1.15); }
 .ref { position: absolute; left: 0; right: 0; bottom: var(--at); translate: 0 1px; height: 0; border-top: 2px dashed var(--text); pointer-events: none; }
-.bar-labels { grid-column: 2; display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; font: 500 .8125rem/1.8 var(--font-mono); color: var(--muted); text-align: center; }
+.bar-labels { grid-column: 2; display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; font: 500 var(--fs-s)/1.8 var(--font-mono); color: var(--muted); text-align: center; }
 /* La conclusión abre la pantalla, con los datos de esta simulación. */
 .proof-summary { font: 600 var(--fs-l)/1.4 var(--font-display); margin-top: var(--s-2); max-width: var(--read); }
 .proof-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); margin-top: var(--s-3); }
@@ -941,7 +1041,7 @@ h2.proof-question { margin: var(--s-4) 0 var(--s-1); }
 .result-head { padding: var(--s-1) 0 var(--s-2); }
 .result-head .result-title:focus { outline: none; }
 .result-head .result-title:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; border-radius: var(--r-1); }
-.result-kicker { margin: var(--s-4) 0 0; font: 500 var(--fs-xs)/1.4 var(--font-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--accent); }
+.result-kicker { margin: var(--s-4) 0 0; font: 500 var(--fs-label)/1.4 var(--font-mono); text-transform: uppercase; letter-spacing: var(--track-label); color: var(--accent); }
 .result-kicker::before { content: "✓ "; }
 .result-head .result-title { margin: var(--s-1) 0 var(--s-1); overflow-wrap: anywhere; }
 .result-meta { margin: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -985,7 +1085,7 @@ h2.proof-question { margin: var(--s-4) 0 var(--s-1); }
 
 /* Cabecera de la lista: «Canciones» y, si se puede editar, «Editar canciones» a la vista. */
 .list-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin-top: var(--s-5); min-height: 44px; }
-.list-title { margin: 0; font: 500 .8125rem/1.4 var(--font-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--label); }
+.list-title { margin: 0; font: 500 var(--fs-label)/1.4 var(--font-mono); text-transform: uppercase; letter-spacing: var(--track-label); color: var(--label); }
 .list-title::before { content: "// "; color: var(--slash); }
 .edit-toggle[aria-pressed="true"] { color: var(--text); background: var(--surface-2); }
 /* «Editar canciones», la misma entrada con ratón y con el dedo: fuera del modo, qué hace; dentro, cómo se quita. */
@@ -1030,6 +1130,18 @@ h2.proof-question { margin: var(--s-4) 0 var(--s-1); }
 .track-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .track-name { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .track-artist { font-size: var(--fs-s); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* La duración a la derecha, en mono y con cifras del mismo ancho (las columnas cuadran). */
+.track-dur { flex: none; margin-left: auto; padding-left: var(--s-2); font: 500 var(--fs-s)/1 var(--font-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.track-dur + .track-remove { margin-left: 0; }
+/* En un resultado el orden es lo que importa: el número de cada canción a la izquierda, en mono («01», «02»…). Es un
+   contador CSS, así que se renumera solo al quitar o deshacer, y no se lee dos veces (el <ol> ya dice la posición). */
+.result .tracks { counter-reset: track; }
+.result .tracks .track { counter-increment: track; }
+.result .tracks .track::before {
+  content: counter(track, decimal-leading-zero); content: counter(track, decimal-leading-zero) / "";
+  flex: none; min-width: 2.25ch; font: 500 var(--fs-s)/1 var(--font-mono); color: var(--label); text-align: right; font-variant-numeric: tabular-nums;
+}
+.result .tracks .track.gone { counter-increment: none; }
 
 /* Carátulas: hueco fijo de 48 px con ♪ de fondo (nada salta al cargar); la imagen, entera y encima del hueco. */
 .cover-slot {
@@ -1117,7 +1229,7 @@ h2.proof-question { margin: var(--s-4) 0 var(--s-1); }
 .preset:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 @media (hover: hover) { .preset:not([aria-pressed="true"]):hover { border-color: var(--text); } }
 .preset-name { font-weight: 600; font-size: var(--fs-s); }
-.preset-min { font: 500 var(--fs-xs)/1.4 var(--font-mono); color: var(--muted); }
+.preset-min { font: 500 var(--fs-s)/1.4 var(--font-mono); color: var(--muted); }
 .time-hint { margin: 0 0 var(--s-1); }
 .slider-box { display: grid; gap: var(--s-2); margin: var(--s-3) 0; }
 .slider-head { display: flex; justify-content: space-between; align-items: baseline; font-weight: 600; }
@@ -1145,9 +1257,9 @@ h2.proof-question { margin: var(--s-4) 0 var(--s-1); }
   :root.has-dock .tabs { border-top-color: transparent; }
   .shuffle-cta .dest-line { display: contents; }
   /* Una sola línea de resumen (el destino, con «…» si no cabe; entero en «Cambiar destino») y el botón. */
-  .shuffle-cta .dest-line p { grid-column: 1; grid-row: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: var(--fs-xs); line-height: 1.35; }
+  .shuffle-cta .dest-line p { grid-column: 1; grid-row: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: var(--fs-s); line-height: 1.35; }
   .shuffle-cta .dest-note { white-space: normal; }
-  .shuffle-cta #dest-change { grid-column: 2; grid-row: 1; min-height: 36px; padding-inline: var(--s-2); margin-right: calc(-1 * var(--s-2)); font-size: var(--fs-xs); position: relative; }
+  .shuffle-cta #dest-change { grid-column: 2; grid-row: 1; min-height: 36px; padding-inline: var(--s-2); margin-right: calc(-1 * var(--s-2)); font-size: var(--fs-s); position: relative; }
   .shuffle-cta #dest-change::after { content: ""; position: absolute; inset: -4px 0; }
   .shuffle-cta .btn.big { grid-column: 1 / -1; grid-row: 2; min-height: 48px; margin-top: var(--s-1); }
 }
@@ -1205,8 +1317,8 @@ h2.proof-question { margin: var(--s-4) 0 var(--s-1); }
 .diag-counts { font-variant-numeric: tabular-nums; font-weight: 600; }
 .diag-actions { padding-left: 1.2rem; color: var(--muted); font-size: var(--fs-s); }
 .diag li.skip { color: var(--muted); }
-.diag.errors { font: 500 var(--fs-xs)/1.5 var(--font-mono); }
-.report { width: 100%; font: 500 var(--fs-xs)/1.5 var(--font-mono); }
+.diag.errors { font: 500 var(--fs-s)/1.5 var(--font-mono); }
+.report { width: 100%; font: 500 var(--fs-s)/1.5 var(--font-mono); }
 .split-row { display: flex; gap: var(--s-3); align-items: center; }
 .split-fields { display: grid; gap: var(--s-1); flex: 1; min-width: 0; }
 .center { text-align: center; }
@@ -1222,6 +1334,8 @@ h2.proof-question { margin: var(--s-4) 0 var(--s-1); }
   .result-grid { grid-template-columns: minmax(0, 21rem) minmax(0, 1fr); column-gap: var(--s-7); align-items: start; }
   .result-side { position: sticky; top: calc(var(--top-h) + var(--s-5)); }
   .result-body .tracks { margin-top: var(--s-5); }
+  /* La lista, a un ancho de lectura (≤ 45rem): número, carátula, título y duración cerca unos de otros. */
+  .result-body { max-width: 45rem; }
 }
 
 /* ---------- Escritorio (≥ 1024 px): navegación en la cabecera y área de trabajo de 70rem ---------- */
@@ -1253,7 +1367,8 @@ h2.proof-question { margin: var(--s-4) 0 var(--s-1); }
   main.setup-home > * { grid-column: 1; }
   main.setup-home > .setup-preview { grid-column: 2; grid-row: 1 / span 6; align-self: center; margin: 0; padding-left: 156px; }
   /* En el asistente, una sola columna de lectura: la muestra ya no está. */
-  main.setup-home.in-wizard { grid-template-columns: minmax(0, 40rem); align-content: start; }
+  main.setup-home.in-wizard { grid-template-columns: minmax(0, 40rem); justify-content: center; align-content: start; }
+  .step-panel { padding: var(--s-6); }
   .setup-home .sp-deck { top: var(--s-5); width: 168px; height: 168px; }
   .setup-home .sp-card { width: 136px; height: 136px; }
   .setup-home .sp-result { max-width: 26rem; padding: var(--s-5); }
@@ -1279,18 +1394,25 @@ h2.proof-question { margin: var(--s-4) 0 var(--s-1); }
 
   /* Inicio: rejilla 7/5. A la izquierda, tu última baraja en grande (la carátula manda); a la derecha, las mezclas. */
   .home { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--s-6); align-items: start; margin-top: var(--s-2); }
+  /* La carátula a 200 px: el título y las acciones tienen ~20rem y el nombre cabe en una línea. */
   .again {
-    grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 1fr auto; gap: var(--s-5) var(--s-6); padding: var(--s-6);
-    min-height: min(24rem, calc(100dvh - var(--top-h) - 8rem));
+    grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 1fr auto; gap: var(--s-4) var(--s-6); padding: var(--s-6);
   }
   .again-head { display: contents; }
-  .again-cover { grid-row: 1 / -1; align-self: center; width: clamp(200px, 19vw, 272px); height: clamp(200px, 19vw, 272px); }
+  .again-cover { grid-row: 1 / -1; align-self: center; width: 200px; height: 200px; }
   .again-text { align-self: center; }
   .again-actions { grid-column: 2; align-self: end; }
   .welcome { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; align-content: center; min-height: 0; }
   .mix-row .mix-main { min-height: 96px; }
-  .again-name { font-size: 2.25rem; }
-  .home-side > h2:first-child { margin-top: 0; }
+  .again-name { font-size: 2rem; }
+  /* «// MEZCLAS GUARDADAS» va encima de su columna: la primera mezcla empieza a la altura de la última baraja. */
+  .home { margin-top: var(--s-7); }
+  .home-side { position: relative; }
+  .home-side > h2:first-child { position: absolute; bottom: 100%; left: 0; margin: 0 0 var(--s-3); }
+  /* Atajos: una fila de cuatro baldosas bajo las dos columnas. */
+  .home-quick { display: block; grid-column: 1 / -1; }
+  .home-quick > h2 { margin-top: var(--s-4); }
+  .home-quick .cards.tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-4); }
 
   /* Descubrir: los dos grupos lado a lado, a la misma altura. Más: herramientas en tres columnas y la cuenta en filas
      de tres. */
@@ -1303,6 +1425,11 @@ h2.proof-question { margin: var(--s-4) 0 var(--s-1); }
   .card.feature { padding: var(--s-5); min-height: 128px; }
   #panel-more .cards.tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); }
   .card.tile { display: flex; align-items: flex-start; gap: var(--s-4); padding: var(--s-5); }
+  /* La flecha, a la altura del centro del icono (40 px) en todas las baldosas, sea cual sea el largo del texto. */
+  .card.tile .card-chevron { align-self: flex-start; margin: 10px 0 0 auto; }
+  /* Descubrir: textos de una línea en baldosas altas; centrados en vertical, con la flecha también al centro. */
+  #panel-discover .card.tile { align-items: center; }
+  #panel-discover .card.tile .card-chevron { align-self: center; margin-top: 0; }
   .card.tile .card-text { display: block; }
   .card.tile .card-icon { width: 40px; height: 40px; }
   .card.tile .card-title { font-size: var(--fs-l); }
@@ -1316,7 +1443,7 @@ h2.proof-question { margin: var(--s-4) 0 var(--s-1); }
   .shuffle-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: var(--s-7); align-items: start; }
   .shuffle-opts { position: sticky; top: calc(var(--top-h) + var(--s-5)); padding-top: var(--s-5); }
   .shuffle-opts .dest-wrap h2 { margin-top: 0; }
-  .shuffle-cta { margin-top: var(--s-4); padding: var(--s-4); background: var(--surface); border: var(--card-bw) solid var(--line); border-radius: var(--r-3); box-shadow: var(--lift); margin-right: 3px; }
+  .shuffle-cta { margin-top: var(--s-4); padding: var(--s-4); background: var(--surface); border: var(--card-bw) solid var(--line); border-radius: var(--r-3); }
   #panel-shuffle > .tool-title, #panel-shuffle .lead { max-width: var(--read); }
 
   /* Tu resumen: a todo el ancho; controles y acciones a la izquierda, la tarjeta (≥ 380 px) centrada a la derecha. */
@@ -1346,6 +1473,9 @@ h2.proof-question { margin: var(--s-4) 0 var(--s-1); }
     border: 1px solid var(--border); border-radius: var(--r-pill); align-items: center;
   }
   .top #demo-connect { margin-left: 0; }
+  /* Con el aviso a 14 px, marca, pestañas, aviso y «Conectar mi Spotify» caben en una fila de 70rem con huecos de 24 px. */
+  .top { column-gap: var(--s-5); }
+  .tabs button { padding-inline: 10px; }
   .demo-strip::before { translate: none; }
   .demo-tag { display: none; }
 }
