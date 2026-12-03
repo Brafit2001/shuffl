@@ -43,13 +43,13 @@ That is how Shuffl started: **a truly random shuffle, where every song has the s
     <td align="center" width="25%"><img src="docs/media/screens/en-dark/04-result.png" alt="Shuffle result" width="180"><br><b>Real shuffle</b><br>One or more playlists and Liked Songs, with filters and no duplicates.</td>
     <td align="center" width="25%"><img src="docs/media/screens/en-light/05-time.png" alt="Shuffle by time" width="180"><br><b>By time</b><br>Gym 45 min, Commute 20 or custom from 5 to 180 min.</td>
     <td align="center" width="25%"><img src="docs/media/screens/en-dark/06-new.png" alt="New releases" width="180"><br><b>New releases and More from your albums</b><br>Releases from your artists and songs you do not have yet.</td>
-    <td align="center" width="25%"><img src="docs/media/screens/en-light/07-summary.png" alt="Your summary" width="180"><br><b>Your summary</b><br>Your top on a card to share.</td>
+    <td align="center" width="25%"><img src="docs/media/screens/en-light/07-summary.png" alt="Your top" width="180"><br><b>Your top</b><br>Your top on an image to share.</td>
   </tr>
   <tr>
     <td align="center"><img src="docs/media/screens/en-dark/01-home.png" alt="Home" width="180"><br><b>One tap</b><br>Shuffle again, saved mixes, Siri shortcuts and shake to shuffle.</td>
     <td align="center"><img src="docs/media/screens/en-light/02-pick.png" alt="Pick a playlist" width="180"><br><b>Play now</b><br>Starts it on your Spotify with shuffle off and checks it is playing.</td>
     <td align="center"><img src="docs/media/screens/en-dark/08-proof.png" alt="Is it really random?" width="180"><br><b>Is it random?</b><br>10,000 shuffles simulated on your phone, with a chart and a table.</td>
-    <td align="center"><img src="docs/media/screens/en-dark/09-more.png" alt="More tools" width="180"><br><b>And more tools</b><br>Sort, duplicates, backup, split, snapshots and Undo.</td>
+    <td align="center"><img src="docs/media/screens/en-dark/09-more.png" alt="More tools" width="180"><br><b>And more tools</b><br>Sort, duplicates, backup, split, save your top and Undo.</td>
   </tr>
 </table>
 
@@ -65,7 +65,7 @@ Every feature in detail: [docs/FEATURES.md](docs/FEATURES.md). Dark and light th
 
 **With your Spotify** it takes three steps, only once and in this order, so you do not have to sign in twice:
 
-1. **Install Shuffl on your phone.** iPhone: open [the app](https://juandelmazovazquez.github.io/shuffl/) in Safari, tap Share and choose “Add to Home Screen”. Android: open it in Chrome, tap the ⋮ menu and choose “Install app”. **Do not sign in in the browser yet**: on iPhone, Safari and the installed app keep their data separately.
+1. **Install Shuffl on your phone.** iPhone: open [the app](https://juandelmazovazquez.github.io/shuffl/) in Safari, tap Share and choose “Add to Home Screen”. Android: open it in Chrome, tap the ⋮ menu and choose “Install app”. On a computer you do not need to install it: carry on in the browser. **Do not sign in in the browser yet**: on iPhone, Safari and the installed app keep their data separately.
 2. **From the installed app, create your app in Spotify for Developers.** Tap “Create app” and fill in the form: App name “Shuffl”, any App description, Website empty, in Redirect URIs paste `https://juandelmazovazquez.github.io/shuffl/` (with the trailing slash) and tap “Add”, tick “Web API”, accept the terms and tap “Save”. The Client ID is on your app’s page: you do not need to open Settings.
 3. **Paste the Client ID in the installed app and connect.**
 
@@ -73,7 +73,7 @@ Every feature in detail: [docs/FEATURES.md](docs/FEATURES.md). Dark and light th
   <a href="https://juandelmazovazquez.github.io/shuffl/guide/"><img src="https://img.shields.io/badge/%F0%9F%93%96%20Step--by--step%20setup%20guide-c6ff3d?style=for-the-badge&labelColor=c6ff3d" alt="📖 Step-by-step setup guide" height="44"></a>
 </p>
 
-The guide explains each field of the Spotify form, with a button to copy the Redirect URI, and what to do if something fails. Inside the app, the setup assistant on the start screen follows the same steps and **More → Diagnostics** runs a full check with your account.
+The guide explains each field of the Spotify form, with a button to copy the Redirect URI, and what to do if something fails. Inside the app, the setup assistant on the start screen follows the same steps and **More → If something fails** runs a full check with your account.
 
 > **Set it up before v1.4.1?** Shuffl has moved to `https://juandelmazovazquez.github.io/shuffl/`. The old address redirects here, but Spotify only accepts sign-in on a Redirect URI it knows: on your app’s page in Spotify for Developers, open **Settings** → **Edit** → **Redirect URIs**, add the new address (with the trailing slash), tap **Add** and **Save**. You can keep the old one. If it is missing, the app tells you and gives you the URI to copy.
 
@@ -131,7 +131,7 @@ Spotify limits each app in Development Mode to 5 users that the owner adds by ha
 
 <details><summary><b>Does it delete my playlists?</b></summary>
 
-No. Shuffl creates a new playlist, such as "Rock · Shuffl", and your original playlist stays as it was. To keep your library tidy, before creating another one it removes the previous one of the same kind it created, and only that one: a new shuffle replaces the previous shuffle and a new Explore the previous Explore, but your shuffle and your Explore stay side by side (the same for New releases, Forgotten and Snapshots). It never removes one of yours, a renamed one or someone else's. The first time it shows you the list and asks. Removed playlists can be recovered for 90 days at spotify.com → Account → Recover playlists. If you choose “Shuffle my original playlist”, it only changes the order of that playlist, removes nothing, asks the first time and you can Undo.
+No. Shuffl creates a new playlist, such as "Rock · Shuffl", and your original playlist stays as it was. To keep your library tidy, before creating another one it removes the previous one of the same kind it created, and only that one: a new shuffle replaces the previous shuffle and a new Explore the previous Explore, but your shuffle and your Explore stay side by side (the same for New releases, Forgotten and your saved tops). It never removes one of yours, a renamed one or someone else's. The first time it shows you the list and asks. Removed playlists can be recovered for 90 days at spotify.com → Account → Recover playlists. If you choose “Shuffle my original playlist”, it only changes the order of that playlist, removes nothing, asks the first time and you can Undo.
 </details>
 
 <details><summary><b>Is it safe?</b></summary>
@@ -151,7 +151,7 @@ It depends on what you want. According to Spotify, its default shuffle [takes yo
 
 <details><summary><b>What does Shuffl see in my account?</b></summary>
 
-Just what each feature needs: your playlists, Liked Songs, followed artists, your top and your recent plays (for Discover and Your summary), and the player for "Play now". Nothing leaves your device except the requests to Spotify.
+Just what each feature needs: your playlists, Liked Songs, followed artists, your top and your recent plays (for Discover and Your top), and the player for "Play now". Nothing leaves your device except the requests to Spotify.
 </details>
 
 <details><summary><b>Does it work on iPhone?</b></summary>
@@ -166,7 +166,7 @@ Yes, up to 5 people per Client ID: add their emails in User Management. Each per
 
 <details><summary><b>It says "Spotify limits how many searches…". What now?</b></summary>
 
-That is Spotify's quota for your Client ID. Wait a while; meanwhile you can keep shuffling playlists already read, which are kept on the device. More → Diagnostics shows how many requests each action used.
+That is Spotify's quota for your Client ID. Wait a while; meanwhile you can keep shuffling playlists already read, which are kept on the device. More → If something fails shows how many requests each action used.
 </details>
 
 <details><summary><b>Can I run my own copy?</b></summary>

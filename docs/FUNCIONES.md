@@ -8,8 +8,8 @@ Las capturas de esta página salen de los tests (Spotify simulado). Las del READ
 
 ![Inicio](capturas/08-inicio.png)
 
-- Cuatro pestañas: **Inicio · Barajar · Descubrir · Más** (en inglés, la segunda es Shuffle). Más va en tres grupos, por uso: **Por qué Shuffl** («¿Es aleatorio de verdad?», destacada), **Herramientas** (Ordenar, Duplicados, Dividir, Instantáneas, Me gusta sin playlist y Copia) y **Cuenta y app** («Tenerla siempre a mano», Ajustes y Diagnóstico).
-- Inicio tiene una tarjeta con tu última baraja (carátula, nombre y fecha), «Volver a barajar» y «Elegir otras playlists»; la primera vez, «Empezar». Debajo, «Lo último» y tus mezclas guardadas.
+- Cuatro pestañas: **Inicio · Barajar · Descubrir · Más** (en inglés, la segunda es Shuffle). Más va en tres grupos, por uso: **Por qué Shuffl** («¿Es aleatorio de verdad?», destacada), **Herramientas** (Ordenar, Duplicados, Dividir, «Guardar tu top», Me gusta sin playlist y Copia) y **Cuenta y app** («Encontrar tu playlist en Spotify», Ajustes y «Si algo falla»). Cada tarjeta lleva una flecha: abre otra pantalla.
+- Inicio tiene una tarjeta con tu última baraja (carátula, nombre y fecha), «Barajar otra vez» y «Elegir otras playlists»; la primera vez, «Empezar». Debajo, «Lo último» y tus mezclas guardadas.
 - Negro y verde lima. Tema oscuro por defecto, claro (blanco con verde oscuro) o como el sistema, en Ajustes. El fondo toma un degradado sutil del color de la portada seleccionada.
 - Cambio de pantalla inmediato con un fundido corto y sin saltos (cada pestaña recuerda dónde la dejaste), pantalla «Barajando…» con naipes que se mezclan y el paso real, resultado con las carátulas repartiéndose como naipes y una celebración discreta, esqueletos de carga, deslizar a los lados para cambiar de pestaña y tirar hacia abajo para refrescar. Con «reducir movimiento» no hay animaciones.
 - **Agitar para barajar**: en Inicio, agitar el móvil vuelve a barajar la última mezcla, siempre tras confirmar. En iPhone hay que activarlo con un toque (permiso del acelerómetro); se desactiva en Ajustes.
@@ -23,7 +23,7 @@ Las capturas de esta página salen de los tests (Spotify simulado). Las del READ
 ![Barajar](capturas/02-barajar.png)
 
 - Arriba, antes de la lista, eliges **Toda la playlist** o **Por tiempo**. Por tiempo tiene accesos rápidos (🚗 Trayecto 20 min, 🏋️ Gym 45, 🏃 Correr 30, ✈️ Viaje 90, 😴 Dormir 30) y «A medida», con un deslizador de 5 a 180 min. Se baraja de forma uniforme y se llena el tiempo con ±2 min: «Gym 45 min · Shuffl» o, a medida, «Rock · 45 min · Shuffl». Las mezclas guardadas y los atajos de Siri recuerdan el tiempo.
-- La lista enseña tus 8 primeras playlists y «Ver todas (N)», sin scroll propio; al buscar se ve todo lo que coincide. «Elige por mí» va junto al buscador.
+- La lista enseña tus 8 primeras playlists y «Ver todas (N)», sin scroll propio; al buscar se ve todo lo que coincide. Si no coincide ninguna, lo dice bajo el buscador («No hay playlists que coincidan con «…»») con «Borrar búsqueda». «Elige por mí» va junto al buscador.
 - Junto al botón, el destino en una línea: «Se creará «Rock · Shuffl»» o «Se baraja tu playlist original, «Rock»», con **Cambiar** para elegir entre «Crear «Rock · Shuffl»» (por defecto, con a qué baraja anterior sustituye) y «Barajar mi playlist original». Se recuerda la última elección.
 - El botón dice lo que va a hacer («Barajar», «Barajar 45 min») y, en el móvil, va fijo encima de las pestañas con lo elegido (playlists, canciones y modo) y el destino. En el ordenador, lo mismo en la columna derecha.
 - Quitar repetidas, filtros, pegar enlace y guardar como mezcla están en «Más opciones»; sin tocarlos funciona bien.
@@ -35,9 +35,10 @@ Las capturas de esta página salen de los tests (Spotify simulado). Las del READ
   - Una playlist nueva de Shuffl (por defecto): «Reggaeton · Shuffl», «Tus me gusta · Shuffl», «Mix · Shuffl» (varias playlists; la descripción las lista), «Coche · Shuffl» (mezcla guardada) o «Toda mi música · Shuffl». Sustituye a la anterior de Shuffl (ver abajo).
   - Barajar mi playlist original: cambia el orden de esa playlist sin crear otra, sin quitar canciones y sin borrar nada. Pregunta la primera vez y queda Deshacer. Se puede con una sola playlist tuya o colaborativa, entera; si no, la opción sale desactivada con el motivo en una línea: Tus me gusta (Spotify no deja reordenarla), varias playlists a la vez, por tiempo o con filtros.
 - La portada de la playlist generada lleva el icono de Shuffl, el nombre del origen y la fecha (se desactiva en Ajustes).
-- El resultado empieza con «‹ Volver a la selección» y enseña el nombre, las canciones y la duración, con «Reproducir ahora» (Premium) y «Abrir en Spotify»; debajo, juntas, Compartir, «Tenerla siempre a mano» y Deshacer. La lista enseña las 12 primeras canciones con su carátula y «Ver N canciones más». En el móvil, desliza una canción a la izquierda (o toca su ×) para quitarla; con ratón, pulsa «Editar canciones». Tras quitar una, «Deshacer» la devuelve a su sitio. Tira hacia abajo o toca «Volver a barajar» para rebarajarla al momento. En el ordenador, las acciones quedan fijas a la izquierda y la lista a la derecha.
+- El resultado empieza con «‹ Volver a la selección» y enseña el nombre, las canciones y la duración. Debajo, en una fila a partes iguales, «Reproducir ahora» (Premium, la principal) y «Barajar otra vez» (o tirar hacia abajo); después, otra fila de acciones iguales con icono y texto: «Abrir en Spotify», Compartir, «Cómo fijarla» y Deshacer si lo hay. La lista enseña las 12 primeras canciones con su carátula y «Ver N canciones más». Para quitar canciones, igual en el móvil y en el ordenador: «Editar canciones» y, dentro de ese modo, la × de cada una (en el móvil, también deslizándola a la izquierda). Se guarda en Spotify de una vez, un momento después del último cambio. El aviso de guardado, «Reintentar» y «Deshacer» salen junto a la lista. En el ordenador, las acciones quedan fijas a la izquierda y la lista a la derecha. Novedades, Más de tus álbumes y Olvidadas usan este mismo resultado.
 - Al terminar, el foco va al nombre de la playlist y un lector de pantalla oye el nombre, las canciones y la duración.
 - «Reproducir ahora» busca tu Spotify, pone la playlist desde la primera canción, apaga el aleatorio y comprueba que de verdad suena así. Si el móvil no está activo, pide abrir Spotify un momento; sin Premium, en un dispositivo que no se deja controlar o si Spotify no hace caso, lo explica y ofrece abrirla en Spotify.
+- En la demo no suena nada y lo dice: el botón es «Simular reproducción» y la confirmación, «Reproducción simulada». No hay «Abrir en Spotify» (la playlist es inventada) y, junto al resultado, una línea discreta invita a «Conectar mi Spotify».
 
 ![Resultado de barajar](capturas/03-resultado-barajar.png)
 
@@ -45,41 +46,41 @@ Las capturas de esta página salen de los tests (Spotify simulado). Las del READ
 
 ![Borrar las antiguas](capturas/23-borrar-antiguas.png)
 
-- Cada vez que Shuffl va a crear una playlist, primero lee las canciones, después quita de tu biblioteca la que creó antes **del mismo tipo** y por último crea la nueva. Los tipos son: baraja (`shuffle`, también por tiempo y las mezclas), Descubre, Novedades, Olvidadas, e Instantáneas con Mi top. Así, tu baraja y tu Descubre conviven, y otra baraja solo sustituye a la baraja anterior.
-- El tipo va en la etiqueta (` · shuffl:cat=<tipo> · shuffl:src=<hash>`). Las creadas antes de la v1.5.0 se clasifican por su etiqueta de origen (una playlist tuya llamada «Descubre» y barajada es una baraja); las que no llevan etiqueta son barajas, salvo «📸 …», que son Instantáneas.
+- Cada vez que Shuffl va a crear una playlist, primero lee las canciones, después quita de tu biblioteca la que creó antes **del mismo tipo** y por último crea la nueva. Los tipos son: baraja (`shuffle`, también por tiempo y las mezclas), Descubre, Novedades, Olvidadas, y tus tops guardados («Guardar tu top» y «Mi top · Shuffl»). Así, tu baraja y tu Descubre conviven, y otra baraja solo sustituye a la baraja anterior.
+- El tipo va en la etiqueta (` · shuffl:cat=<tipo> · shuffl:src=<hash>`). Las creadas antes de la v1.5.0 se clasifican por su etiqueta de origen (una playlist tuya llamada «Descubre» y barajada es una baraja); las que no llevan etiqueta son barajas, salvo «📸 …», que son tops guardados.
 - Son de Shuffl las tuyas con su etiqueta en la descripción (` · shuffl:src=<hash>`, sin ids ni nombres) o, las de versiones anteriores, con un nombre «… · Shuffle», «📸 …» o el de la primera versión y una descripción de las que ponía la app. Nunca se tocan las que renombraste, las de otras personas, las colaborativas ni las que no tienen esa descripción, y no se ofrecen como origen.
 - La primera vez se enseña la lista con «Borrar y no volver a preguntar»; después es automático, con un aviso. Se desactiva en Ajustes. Lo quitado se recupera durante 90 días en spotify.com → Cuenta → Recuperar playlists.
-- Si quitar o crear falla, se explica qué ha pasado con «Reintentar» (las canciones siguen en memoria). «Comprobar conexión», en Más → Diagnóstico, prueba que Shuffl puede quitar playlists.
+- Si quitar o crear falla, se explica qué ha pasado con «Reintentar» (las canciones siguen en memoria). «Comprobar conexión», en Más → «Si algo falla», prueba que Shuffl puede quitar playlists.
 - Como cada baraja crea una playlist nueva, el pin de Tu biblioteca no se conserva: ordena Tu biblioteca por «Recientes» para tenerla arriba, o baraja tu playlist original.
 
 ### Descubrir
 
-Spotify ya no ofrece recomendaciones a apps como esta, así que Shuffl las busca a partir de lo que escuchas y sigues. Novedades, Más de tus álbumes y Olvidadas crean una playlist de Shuffl con portada y «Reproducir ahora»; Tu resumen crea una tarjeta, no una playlist. Cada tarjeta de la pestaña dice qué crea.
+Spotify ya no ofrece recomendaciones a apps como esta, así que Shuffl las busca a partir de lo que escuchas y sigues. Novedades, Más de tus álbumes y Olvidadas crean una playlist de Shuffl con portada y «Reproducir ahora»; Tu top crea una imagen, no una playlist. Cada tarjeta de la pestaña dice qué crea.
 
 - **Novedades**: lanzamientos de los últimos 7, 30 o 90 días.
 - **Más de tus álbumes**: canciones que aún no tienes de los álbumes y artistas que escuchas. Crea «Descubre · Shuffl».
 - En las dos: unas 30 canciones y «Añadir más canciones» para añadir otras 30 a la misma playlist; en «Más opciones», número (15-100) o duración (30-90 min). Se basan en tus artistas, en una playlist tuya o en Tus me gusta («Como mi playlist…»; de Tus me gusta se usan las 200 más recientes) o en un género (si Spotify da géneros para tus artistas). Nunca salen canciones que ya tienes en tus playlists o en Tus me gusta.
-- Variedad: como mucho 3 canciones del mismo artista (1, 2, 3 o 5 en «Más opciones»), repartidas por turnos entre todos. Si no hay bastantes artistas distintos, lo dice en vez de rellenar con el mismo.
+- Variedad: como mucho 3 canciones del mismo artista (1, 2, 3 o 5 en «Más opciones»), repartidas por turnos entre todos. Si no hay bastantes artistas distintos, lo dice en dos líneas junto a «Añadir más canciones» («15 canciones · máximo 3 por artista») en vez de rellenar con el mismo.
 - Cuando no encuentra nada o no quedan más, ofrece salidas con nombre: «Buscar en los últimos 90 días» (Novedades, si había menos días) y «Elegir otros artistas de partida».
 - **Olvidadas**: 100 al azar entre tus Me gusta de hace más de 1, 2, 3 o 5 años.
-- **Tu resumen**: tus 5 artistas y canciones top (4 semanas, 6 meses o siempre) en una tarjeta vertical para historias (1080×1920) y otra cuadrada (1080×1080). En orden: periodo, tarjeta y **Compartir** con el formato («Historia 9:16» o «Imagen cuadrada 1:1») justo debajo; las listas, plegadas en «Ver como lista». Si cambias de periodo, la tarjeta anterior se atenúa, Compartir y «Crear playlist» se desactivan y sale «Actualizar resumen»: no se pide nada a Spotify hasta que lo pulsas. Un periodo ya hecho en esa visita se enseña sin pedir nada. En el ordenador, controles a la izquierda y tarjeta a la derecha. Las carátulas van enteras y sin nada encima, junto al logo de Spotify. Puedes crear «Mi top · Shuffl».
+- **Tu top**: tus 5 artistas y canciones top en una imagen «Mi top» vertical para historias (1080×1920) o cuadrada (1080×1080). En orden: periodo en chips de una línea (4 semanas · 6 meses · Siempre), formato (9:16 · 1:1) y **Compartir imagen**, antes de la vista previa; las listas, plegadas en «Ver como lista». Si cambias de periodo, la imagen anterior se atenúa, «Compartir imagen» y «Crear playlist» se desactivan y sale «Actualizar tu top»: no se pide nada a Spotify hasta que lo pulsas. Un periodo ya hecho en esa visita se enseña sin pedir nada. En el ordenador, controles a la izquierda y tarjeta a la derecha. Las carátulas van enteras y sin nada encima, junto al logo de Spotify. Puedes crear «Mi top · Shuffl».
 
 Spotify limita cuántas peticiones hace cada app, así que Shuffl ahorra: cada búsqueda se para en unas 30 lecturas (en «Más opciones» eliges cuántos artistas mira cada vez), «Añadir más canciones» sigue donde se quedó y lo leído se guarda en el dispositivo (IndexedDB): canciones de tus playlists mientras no cambien, álbumes 30 días, artistas y lanzamientos 24 h. Para no proponerte lo que ya tienes en Me gusta, solo pregunta por las canciones candidatas. Si Spotify corta a mitad, se guarda lo conseguido.
 
-### Diagnóstico
+### Si algo falla
 
-En Más → Diagnóstico: cuántas peticiones lleva la sesión y el día (y cada acción), «Comprobar conexión», una **Prueba completa** que con tu cuenta comprueba paso a paso entrar, leer, crear, sobrescribir y quitar una playlist de prueba, tus dispositivos y la reproducción, y el registro de los últimos errores con «Copiar informe» (sin nombres ni tokens). Ningún error sale en código: siempre un mensaje claro con «Reintentar», «Volver a conectar» o «Abrir en Spotify».
+En Más → «Si algo falla»: cuántas peticiones lleva la sesión y el día (y cada acción), «Comprobar conexión», una **Prueba completa** que con tu cuenta comprueba paso a paso entrar, leer, crear, sobrescribir y quitar una playlist de prueba, tus dispositivos y la reproducción, y el registro de los últimos errores con «Copiar informe» (sin nombres ni tokens). Ningún error sale en código: siempre un mensaje claro con «Reintentar», «Volver a conectar» o «Abrir en Spotify».
 
 ![Descubrir](capturas/21-descubrir.png)
 
 ![Novedades](capturas/25-novedades.png)
 
-![Tu resumen](capturas/26-tu-resumen.png)
+![Tu top](capturas/26-tu-resumen.png)
 
 ### Elige por mí y «¿Es aleatorio de verdad?»
 
 - **Elige por mí**: una ruleta elige una de tus playlists, todas con la misma probabilidad (la elección se hace antes de animar), y la baraja en una playlist nueva de Shuffl.
-- **¿Es aleatorio de verdad?**: empieza con una frase: en 10.000 barajas de 10 canciones, cada una debería salir primera más o menos el 10 % de las veces. Lo simula en tu dispositivo y enseña, en dos gráficos de barras que se ven a la vez (lado a lado en el ordenador), cuántas veces sale primera cada canción con el barajado de Shuffl (todas cerca del 10 %) y con un «Ejemplo de algoritmo sesgado» (el error clásico de intercambiar cada canción con cualquier posición). Comparten escala, con ejes rotulados y la línea de lo justo en el 10 %, y debajo se explica en puntos cuánto se aleja cada uno. Los números están en una tabla («Ver como tabla»); el algoritmo (Fisher-Yates), en una nota técnica plegada.
+- **¿Es aleatorio de verdad?**: empieza con una frase: en 10.000 barajas de 10 canciones, cada una debería salir primera más o menos el 10 % de las veces. Lo simula en tu dispositivo y, bajo la pregunta «¿Con qué frecuencia sale primera cada canción?» y la leyenda «10 % esperado», enseña en dos gráficos de barras que se ven a la vez (lado a lado en el ordenador), cuántas veces sale primera cada canción con el barajado de Shuffl (todas cerca del 10 %) y con un «Ejemplo de algoritmo sesgado» (el error clásico de intercambiar cada canción con cualquier posición). Comparten escala, con ejes rotulados y la línea de lo justo en el 10 %, y debajo se explica en puntos cuánto se aleja cada uno. Los números están en una tabla («Ver como tabla»); el algoritmo (Fisher-Yates), en una nota técnica plegada.
 
 ![Prueba de aleatoriedad](capturas/19-prueba-aleatorio.png)
 
@@ -87,7 +88,7 @@ En Más → Diagnóstico: cuántas peticiones lleva la sesión y el día (y cada
 
 - Enlaces profundos: `?mezcla=<id>&play=1` rebaraja una mezcla guardada y la reproduce con el aleatorio de Spotify apagado; `?origen=<id de playlist>&play=1` hace lo mismo con una playlist. Solo se ejecutan con la sesión iniciada y si la mezcla o la playlist existen en ese navegador, siempre crean una playlist nueva de Shuffl (nunca escriben en el origen) y se quitan de la dirección al leerlos. Los atajos llevan una clave de ese navegador (`k`); un enlace sin ella, por ejemplo desde otra web, pide confirmación.
 - Cada mezcla guardada tiene el botón «Crear atajo de Siri», con el enlace para copiar y los pasos en la app Atajos (acción «Abrir URL» y un nombre como «Shuffl coche»). En iPhone, Atajos abre el enlace en Safari, que no comparte datos con la app de la pantalla de inicio: hay que iniciar sesión, tener la mezcla y crear el atajo también desde Safari.
-- CarPlay no admite apps web. Tu playlist de Shuffl sí aparece en Spotify dentro de CarPlay; la ayuda de «Tenerla siempre a mano» lo explica.
+- CarPlay no admite apps web. Tu playlist de Shuffl sí aparece en Spotify dentro de CarPlay; la ayuda de «Encontrar tu playlist en Spotify» lo explica.
 
 ![Atajo de Siri](capturas/18-atajo-siri.png)
 

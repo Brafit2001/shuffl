@@ -43,13 +43,13 @@ Así nació Shuffl: **un aleatorio de verdad, en el que todas las canciones tien
     <td align="center" width="25%"><img src="docs/media/screens/es-dark/04-result.png" alt="Resultado de barajar" width="180"><br><b>Barajar de verdad</b><br>Una o varias playlists y Tus me gusta, con filtros y sin repetidas.</td>
     <td align="center" width="25%"><img src="docs/media/screens/es-light/05-time.png" alt="Barajar por tiempo" width="180"><br><b>Por tiempo</b><br>Gym 45 min, Trayecto 20 o a medida de 5 a 180 min.</td>
     <td align="center" width="25%"><img src="docs/media/screens/es-dark/06-new.png" alt="Novedades" width="180"><br><b>Novedades y Más de tus álbumes</b><br>Lanzamientos de tus artistas y canciones que aún no tienes.</td>
-    <td align="center" width="25%"><img src="docs/media/screens/es-light/07-summary.png" alt="Tu resumen" width="180"><br><b>Tu resumen</b><br>Tu top en una tarjeta para compartir.</td>
+    <td align="center" width="25%"><img src="docs/media/screens/es-light/07-summary.png" alt="Tu top" width="180"><br><b>Tu top</b><br>Tu top en una imagen para compartir.</td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/media/screens/es-dark/01-home.png" alt="Inicio" width="180"><br><b>Un toque</b><br>Volver a barajar, mezclas guardadas, atajos de Siri y agitar el móvil.</td>
+    <td align="center"><img src="docs/media/screens/es-dark/01-home.png" alt="Inicio" width="180"><br><b>Un toque</b><br>Barajar otra vez, mezclas guardadas, atajos de Siri y agitar el móvil.</td>
     <td align="center"><img src="docs/media/screens/es-light/02-pick.png" alt="Elegir playlist" width="180"><br><b>Reproducir ahora</b><br>La pone en tu Spotify con el aleatorio apagado y comprueba que suena.</td>
     <td align="center"><img src="docs/media/screens/es-dark/08-proof.png" alt="¿Es aleatorio de verdad?" width="180"><br><b>¿Es aleatorio?</b><br>10.000 barajas simuladas en tu móvil, con gráfico y tabla.</td>
-    <td align="center"><img src="docs/media/screens/es-dark/09-more.png" alt="Más herramientas" width="180"><br><b>Y más herramientas</b><br>Ordenar, duplicados, copia de seguridad, dividir, instantáneas y Deshacer.</td>
+    <td align="center"><img src="docs/media/screens/es-dark/09-more.png" alt="Más herramientas" width="180"><br><b>Y más herramientas</b><br>Ordenar, duplicados, copia de seguridad, dividir, guardar tu top y Deshacer.</td>
   </tr>
 </table>
 
@@ -65,7 +65,7 @@ Cada función en detalle: [docs/FUNCIONES.md](docs/FUNCIONES.md). Tema oscuro y 
 
 **Con tu Spotify** son tres pasos, una sola vez y en este orden, para no tener que iniciar sesión dos veces:
 
-1. **Instala Shuffl en tu móvil.** iPhone: abre [la app](https://juandelmazovazquez.github.io/shuffl/) en Safari, pulsa Compartir y elige «Añadir a pantalla de inicio». Android: ábrela en Chrome, pulsa el menú ⋮ y elige «Instalar app». **No inicies sesión todavía en el navegador**: en iPhone, Safari y la app instalada guardan los datos por separado.
+1. **Instala Shuffl en tu móvil.** iPhone: abre [la app](https://juandelmazovazquez.github.io/shuffl/) en Safari, pulsa Compartir y elige «Añadir a pantalla de inicio». Android: ábrela en Chrome, pulsa el menú ⋮ y elige «Instalar app». En el ordenador no hace falta instalarla: sigue en el navegador. **No inicies sesión todavía en el navegador**: en iPhone, Safari y la app instalada guardan los datos por separado.
 2. **Desde la app instalada, crea tu app en Spotify for Developers.** Pulsa «Create app» y rellena el formulario: App name «Shuffl», cualquier App description, Website vacío, en Redirect URIs pega `https://juandelmazovazquez.github.io/shuffl/` (con la barra final) y pulsa «Add», marca «Web API», acepta las condiciones y pulsa «Save». El Client ID aparece en la página de tu app: no hace falta abrir Settings.
 3. **Pega el Client ID en la app instalada y conecta.**
 
@@ -73,7 +73,7 @@ Cada función en detalle: [docs/FUNCIONES.md](docs/FUNCIONES.md). Tema oscuro y 
   <a href="https://juandelmazovazquez.github.io/shuffl/guia/"><img src="https://img.shields.io/badge/%F0%9F%93%96%20Gu%C3%ADa%20de%20instalaci%C3%B3n%20paso%20a%20paso-c6ff3d?style=for-the-badge&labelColor=c6ff3d" alt="📖 Guía de instalación paso a paso" height="44"></a>
 </p>
 
-La guía explica cada campo del formulario de Spotify, con un botón para copiar la Redirect URI, y qué hacer si algo falla. Dentro de la app, el asistente de la pantalla de inicio sigue los mismos pasos y **Más → Diagnóstico** hace una prueba completa con tu cuenta.
+La guía explica cada campo del formulario de Spotify, con un botón para copiar la Redirect URI, y qué hacer si algo falla. Dentro de la app, el asistente de la pantalla de inicio sigue los mismos pasos y **Más → Si algo falla** hace una prueba completa con tu cuenta.
 
 > **¿La configuraste antes de la v1.4.1?** Shuffl se ha mudado a `https://juandelmazovazquez.github.io/shuffl/`. La dirección anterior redirige aquí, pero Spotify solo acepta el inicio de sesión en una Redirect URI que conozca: en la página de tu app en Spotify for Developers, abre **Settings** → **Edit** → **Redirect URIs**, añade la dirección nueva (con la barra final), pulsa **Add** y **Save**. Puedes dejar la antigua. Si falta, la app te lo dice y te da la URI para copiar.
 
@@ -131,7 +131,7 @@ Spotify limita cada app en Development Mode a 5 usuarios que el dueño añade a 
 
 <details><summary><b>¿Borra mis playlists?</b></summary>
 
-No. Shuffl crea una playlist nueva, por ejemplo «Rock · Shuffl», y tu playlist original queda igual. Para no llenar tu biblioteca, antes de crear otra quita la anterior que creó él del mismo tipo, y solo esa: una baraja nueva sustituye a la baraja anterior y un Descubre nuevo al Descubre anterior, pero tu baraja y tu Descubre conviven (igual con Novedades, Olvidadas e Instantáneas). Nunca quita una tuya, una renombrada ni una de otra persona. La primera vez te enseña la lista y te pregunta. Lo quitado se recupera durante 90 días en spotify.com → Cuenta → Recuperar playlists. Si eliges «Barajar mi playlist original», solo cambia el orden de esa playlist, no borra nada, te lo confirma la primera vez y puedes Deshacer.
+No. Shuffl crea una playlist nueva, por ejemplo «Rock · Shuffl», y tu playlist original queda igual. Para no llenar tu biblioteca, antes de crear otra quita la anterior que creó él del mismo tipo, y solo esa: una baraja nueva sustituye a la baraja anterior y un Descubre nuevo al Descubre anterior, pero tu baraja y tu Descubre conviven (igual con Novedades, Olvidadas y tus tops guardados). Nunca quita una tuya, una renombrada ni una de otra persona. La primera vez te enseña la lista y te pregunta. Lo quitado se recupera durante 90 días en spotify.com → Cuenta → Recuperar playlists. Si eliges «Barajar mi playlist original», solo cambia el orden de esa playlist, no borra nada, te lo confirma la primera vez y puedes Deshacer.
 </details>
 
 <details><summary><b>¿Es seguro?</b></summary>
@@ -151,7 +151,7 @@ Depende de lo que busques. Según Spotify, su aleatorio por defecto [tiene en cu
 
 <details><summary><b>¿Qué ve Shuffl de mi cuenta?</b></summary>
 
-Lo justo para cada función: tus playlists, Tus me gusta, artistas que sigues, tu top y tus últimas escuchas (para Descubrir y Tu resumen), y el reproductor para «Reproducir ahora». Nada sale de tu dispositivo salvo las peticiones a Spotify.
+Lo justo para cada función: tus playlists, Tus me gusta, artistas que sigues, tu top y tus últimas escuchas (para Descubrir y Tu top), y el reproductor para «Reproducir ahora». Nada sale de tu dispositivo salvo las peticiones a Spotify.
 </details>
 
 <details><summary><b>¿Funciona en el iPhone?</b></summary>
@@ -166,7 +166,7 @@ Sí, hasta 5 personas por Client ID: añade sus emails en User Management. Cada 
 
 <details><summary><b>Dice «Spotify limita cuántas búsquedas…». ¿Qué hago?</b></summary>
 
-Es la cuota de Spotify para tu Client ID. Espera un rato; mientras tanto puedes seguir barajando las playlists ya leídas, que se guardan en el dispositivo. En Más → Diagnóstico ves cuántas peticiones lleva cada acción.
+Es la cuota de Spotify para tu Client ID. Espera un rato; mientras tanto puedes seguir barajando las playlists ya leídas, que se guardan en el dispositivo. En Más → Si algo falla ves cuántas peticiones lleva cada acción.
 </details>
 
 <details><summary><b>¿Puedo tener mi propia copia?</b></summary>

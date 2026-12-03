@@ -10,7 +10,7 @@ The app interface is available in Spanish and English; the screenshots are in Sp
 
 ![Home](capturas/08-inicio.png)
 
-- Four tabs: **Home · Shuffle · Discover · More**. More is in three groups, by use: **Why Shuffl** ("Is it really random?", featured), **Tools** (Sort, Duplicates, Split, Snapshots, Liked without playlist and Backup) and **Account and app** ("Keep it at hand", Settings and Diagnostics).
+- Four tabs: **Home · Shuffle · Discover · More**. More is in three groups, by use: **Why Shuffl** ("Is it really random?", featured), **Tools** (Sort, Duplicates, Split, "Save your top", Liked without playlist and Backup) and **Account and app** ("Find your playlist in Spotify", Settings and "If something fails"). Every card has an arrow: it opens another screen.
 - Home shows a card with your last shuffle (cover, name and date) "Shuffle again" and "Pick other playlists"; the first time, "Get started". Below, "Recent" and your saved mixes.
 - Black and lime green. Dark theme by default, light (white with dark green) or like the system, in Settings. The background takes a subtle gradient from the selected cover's colour.
 - Instant screen changes with a short fade and no jumps (each tab remembers where you left it), a "Shuffling…" screen with cards shuffling and the real step, results with the covers dealt like cards and a discreet celebration, loading skeletons, swipe sideways to change tab and pull down to refresh. With "reduce motion" there are no animations.
@@ -25,7 +25,7 @@ The app interface is available in Spanish and English; the screenshots are in Sp
 ![Shuffle](capturas/02-barajar.png)
 
 - At the top, before the list, you pick **Whole playlist** or **By time**. By time has quick picks (🚗 Commute 20 min, 🏋️ Gym 45, 🏃 Run 30, ✈️ Trip 90, 😴 Sleep 30) and "Custom", with a 5-180 min slider. It shuffles uniformly and fills the time within ±2 min: "Gym 45 min · Shuffl" or, custom, "Rock · 45 min · Shuffl". Saved mixes and Siri shortcuts remember the time.
-- The list shows your first 8 playlists and "Show all (N)", with no scrolling of its own; searching shows every match. "Pick for me" sits next to the search box.
+- The list shows your first 8 playlists and "Show all (N)", with no scrolling of its own; searching shows every match. If nothing matches, it says so under the search box ("No playlists match “…”") with "Clear search". "Pick for me" sits next to the search box.
 - Next to the button, the destination in one line: "Creates “Rock · Shuffl”" or "Shuffles your original playlist, “Rock”", with **Change** to choose between "Create “Rock · Shuffl”" (default, with which previous shuffle it replaces) and "Shuffle my original playlist". Your last choice is remembered.
 - The button says what it will do ("Shuffle", "Shuffle 45 min") and, on phones, stays fixed above the tabs with your choice (playlists, songs and mode) and the destination. On a computer, the same sits in the right column.
 - Remove repeats, filters, paste a link and save as mix are under "More options"; it works well without touching them.
@@ -37,9 +37,10 @@ The app interface is available in Spanish and English; the screenshots are in Sp
   - A new Shuffl playlist (default): "Reggaeton · Shuffl", "Liked Songs · Shuffl", "Mix · Shuffl" (several playlists; the description lists them), "Car · Shuffl" (saved mix) or "All my music · Shuffl". It replaces the previous Shuffl one (see below).
   - Shuffle my original playlist: changes the order of that playlist without creating another, removing songs or deleting anything. It asks the first time and Undo stays available. It works with a single playlist of your own or a collaborative one, whole; otherwise the option is disabled with the reason in one line: Liked Songs (Spotify does not allow reordering it), several playlists at once, by time or with filters.
 - The generated playlist's cover shows the Shuffl icon, the source name and the date (can be turned off in Settings).
-- The result starts with "‹ Back to your selection" and shows the name, songs and length, with "Play now" (Premium) and "Open in Spotify"; below, together, Share, "Keep it handy" and Undo. The list shows the first 12 songs with their covers and "Show N more songs". On phones, swipe a song left (or tap its ×) to remove it; with a mouse, press "Edit songs". After removing one, "Undo" puts it back in its place. Pull down or tap "Shuffle again" to reshuffle it right away. On a computer, the actions stay fixed on the left and the list is on the right.
+- The result starts with "‹ Back to your selection" and shows the name, songs and length. Below, in one row of equal halves, "Play now" (Premium, the main one) and "Shuffle again" (or pull down); then another row of equal actions with icon and text: "Open in Spotify", Share, "How to pin it" and Undo when there is one. The list shows the first 12 songs with their covers and "Show N more songs". To remove songs, the same on phones and computers: "Edit songs" and, inside that mode, each song's × (on phones, also swiping it left). It is saved to Spotify in one go, a moment after the last change. The save notice, "Retry" and "Undo" appear next to the list. On a computer, the actions stay fixed on the left and the list is on the right. New releases, More from your albums and Forgotten use this same result.
 - When it finishes, focus moves to the playlist name and a screen reader hears the name, songs and length.
 - "Play now" finds your Spotify, starts the playlist from the first song, turns shuffle off and checks that it really plays that way. If the phone is not active, it asks you to open Spotify for a moment; without Premium, on a device that cannot be controlled or if Spotify ignores the command, it explains and offers to open it in Spotify.
+- In the demo nothing plays, and it says so: the button is "Simulate playback" and the confirmation, "Simulated playback". There is no "Open in Spotify" (the playlist is made up) and, next to the result, a discreet line invites you to "Connect my Spotify".
 
 ![Shuffle result](capturas/03-resultado-barajar.png)
 
@@ -47,41 +48,41 @@ The app interface is available in Spanish and English; the screenshots are in Sp
 
 ![Removing old ones](capturas/23-borrar-antiguas.png)
 
-- Every time Shuffl is about to create a playlist, it first reads the songs, then removes from your library the one it created before **of the same kind**, and then creates the new one. The kinds are: shuffle (also by time and saved mixes), Explore, New releases, Forgotten, and Snapshots with My top. So your shuffle and your Explore stay side by side, and another shuffle only replaces the previous shuffle.
-- The kind goes in the tag (` · shuffl:cat=<kind> · shuffl:src=<hash>`). Playlists created before v1.5.0 are classified by their source tag (a playlist of yours called "Explore" and shuffled is a shuffle); those without a tag are shuffles, except "📸 …", which are Snapshots.
+- Every time Shuffl is about to create a playlist, it first reads the songs, then removes from your library the one it created before **of the same kind**, and then creates the new one. The kinds are: shuffle (also by time and saved mixes), Explore, New releases, Forgotten, and your saved tops ("Save your top" and "My top · Shuffl"). So your shuffle and your Explore stay side by side, and another shuffle only replaces the previous shuffle.
+- The kind goes in the tag (` · shuffl:cat=<kind> · shuffl:src=<hash>`). Playlists created before v1.5.0 are classified by their source tag (a playlist of yours called "Explore" and shuffled is a shuffle); those without a tag are shuffles, except "📸 …", which are saved tops.
 - Shuffl playlists are your own ones with its tag in the description (` · shuffl:src=<hash>`, no ids or names) or, from older versions, with a "… · Shuffle", "📸 …" or first-version name and a description the app used to write. Renamed playlists, other people's, collaborative ones and those without that description are never touched, and they are not offered as a source.
 - The first time it shows the list with "Remove and don't ask again"; after that it is automatic, with a notice. It can be turned off in Settings. Removed playlists can be recovered for 90 days on spotify.com → Account → Recover playlists.
-- If removing or creating fails, it explains what happened with "Retry" (the songs stay in memory). "Check connection", in More → Diagnostics, tests that Shuffl can remove playlists.
+- If removing or creating fails, it explains what happened with "Retry" (the songs stay in memory). "Check connection", in More → "If something fails", tests that Shuffl can remove playlists.
 - Since every shuffle creates a new playlist, the pin in Your Library is not kept: sort Your Library by "Recents" to keep it at the top, or shuffle your original playlist.
 
 ### Discover
 
-Spotify no longer offers recommendations to apps like this one, so Shuffl finds them from what you play and follow. New releases, More from your albums and Forgotten create a Shuffl playlist with a cover and "Play now"; Your summary creates a card, not a playlist. Each card on the tab says what it creates.
+Spotify no longer offers recommendations to apps like this one, so Shuffl finds them from what you play and follow. New releases, More from your albums and Forgotten create a Shuffl playlist with a cover and "Play now"; Your top creates an image, not a playlist. Each card on the tab says what it creates.
 
 - **New releases**: releases from the last 7, 30 or 90 days.
 - **More from your albums**: songs you do not have yet from the albums and artists you play. It creates "Explore · Shuffl".
 - In both: about 30 songs and "Add more songs" to add 30 more to the same playlist; under "More options", a number (15-100) or a length (30-90 min). They can be based on your artists, on one of your playlists or on Liked Songs ("Like my playlist…"; from Liked Songs it uses the 200 most recent) or on a genre (if Spotify gives genres for your artists). They never include songs you already have in your playlists or Liked Songs.
-- Variety: at most 3 songs by the same artist (1, 2, 3 or 5 under "More options"), taking turns across all of them. If there are not enough different artists, it says so instead of filling up with the same one.
+- Variety: at most 3 songs by the same artist (1, 2, 3 or 5 under "More options"), taking turns across all of them. If there are not enough different artists, it says so in two lines next to "Add more songs" ("15 songs · at most 3 per artist") instead of filling up with the same one.
 - When it finds nothing or runs out, it offers named ways out: "Search the last 90 days" (New releases, if fewer days were set) and "Pick other starting artists".
 - **Forgotten**: 100 at random from your Liked Songs from over 1, 2, 3 or 5 years ago.
-- **Your summary**: your top 5 artists and songs (4 weeks, 6 months or all time) on a vertical story card (1080×1920) and a square one (1080×1080). In order: period, card and **Share** with the format ("Story 9:16" or "Square image 1:1") right below it; the lists are folded under "Show as a list". If you change the period, the previous card is dimmed, Share and "Create playlist" are disabled and "Update summary" appears: nothing is requested from Spotify until you press it. A period already made during that visit is shown without requesting anything. On a computer, controls on the left and the card on the right. Covers are shown whole with nothing on top, next to the Spotify logo. You can create "My top · Shuffl".
+- **Your top**: your top 5 artists and songs on a "My top" image, vertical for stories (1080×1920) or square (1080×1080). In order: period as one-line chips (4 weeks · 6 months · All time), format (9:16 · 1:1) and **Share image**, before the preview; the lists are folded under "Show as a list". If you change the period, the previous image is dimmed, "Share image" and "Create playlist" are disabled and "Update your top" appears: nothing is requested from Spotify until you press it. A period already made during that visit is shown without requesting anything. On a computer, controls on the left and the card on the right. Covers are shown whole with nothing on top, next to the Spotify logo. You can create "My top · Shuffl".
 
 Spotify limits how many requests each app makes, so Shuffl saves them: each search stops after about 30 reads (under "More options" you choose how many artists it looks at each time), "Add more songs" continues where it left off and what is read is kept on the device (IndexedDB): your playlists' songs while they do not change, albums for 30 days, artists and releases for 24 h. To avoid suggesting what is already in your Liked Songs, it only asks about the candidate songs. If Spotify cuts off halfway, what was found is kept.
 
-### Diagnostics
+### If something fails
 
-In More → Diagnostics: how many requests the session and the day have used (and each action), "Check connection", a **Full test** that, with your account, checks step by step signing in, reading, creating, overwriting and removing a test playlist, your devices and playback, and the log of the latest errors with "Copy report" (no names or tokens). No error is shown as a code: always a clear message with "Retry", "Connect again" or "Open in Spotify".
+In More → "If something fails": how many requests the session and the day have used (and each action), "Check connection", a **Full test** that, with your account, checks step by step signing in, reading, creating, overwriting and removing a test playlist, your devices and playback, and the log of the latest errors with "Copy report" (no names or tokens). No error is shown as a code: always a clear message with "Retry", "Connect again" or "Open in Spotify".
 
 ![Discover](capturas/21-descubrir.png)
 
 ![New releases](capturas/25-novedades.png)
 
-![Your summary](capturas/26-tu-resumen.png)
+![Your top](capturas/26-tu-resumen.png)
 
 ### Pick for me and "Is it really random?"
 
 - **Pick for me**: a roulette picks one of your playlists, all with the same probability (the pick happens before the animation), and shuffles it into a new Shuffl playlist.
-- **Is it really random?**: opens with one sentence: in 10,000 shuffles of 10 songs, each one should come first about 10% of the time. It simulates them on your device and shows, in two bar charts visible together (side by side on a computer), how often each song comes first with the Shuffl shuffle (all close to 10%) and with an "Example of a biased algorithm" (the classic mistake of swapping each song with any position). They share a scale, with labelled axes and the fair line at 10%, and below it explains in points how far each one strays. The numbers are in a table ("Show as a table"); the algorithm (Fisher-Yates), in a folded technical note.
+- **Is it really random?**: opens with one sentence: in 10,000 shuffles of 10 songs, each one should come first about 10% of the time. It simulates them on your device and, under the question "How often does each song come first?" and the "10% expected" key, shows in two bar charts visible together (side by side on a computer), how often each song comes first with the Shuffl shuffle (all close to 10%) and with an "Example of a biased algorithm" (the classic mistake of swapping each song with any position). They share a scale, with labelled axes and the fair line at 10%, and below it explains in points how far each one strays. The numbers are in a table ("Show as a table"); the algorithm (Fisher-Yates), in a folded technical note.
 
 ![Randomness check](capturas/19-prueba-aleatorio.png)
 
@@ -89,7 +90,7 @@ In More → Diagnostics: how many requests the session and the day have used (an
 
 - Deep links: `?mezcla=<id>&play=1` reshuffles a saved mix and plays it with Spotify shuffle off; `?origen=<playlist id>&play=1` does the same for a playlist. They only run when signed in and if the mix or playlist exists in that browser, they always create a new Shuffl playlist (never write to the source) and they are removed from the address bar once read. Shortcuts carry a key for that browser (`k`); a link without it, for example from another website, asks for confirmation.
 - Every saved mix has a "Create Siri shortcut" button with the link to copy and the steps in the Shortcuts app ("Open URLs" action and a name such as "Shuffl car"). On iPhone, Shortcuts opens the link in Safari, which does not share data with the Home Screen app: you need to sign in, have the mix and create the shortcut in Safari too.
-- CarPlay does not support web apps. Your Shuffl playlist does show up in Spotify inside CarPlay; the "Keep it handy" help explains it.
+- CarPlay does not support web apps. Your Shuffl playlist does show up in Spotify inside CarPlay; the "Find your playlist in Spotify" help explains it.
 
 ![Siri shortcut](capturas/18-atajo-siri.png)
 

@@ -48,7 +48,7 @@ resuelve a su manera. Así el claro tiene carácter propio y el mismo lenguaje q
 
 | Papel | Oscuro | Claro |
 |---|---|---|
-| `--link` (enlaces, botones fantasma, «Más opciones», «‹ Atrás») | lima | tinta, subrayado |
+| `--link` (enlaces, botones fantasma, «Más opciones», «‹ Atrás») | lima, subrayado | `accent` (verde oscuro, AA), subrayado |
 | `--sel-*` (lo elegido: segmento, ejemplo por tiempo, opción, pestaña activa) | `lime` al 14 % sobre `surface`, borde de 2 px en lima | `lime` al 32 % sobre `surface`, borde de 2 px en tinta |
 | `--row-sel` (fila marcada) | igual que `--sel-bg` | igual que `--sel-bg` |
 | `--icon-*` (baldosa de los iconos de tarjeta y de las mezclas) | `surface2` con el icono en `accent` (lima) | `surface2` con el icono en `accent` (verde oscuro) |
@@ -122,7 +122,8 @@ Tres niveles de rótulo, cada uno para lo suyo:
   `tests/e2e/dock.spec.mjs` comprueba que no se solapa a 390 × 844 y 320 × 667.
 - Descubrir y Más tienen tres pesos: la entrada destacada (`.card.feature`), baldosas compactas en rejilla (`.tile`,
   dos por fila en el móvil y tres en el escritorio de Más; `.tile.wide` a lo ancho) y, para la cuenta y la app, filas
-  de lista sin tarjeta (`.list-row`: icono, texto y flecha, con una línea entre filas).
+  de lista sin tarjeta (`.list-row`: icono, texto y flecha, con una línea entre filas). Toda tarjeta que abre otra
+  pantalla lleva la flecha (`.card-chevron`).
 - Una tarjeta destacada (`.card.feature`) ocupa toda la fila de su rejilla; como mucho una por pantalla.
 - Escritorio (≥ 1024 px): pestañas en la cabecera (la activa, una pastilla `--sel-*`), área de trabajo de `--work`
   (70rem) y **un solo borde izquierdo**: el del logo de la cabecera. Todos los títulos y contenidos empiezan ahí.
@@ -130,7 +131,7 @@ Tres niveles de rótulo, cada uno para lo suyo:
   con la biblioteca a la izquierda y las opciones fijas a la derecha, Descubrir con sus dos grupos lado a lado en filas
   de la misma altura, Más con las herramientas en tres columnas, y el resultado ancho con su cabecera fija al lado de
   la lista. Las pantallas de una sola tarea usan una columna de lectura (`--read`, 44rem) alineada a la izquierda,
-  nunca centrada; Tu resumen (controles a la izquierda y la tarjeta de 400 px centrada a la derecha) y «¿Es aleatorio
+  nunca centrada; Tu top (controles a la izquierda y la imagen de 400 px centrada a la derecha) y «¿Es aleatorio
   de verdad?» (los dos gráficos al 50 % y el texto en `--read`) usan todo el ancho. El alta usa el mismo ancho, centrada
   en vertical: texto y elección a la izquierda y la muestra a la derecha.
 
@@ -146,7 +147,7 @@ opacidad.
 | Principal grande | `.btn.primary.big` | Igual, a todo el ancho (menos los 3 px de la sombra) y en Bricolage 700 | 56 px |
 | Secundario fuerte | `.btn.big.strong` | Contorno de 2 px en `text`; la segunda opción cuando hay dos caminos (alta) | 56 px |
 | Secundario | `.btn` | Contorno de 1,5 px en `control`, fondo transparente; al pasar, `surface2` y borde `text` | 48 px (44 con `.small`) |
-| Fantasma | `.btn.ghost` | Solo texto en `accent` | 48 px |
+| Fantasma | `.btn.ghost` | Solo texto en `--link`, subrayado (en el texto, no en el icono ni en la flecha) | 48 px |
 | Peligro | `.btn.danger` | Contorno y texto `danger` | 48 px |
 | Icono | `.icon-btn` | Sin borde, 44 × 44 px | 44 px |
 
@@ -164,13 +165,23 @@ juego; el emoji solo aparece si lo escribe el usuario en un nombre.
   botón con anclaje CSS (o una hoja abajo si el navegador no lo tiene), que se cierra con Esc o tocando fuera.
 - «Activar agitar para barajar» es un botón pequeño con su icono, alineado con las tarjetas.
 
+## Resultado
+
+- Lo mismo en Barajar, Novedades, Más de tus álbumes y Olvidadas: título, datos y dos filas de acciones. Arriba,
+  «Reproducir ahora» (principal) y la acción de repetir («Barajar otra vez» o «Añadir más canciones») al 50 %;
+  debajo, las secundarias a partes iguales con el icono encima del texto (`.result-tools`).
+- Quitar canciones solo dentro del modo «Editar canciones», igual en el móvil y en el escritorio; el aviso de guardado
+  y «Deshacer» van junto a la lista.
+
 ## Alta
 
 Marca pequeña, un titular de beneficio de 32-36 px («Tus playlists, barajadas **de verdad**.», con la palabra
-resaltada por `--mark-*`), el texto de siempre como entradilla y una muestra decorativa de lo que hace la app
-(naipes con carátulas inventadas y un resultado en otro orden; HTML y SVG propios, nada de Spotify). La primera vez,
-«Probar la demo» es la acción principal y «Configurar con mi Spotify» la secundaria fuerte; si ya empezaste a
-configurar, al revés. Debajo, los enlaces de ayuda juntos y con el mismo estilo.
+resaltada por `--mark-*`), una entradilla de una frase y la elección, que en el móvil cabe en la primera pantalla.
+Después, una muestra decorativa de lo que hace la app (naipes con carátulas inventadas y una playlist barajada con
+canciones y artistas inventados en texto; HTML y SVG propios, nada de Spotify). La primera vez, «Probar la demo» es
+la acción principal y «Configurar con mi Spotify» la secundaria fuerte; si ya empezaste a configurar, al revés.
+Debajo, los enlaces de ayuda juntos y con el mismo estilo. En el asistente solo queda el paso: sin titular,
+entradilla ni muestra, y en una columna.
 
 ## Uso incorrecto
 
