@@ -16,12 +16,14 @@ const back = (page, panel) => page.locator(`#panel-${panel} .result`).getByRole(
 
 // ---------- Dónde barajar ----------
 
-test('dónde barajar: resumido en una línea junto a la acción, «Crear una playlist nueva» por defecto; «Cambiar» muestra las opciones', async ({ page }) => {
+test('dónde barajar: resumido en una línea junto a la acción, «Crear una playlist nueva» por defecto; «Cambiar destino» muestra las opciones', async ({ page }) => {
   await login(page);
   await expect(page.locator('#shuffle-more')).not.toHaveAttribute('open', '');
-  // El destino se ve sin abrir nada, en una línea junto al botón; el detalle sale con «Cambiar».
+  // La línea de la barra dice primero qué falta (sin nada elegido); después, el destino. El detalle sale con «Cambiar destino».
   await expect(page.locator('#dest-summary')).toBeVisible();
-  await expect(page.locator('#dest-summary')).toHaveText('Se creará una playlist nueva');
+  await expect(page.locator('#dest-summary')).toHaveText('Elige al menos una playlist.');
+  await expect(page.locator('#picked-toggle')).toBeHidden();
+  await expect(page.locator('#dest-change')).toHaveText('Cambiar destino');
   await expect(page.locator('#dest-box')).toBeHidden();
   await destOptions(page);
   await expect(page.locator('#dest-change')).toHaveAttribute('aria-expanded', 'true');
@@ -38,15 +40,17 @@ test('dónde barajar dice el nombre real y a cuál sustituye; la acción se ve s
   await login(page);
   const label = page.locator('#dest-reuse-label');
   const hint = page.locator('#dest-reuse-hint');
-  await expect(page.locator('#selection-info')).toHaveText('Elige al menos una playlist.');
+  await expect(page.locator('#dest-summary')).toHaveText('Elige al menos una playlist.');
   await pick(page, 'shuffle', 'Rock');
   await expect(label).toHaveText('Crear «Rock · Shuffl»');
   await expect(page.locator('#dest-summary')).toHaveText('Se creará «Rock · Shuffl»');
-  await expect(page.locator('#cta-mode')).toHaveText('Toda la playlist');
+  await expect(page.locator('#shuffle-go')).toHaveText('Barajar');
   await expect(hint).toContainText('No sustituye a ninguna');
   await expect(page.locator('#dest-self-hint')).toContainText('Solo cambia el orden de «Rock»');
   // La barra de acción, con el resumen y el botón, a la vista encima de las pestañas sin hacer scroll.
-  await expect(page.locator('#selection-info')).toHaveText('1 playlist · 120 canciones');
+  // Lo elegido, junto a «Origen»: «1 elegida», y el total para el lector y al abrirlo.
+  await expect(page.locator('#selection-info')).toHaveText('1 elegida');
+  await expect(page.locator('#picked-toggle')).toHaveAttribute('aria-label', '1 elegida: ver la lista (120 canciones)');
   const vh = page.viewportSize().height;
   const tabs = await page.locator('nav.tabs').boundingBox();
   const go = await page.locator('#shuffle-go').boundingBox();
@@ -57,8 +61,7 @@ test('dónde barajar dice el nombre real y a cuál sustituye; la acción se ve s
   await page.locator('label[for="sh-kind-time"]').click();
   await expect(page.locator('#shuffle-go')).toHaveText('Barajar 45 min');
   await expect(label).toHaveText('Crear «Gym 45 min · Shuffl»');
-  // La barra fija refleja el modo, la cantidad y el destino.
-  await expect(page.locator('#cta-mode')).toContainText('45 min');
+  // La barra fija refleja el modo y la cantidad (en el botón) y el destino (en su línea).
   await expect(page.locator('#dest-summary')).toHaveText('Se creará «Gym 45 min · Shuffl»');
   await page.locator('label[for="sh-kind-songs"]').click();
   await page.locator('#shuffle-go').click();

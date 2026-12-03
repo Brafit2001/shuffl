@@ -55,7 +55,7 @@ test('peticiones por acción con una cuenta realista', async ({ page }) => {
   });
   await measure('Reproducir ahora', async () => {
     await page.locator('#play-now:visible').click();
-    await expect(page.locator('.play-info:visible')).toContainText(/Reproduciendo|Sonando/);
+    await expect(page.locator('#play-msg')).toContainText(/Reproduciendo|Sonando/);
   });
   await measure('Volver a barajar (misma playlist)', async () => {
     await page.locator('#reshuffle').click();

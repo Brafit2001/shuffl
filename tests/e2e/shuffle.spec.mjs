@@ -64,7 +64,7 @@ test('barajar dos playlists combinadas en «Mix · Shuffl», volver a barajar y 
   // Playlist nueva: se crea y se llena en bloques de 100 (nada que sobrescribir).
   expect(state.writes.filter((w) => w.op === 'put' && w.id === created.id)).toHaveLength(0);
   expect(state.writes.filter((w) => w.op === 'post' && w.id === created.id)).toHaveLength(2);
-  await expect(page.locator('#panel-shuffle .tracks .track')).toHaveCount(30);
+  await expect(page.locator('#panel-shuffle .tracks .track')).toHaveCount(12);
 
   const first = names(created).join();
   await page.getByRole('button', { name: 'Barajar otra vez' }).click();
@@ -387,10 +387,13 @@ test('tras barajar, el foco va al nombre de la playlist y se anuncia; «Volver a
   await expect(page.locator('#sr-announce')).toHaveAttribute('aria-live', 'polite');
   await expect(page.locator('#sr-announce')).toContainText('Rock · Shuffl');
   await expect(page.locator('#sr-announce')).toContainText('120 canciones');
-  // Lista parcial: las primeras 12 y «Ver las N canciones», que lleva el foco a la primera nueva.
+  // Lista parcial: las primeras 12 y «Ver 108 canciones más», que pinta todas (ya están en memoria: sin peticiones) y
+  // lleva el foco a la primera nueva.
   await expect(page.locator('#result-tracks .track:visible')).toHaveCount(12);
+  await expect(page.locator('#show-all-tracks')).toHaveText('Ver 108 canciones más');
   await page.locator('#show-all-tracks').click();
-  await expect(page.locator('#result-tracks .track:visible')).toHaveCount(30);
+  await expect(page.locator('#result-tracks .track:visible')).toHaveCount(120);
+  await expect(page.locator('#show-all-tracks')).toBeHidden();
   await expect(page.locator('#result-tracks .track').nth(12)).toBeFocused();
   // El regreso está arriba, el primero del resultado, y el foco no se queda en body.
   await page.locator('#result-back').click();

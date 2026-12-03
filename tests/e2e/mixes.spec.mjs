@@ -57,7 +57,12 @@ test('toda la biblioteca: resumen, salta las de otros y no se lee a sí misma', 
   const requested = [];
   page.on('request', (r) => requested.push(r.url()));
   await page.locator('#select-library').click();
-  await expect(page.locator('#selection-info')).toContainText('4 playlists · 268 canciones');
+  // Junto a «Origen», «4 elegidas»; al abrirlo, el total y la lista.
+  await expect(page.locator('#selection-info')).toHaveText('4 elegidas');
+  await page.locator('#picked-toggle').click();
+  await expect(page.locator('#picked-total')).toBeVisible();
+  await expect(page.locator('#picked-total')).toHaveText('4 playlists · 268 canciones');
+  await expect(page.locator('#picked-list li')).toHaveCount(4);
   await expect(page.locator('#library-skipped')).toContainText('Se saltan 1 playlists de otras personas');
   await page.locator('#shuffle-go').click();
   await expect(page.locator('#panel-shuffle .result-kicker')).toContainText('Listo');
@@ -69,7 +74,7 @@ test('toda la biblioteca: resumen, salta las de otros y no se lee a sí misma', 
 
   await page.getByRole('button', { name: /^Volver a (la selección|las opciones)$/ }).click();
   await page.locator('#select-library').click();
-  await expect(page.locator('#selection-info')).toContainText('4 playlists');
+  await expect(page.locator('#selection-info')).toHaveText('4 elegidas');
 });
 
 test('mezclas guardadas: guardar con filtros, reutilizar desde Inicio, editar, borrar y que persistan', async ({ page }) => {

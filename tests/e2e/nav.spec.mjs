@@ -151,7 +151,8 @@ test('el resultado: nombre, canciones y duración, ▶ Reproducir y Abrir arriba
   await expect(head.locator('#play-now')).toBeVisible();
   await expect(head.locator('#open-spotify')).toHaveAttribute('href', /open\.spotify\.com\/playlist\//);
   const covers = page.locator('#panel-shuffle .tracks img.track-cover');
-  await expect(covers).toHaveCount(30);
+  // Se pintan las 12 primeras (el resto, al pedirlas o al editar).
+  await expect(covers).toHaveCount(12);
   await expect(covers.first()).toHaveAttribute('src', /-300$/);
   // Tamaño de layout: durante el reparto de naipes la carátula va girada y escalada (transform), pero ocupa 48×48.
   const size = await covers.first().evaluate((img) => [img.offsetWidth, img.offsetHeight, getComputedStyle(img).objectFit]);

@@ -85,6 +85,8 @@ test('la portada se puede desactivar en Ajustes y no se sube al barajar la propi
 
 test('«Encontrar tu playlist en Spotify» explica pines, destino fijo y accesos de Inicio', async ({ page }) => {
   await shuffleChill(page);
+  // «Cómo fijarla» va en «Más acciones» del resultado.
+  await page.locator('#panel-shuffle #result-more').click();
   await page.locator('#open-pin-result').click();
   const panel = page.locator('#panel-pin');
   await expect(panel).toBeVisible();

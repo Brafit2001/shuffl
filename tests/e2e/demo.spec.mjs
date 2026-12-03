@@ -27,9 +27,17 @@ test('desde la bienvenida, «Probar la demo» abre la app con la franja y sin to
   await expect(page.locator('#demo-connect')).toBeVisible();
   await page.locator('#tab-shuffle').click();
   await expect(page.locator('#panel-shuffle label.row', { hasText: 'Domingo lento' })).toBeVisible();
-  // La franja sigue a la vista al bajar (va pegada arriba con la cabecera).
-  await page.mouse.wheel(0, 1500);
+  // Al bajar, la franja se recoge y la cabecera lleva la etiqueta «Demo»; al subir, vuelve: el aviso nunca desaparece.
+  await expect(page.locator('#demo-tag')).toBeHidden();
+  await page.mouse.wheel(0, 600);
+  await expect(page.locator('#demo-tag')).toBeVisible();
+  await expect(page.locator('#demo-tag')).toHaveText('Demo');
+  await expect(page.locator('#demo-tag')).toBeInViewport();
+  await expect(page.locator('#demo-bar')).toBeHidden();
+  await page.mouse.wheel(0, -200);
+  await expect(page.locator('#demo-bar')).toBeVisible();
   await expect(page.locator('#demo-bar')).toBeInViewport();
+  await expect(page.locator('#demo-tag')).toBeHidden();
   expect(calls).toEqual([]);
 });
 
@@ -43,6 +51,8 @@ test('barajar, ver las carátulas generadas y reproducir funciona entero en la d
   await idle(page);
   const covers = page.locator('#panel-shuffle .result img.track-cover');
   await expect(covers.first()).toBeVisible();
+  await page.locator('#panel-shuffle #show-all-tracks').click();
+  await expect(covers).toHaveCount(42);
   const srcs = await covers.evaluateAll((list) => list.map((i) => i.getAttribute('src')));
   expect(srcs.length).toBeGreaterThan(20);
   expect(srcs.every((s) => s.startsWith('data:image/svg+xml,'))).toBe(true);
@@ -55,7 +65,7 @@ test('barajar, ver las carátulas generadas y reproducir funciona entero en la d
   expect(calls).toEqual([]);
 });
 
-test('demo honesta: la reproducción se dice simulada, sin «Abrir en Spotify» y con «Conectar mi Spotify» junto al resultado', async ({ page }) => {
+test('demo honesta: la reproducción se dice simulada, sin «Abrir en Spotify» y con una línea discreta de que es inventada', async ({ page }) => {
   const calls = await watchSpotify(page);
   await page.goto('/?demo=1');
   await page.locator('#tab-shuffle').click();
@@ -72,14 +82,16 @@ test('demo honesta: la reproducción se dice simulada, sin «Abrir en Spotify» 
   // Ninguna salida a una playlist de Spotify que no existe.
   await expect(result.locator('#open-spotify')).toHaveCount(0);
   await expect(result.locator('a[href*="open.spotify.com"]:visible')).toHaveCount(0);
-  // La invitación a conectar, junto al resultado y discreta (no es la acción principal).
-  const invite = result.locator('#demo-invite');
-  await expect(invite).toBeVisible();
-  await expect(invite).toContainText('inventada');
-  await expect(invite.locator('#demo-invite-connect')).toHaveText('Conectar mi Spotify');
-  await expect(invite.locator('.btn.primary')).toHaveCount(0);
+  // Sin tarjeta de «Conectar» en el resultado: una línea discreta bajo el nombre y ninguna promesa de guardar en Spotify.
+  const note = result.locator('#demo-note');
+  await expect(note).toBeVisible();
+  await expect(note).toHaveText('Playlist inventada: no está en Spotify.');
+  await expect(result.locator('#demo-invite, #demo-invite-connect')).toHaveCount(0);
+  await expect(result).not.toContainText(/(?<!no )se guarda en Spotify/);
+  await expect(result.locator('.result-head .btn.primary')).toHaveCount(1);
+  // Conectar sigue a mano en la cabecera.
   expect(calls).toEqual([]);
-  await invite.locator('#demo-invite-connect').click();
+  await page.locator('#demo-connect').click();
   await expect(page).not.toHaveURL(/demo=1/);
   await expect(page.locator('#setup-start')).toBeVisible();
   expect(calls).toEqual([]);

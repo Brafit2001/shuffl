@@ -121,9 +121,15 @@ test('sin imagen, o si la imagen falla, queda el hueco de 48 px con ♪ (nada sa
   await expect(page.locator('#panel-shuffle #result-meta')).toBeVisible();
   await idle(page);
   const slots = page.locator('#panel-shuffle .result .cover-slot');
-  await expect(slots).toHaveCount(30);
-  // Se ven las 12 primeras; se despliegan todas para que carguen (y fallen) sus carátulas.
+  // Se pintan las 12 primeras; «Ver N canciones más» pinta todas para que carguen (y fallen) sus carátulas.
+  await expect(slots).toHaveCount(12);
   await page.locator('#panel-shuffle #show-all-tracks').click();
+  await expect(slots).toHaveCount(state.lists.get('pl_chill').tracks.length);
+  // Las carátulas cargan al acercarse (lazy y content-visibility): se recorre la lista hasta el final.
+  for (let i = 0; i < 30 && await page.evaluate(() => scrollY + innerHeight < document.documentElement.scrollHeight - 2); i++) {
+    await page.mouse.wheel(0, 700);
+    await page.waitForTimeout(50);
+  }
   await expect(page.locator('#panel-shuffle .result img.track-cover')).toHaveCount(0);
   const sizes = await slots.evaluateAll((list) => [...new Set(list.map((s) => `${s.offsetWidth}x${s.offsetHeight}`))]);
   expect(sizes).toEqual(['48x48']);
