@@ -211,6 +211,40 @@ test('Tu resumen: tarjeta vertical y cuadrada, logo de Spotify y «Mi top · Shu
   expect(byName('Mi top · Shuffl')[0].tracks).toHaveLength(30);
 });
 
+test('Tu resumen: al cambiar de periodo no se comparte la tarjeta vieja; «Actualizar resumen» la rehace y volver al anterior no pide nada', async ({ page }) => {
+  await login(page);
+  await openPanel(page, 'summary');
+  await page.locator('#summary-go').click();
+  await expect(page.locator('#summary-preview')).toBeVisible();
+  await idle(page);
+  await expect(page.locator('#summary-heading')).toContainText('4 semanas');
+  await expect(page.locator('#summary-share')).toBeEnabled();
+  const before = state.apiCalls.length;
+  // Otro periodo: la tarjeta (de 4 semanas) no se puede compartir ni convertir en playlist hasta actualizar.
+  await page.locator('label[for="summary-range-medium_term"]').click();
+  await expect(page.locator('#summary-stale')).toBeVisible();
+  await expect(page.locator('#summary-stale')).toContainText('4 semanas');
+  await expect(page.locator('#summary-share')).toBeDisabled();
+  await expect(page.locator('#summary-playlist')).toBeDisabled();
+  await expect(page.locator('#summary-go')).toHaveText('Actualizar resumen');
+  await expect(page.locator('#summary-go')).toHaveClass(/primary/);
+  expect(state.apiCalls.length).toBe(before);
+  await page.locator('#summary-go').click();
+  await idle(page);
+  await expect(page.locator('#summary-stale')).toBeHidden();
+  await expect(page.locator('#summary-heading')).toContainText('6 meses');
+  await expect(page.locator('#summary-heading')).toBeFocused();
+  await expect(page.locator('#summary-share')).toBeEnabled();
+  await expect(page.locator('#summary-playlist')).toBeEnabled();
+  // Volver a 4 semanas enseña la tarjeta que ya estaba hecha, sin pedir nada a Spotify.
+  const after = state.apiCalls.length;
+  await page.locator('label[for="summary-range-short_term"]').click();
+  await expect(page.locator('#summary-heading')).toContainText('4 semanas');
+  await expect(page.locator('#summary-share')).toBeEnabled();
+  await expect(page.locator('#summary-go')).toBeHidden();
+  expect(state.apiCalls.length).toBe(after);
+});
+
 test('«Tal día como hoy» y «Por álbumes» ya no existen', async ({ page }) => {
   await login(page);
   await page.locator('#tab-discover').click();

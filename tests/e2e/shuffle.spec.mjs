@@ -374,3 +374,46 @@ test('importar: archivo enorme se rechaza sin leerlo', async ({ page }) => {
   await page.locator('#restore-file').setInputFiles({ name: 'big.json', mimeType: 'application/json', buffer: Buffer.alloc(21 * 1024 * 1024, 32) });
   await expect(page.getByRole('alert')).toContainText('demasiado grande');
 });
+
+test('tras barajar, el foco va al nombre de la playlist y se anuncia; «Volver a la selección» lo devuelve al formulario', async ({ page }) => {
+  await login(page);
+  await pick(page, 'shuffle', 'Rock');
+  await page.locator('#shuffle-go').click();
+  await idle(page);
+  const title = page.locator('#panel-shuffle #result-playlist');
+  await expect(title).toHaveText('Rock · Shuffl');
+  await expect(title).toBeFocused();
+  await expect(title).toHaveAttribute('tabindex', '-1');
+  await expect(page.locator('#sr-announce')).toHaveAttribute('aria-live', 'polite');
+  await expect(page.locator('#sr-announce')).toContainText('Rock · Shuffl');
+  await expect(page.locator('#sr-announce')).toContainText('120 canciones');
+  // Lista parcial: las primeras 12 y «Ver las N canciones», que lleva el foco a la primera nueva.
+  await expect(page.locator('#result-tracks .track:visible')).toHaveCount(12);
+  await page.locator('#show-all-tracks').click();
+  await expect(page.locator('#result-tracks .track:visible')).toHaveCount(30);
+  await expect(page.locator('#result-tracks .track').nth(12)).toBeFocused();
+  // El regreso está arriba, el primero del resultado, y el foco no se queda en body.
+  await page.locator('#result-back').click();
+  await expect(page.locator('#panel-shuffle .tool-title:visible').first()).toBeFocused();
+  expect(await page.evaluate(() => document.activeElement === document.body)).toBe(false);
+});
+
+test('quitar una canción del resultado se puede deshacer y vuelve a guardarse', async ({ page }) => {
+  await login(page);
+  await pick(page, 'shuffle', 'Rock');
+  await page.locator('#shuffle-go').click();
+  await idle(page);
+  const created = [...state.lists.values()].find((l) => l.name === 'Rock · Shuffl');
+  const first = page.locator('#result-tracks .track').first();
+  const name = await first.locator('.track-name').textContent();
+  await first.locator('.track-remove').click();
+  await expect(page.locator('#removed-bar')).toBeVisible();
+  await expect(page.locator('#removed-msg')).toContainText(name);
+  await expect(page.locator('#panel-shuffle .live')).toHaveText('Guardado en Spotify.', { timeout: 10000 });
+  expect(created.tracks).toHaveLength(119);
+  await page.locator('#undo-remove').click();
+  await expect(page.locator('#result-tracks .track').first().locator('.track-name')).toHaveText(name);
+  await expect(page.locator('#removed-bar')).toBeHidden();
+  await expect.poll(() => created.tracks.length, { timeout: 10000 }).toBe(120);
+  expect(created.tracks[0].name).toBe(name);
+});
