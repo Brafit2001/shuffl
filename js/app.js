@@ -2189,13 +2189,22 @@ function backupPanel() {
 
 // ---------- Ajustes ----------
 
+/**
+ * Valor para copiar (Redirect URI, enlaces): un bloque de solo lectura que parte líneas, así se lee entero en el móvil,
+ * y «Copiar» al lado o, si no cabe, debajo a todo el ancho. El aviso de «Copiada» va en una región aparte (`role=status`).
+ */
 function copyBox(value, label = t('redirectUri'), id = null) {
-  const input = h('input', { type: 'text', class: 'text mono', readonly: true, value, 'aria-label': label, id });
+  const input = h('textarea', { class: 'text mono copy-value', readonly: true, rows: '2', 'aria-label': label, id, spellcheck: 'false' });
+  input.value = value;
+  const note = h('span', { class: 'visually-hidden', role: 'status' });
+  let timer = null;
   const btn = h('button', { class: 'btn', type: 'button', id: id && `${id}-copy`, onclick: async () => {
     try { await navigator.clipboard.writeText(value); btn.textContent = t('copied'); } catch { input.select(); btn.textContent = t('selected'); }
-    setTimeout(() => { btn.textContent = t('copy'); }, 1800);
+    note.textContent = btn.textContent;
+    clearTimeout(timer);
+    timer = setTimeout(() => { btn.textContent = t('copy'); note.textContent = ''; }, 1800);
   } }, t('copy'));
-  return h('div', { class: 'copybox' }, input, btn);
+  return h('div', { class: 'copybox' }, input, btn, note);
 }
 
 function settingsPanel() {
@@ -3386,28 +3395,51 @@ function redirectHelp(problem) {
 /** Abierta desde la pantalla de inicio (app instalada) y no en una pestaña del navegador. */
 const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 
+/** El dispositivo, para poner primero sus instrucciones de instalación. */
+const deviceKind = () => (/iPhone|iPad|iPod/.test(navigator.userAgent) ? 'ios' : /Android/.test(navigator.userAgent) ? 'android' : 'desktop');
+
+const SETUP_STEPS = ['setupInstall', 'setupCreate', 'setupConnect'];
+
+/**
+ * Pantalla sin sesión (v1.6): arriba la elección entre probar la demo y configurar con tu Spotify, con el requisito de
+ * Premium y el límite de personas en una línea. Configurar abre un asistente de un paso a la vista con su progreso,
+ * Atrás/Siguiente y el Client ID con «Conectar» al lado. Los pasos son los de la guía (guia/, guide/) y el README, en el
+ * mismo orden: primero instalar, porque en iPhone Safari y la app instalada guardan los datos por separado.
+ * El paso en curso se recuerda (al volver de Spotify for Developers la app puede recargarse).
+ */
 function renderSetup(problem) {
   S.playlists = [];
   S.loaded = false;
-  const idIn = h('input', { type: 'text', id: 'client-id', class: 'text mono', value: auth.getClientId(), placeholder: t('clientIdPlaceholder'), autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': t('clientId') });
+  const installed = isStandalone();
+  const saved = getItem(KEYS.setupStep);
+  // Con un Client ID guardado (cerraste sesión, o volviste de Spotify con un error) se va directo a conectar.
+  const known = !!auth.getClientId() || !!problem;
+  let step = known ? 2 : Number.isInteger(saved) && saved >= 0 && saved < SETUP_STEPS.length ? saved : null;
+  let furthest = step ?? 0;
+
+  const idIn = h('input', { type: 'text', id: 'client-id', class: 'text mono', value: auth.getClientId(), placeholder: t('clientIdPlaceholder'), autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-describedby': 'client-id-hint' });
   const shown = problem && !isRedirectProblem(problem);
-  const err = h('p', { class: 'error', role: 'alert', hidden: !shown }, shown ? errorMessage(problem) : '');
-  const connect = h('button', { class: 'btn primary big', type: 'button', id: 'connect', onclick: async () => {
+  const err = h('p', { class: 'error', role: 'alert', id: 'setup-error', hidden: !shown }, shown ? errorMessage(problem) : '');
+  const connect = h('button', { class: 'btn primary', type: 'button', id: 'connect', onclick: async () => {
     const id = idIn.value.trim();
-    if (!/^[a-f0-9]{32}$/i.test(id)) { err.textContent = t('badClientId'); err.hidden = false; return; }
+    if (!/^[a-f0-9]{32}$/i.test(id)) { err.textContent = t('badClientId'); err.hidden = false; idIn.focus(); return; }
     auth.setClientId(id);
     try { await auth.startLogin(); } catch (e) { err.textContent = errorMessage(e); err.hidden = false; }
   } }, t('connect'));
   const langSel = h('select', { 'aria-label': t('language'), onchange: () => { setLang(langSel.value); renderSetup(problem); } },
     LANGS.map(([code, label]) => { const o = h('option', { value: code }, label); if (code === getLang()) o.selected = true; return o; }));
-  // v1.5.0: el mismo orden y los mismos textos que la guía (guia/, guide/) y el README. Primero instalar: en iPhone,
-  // Safari y la app instalada guardan los datos por separado, y conectarse en Safari obligaría a hacerlo dos veces.
-  const installed = isStandalone();
+
+  // Paso 1: instalar. Las instrucciones de este dispositivo, primero.
+  const device = deviceKind();
+  const howTo = [['ios', 'setupInstallIos'], ['android', 'setupInstallAndroid'], ['desktop', 'setupInstallDesktop']]
+    .sort(([a], [b]) => (b === device) - (a === device))
+    .map(([kind, key]) => h('li', { class: kind === device ? 'this-device' : null },
+      kind === device ? h('span', { class: 'device-tag' }, t('setupThisDevice')) : null, t(key)));
   const field = (name, text, extra = null) => h('li', {}, name ? h('strong', { class: 'field-name' }, name) : null, name ? ' ' : null, text, extra);
-  const actions = {
+  const body = {
     setupInstall: [
-      installed ? h('p', { class: 'note', id: 'setup-installed' }, t('setupInstallDone')) : null,
-      h('ul', { class: 'setup-list' }, h('li', {}, t('setupInstallIos')), h('li', {}, t('setupInstallAndroid')), h('li', {}, t('setupInstallDesktop'))),
+      installed ? h('p', { class: 'setup-ok', id: 'setup-installed' }, t('setupInstallDone')) : null,
+      h('ul', { class: 'setup-list' }, howTo),
       installed ? null : h('p', { class: 'setup-warn', id: 'setup-warn' }, t('setupInstallWarn')),
     ],
     setupCreate: [
@@ -3423,32 +3455,85 @@ function renderSetup(problem) {
             field('', t('fieldTerms')))),
         h('li', {}, t('setupCreate3'))),
     ],
-    setupConnect: [idIn],
+    setupConnect: [
+      h('label', { class: 'field-label', for: 'client-id' }, t('clientId')),
+      h('div', { class: 'connect-row' }, idIn, connect),
+      h('p', { class: 'muted small', id: 'client-id-hint' }, t('clientIdHint')),
+      err,
+      h('p', { class: 'muted small', id: 'setup-others' }, t('setupOthers')),
+    ],
   };
-  const steps = Object.keys(actions);
-  const stepItem = (s, i) => {
-    const li = h('li', { class: 'step', id: `setup-${s}` });
-    const box = h('input', { type: 'checkbox', 'aria-label': t('stepDone', { n: i + 1 }), onchange: () => li.classList.toggle('done', box.checked) });
-    if (s === 'setupInstall' && installed) { box.checked = true; li.classList.add('done'); }
-    li.append(h('label', { class: 'check step-head' }, box, h('span', {}, t(s))), ...actions[s].filter(Boolean));
-    return li;
-  };
+
+  const count = h('p', { class: 'wizard-count', id: 'setup-count', 'aria-live': 'polite' });
+  const stepBtns = SETUP_STEPS.map((s, i) => h('button', { type: 'button', class: 'wizard-step', onclick: () => go(i) },
+    h('span', { class: 'ws-num', 'aria-hidden': 'true' }, String(i + 1)),
+    h('span', { class: 'ws-text' }, h('span', { class: 'ws-name' }, t(`${s}Short`)), h('span', { class: 'ws-state' }))));
+  const stepItems = SETUP_STEPS.map((s, i) => h('li', { id: `setup-${s}` }, stepBtns[i]));
+  const titles = SETUP_STEPS.map((s) => h('h2', { class: 'step-title', tabindex: '-1' }, t(s)));
+  const panels = SETUP_STEPS.map((s, i) => h('section', { class: 'step-panel', id: `setup-panel-${s}`, 'aria-labelledby': `setup-title-${i}` }, titles[i], body[s].filter(Boolean)));
+  titles.forEach((el, i) => { el.id = `setup-title-${i}`; });
+  const back = h('button', { class: 'btn', type: 'button', id: 'setup-back', onclick: () => (step === 0 ? choose() : go(step - 1)) }, t('setupBack'));
+  const next = h('button', { class: 'btn primary', type: 'button', id: 'setup-next', onclick: () => go(step + 1) }, t('setupNext'));
+  const wizard = h('section', { class: 'wizard', id: 'setup-wizard', 'aria-labelledby': 'setup-count' },
+    count,
+    h('ol', { class: 'wizard-steps', 'aria-label': t('setupProgress') }, stepItems),
+    panels,
+    h('div', { class: 'wizard-nav' }, back, next));
+
+  const start = h('button', { class: 'btn primary big', type: 'button', id: 'setup-start', onclick: () => go(installed ? 1 : 0) }, t('setupStart'));
+  const chooser = h('section', { class: 'setup-choose', id: 'setup-choose', 'aria-label': t('setupChooseLabel') },
+    h('div', { class: 'setup-paths' },
+      h('div', { class: 'setup-path' }, start, h('p', {}, t('setupStartNote'))),
+      h('div', { class: 'setup-path' }, h('a', { class: 'btn big', href: '?demo=1', id: 'try-demo' }, t('tryDemo')), h('p', {}, t('tryDemoNote')))),
+    h('button', { class: 'btn ghost', type: 'button', id: 'setup-have-id', onclick: () => go(2) }, t('setupHaveId')));
+
+  /** Paso 1 hecho si ya estás en la app instalada; los demás, al pasar de ellos. */
+  const isDone = (i) => i < furthest || (i === 0 && installed);
+  function sync() {
+    chooser.hidden = step !== null;
+    wizard.hidden = step === null;
+    if (step === null) return;
+    count.textContent = t('setupCount', { n: step + 1, m: SETUP_STEPS.length });
+    SETUP_STEPS.forEach((s, i) => {
+      const done = isDone(i) && i !== step;
+      stepItems[i].classList.toggle('done', isDone(i));
+      stepItems[i].classList.toggle('current', i === step);
+      if (i === step) stepBtns[i].setAttribute('aria-current', 'step'); else stepBtns[i].removeAttribute('aria-current');
+      stepBtns[i].querySelector('.ws-state').textContent = t(i === step ? 'setupStateNow' : done ? 'setupStateDone' : 'setupStateTodo');
+      panels[i].hidden = i !== step;
+    });
+    next.hidden = step === SETUP_STEPS.length - 1;
+    back.textContent = t(step === 0 ? 'setupBackChoose' : 'setupBack');
+  }
+  function go(i) {
+    const first = step === null;
+    step = Math.max(0, Math.min(SETUP_STEPS.length - 1, i));
+    furthest = Math.max(furthest, step);
+    setItem(KEYS.setupStep, step);
+    sync();
+    // El foco va al título del paso: el lector de pantalla lo anuncia y el siguiente Tab sigue desde ahí.
+    titles[step].focus({ preventScroll: true });
+    if (!first || window.scrollY > 0) wizard.scrollIntoView({ block: 'start', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+  }
+  function choose() {
+    step = null;
+    setItem(KEYS.setupStep, null);
+    sync();
+    start.focus();
+  }
+
   setKids(root, h('main', { class: 'setup' },
     h('div', { class: 'brand' }, h('img', { src: 'icons/icon.svg', alt: '', width: '72', height: '72' }), h('h1', {}, APP_NAME)),
     redirectHelp(problem),
     h('p', { class: 'lead' }, t('welcome')),
-    h('a', { class: 'btn big demo-cta', href: '?demo=1', id: 'try-demo' }, t('tryDemo')),
-    h('p', { class: 'muted small center' }, t('tryDemoNote')),
-    h('h2', {}, t('guideTitle')),
-    h('ol', { class: 'steps' }, steps.map(stepItem)),
-    h('p', { class: 'muted small', id: 'setup-others' }, t('setupOthers')),
-    h('p', { class: 'muted' }, t('premiumNote')),
-    h('p', { class: 'small' }, h('a', { href: t('guideUrl'), target: '_blank', rel: 'noopener noreferrer', id: 'setup-guide' }, t('guideLink'))),
-    err, connect,
+    h('p', { class: 'setup-req', id: 'setup-req' }, h('strong', {}, t('setupReqLabel')), ' ', t('premiumNote')),
+    chooser,
+    wizard,
+    h('p', { class: 'small setup-guide' }, h('a', { href: t('guideUrl'), target: '_blank', rel: 'noopener noreferrer', id: 'setup-guide' }, t('guideLink'))),
     h('details', { class: 'more', id: 'setup-diagnosis' }, h('summary', {}, t('diagTitle')),
       h('ul', { class: 'diag' }, ['diagRedirect', 'diagUserMgmt', 'diagPremium', 'diagQuota', 'diagClientId'].map((k) => h('li', {}, t(k))))),
-    h('p', { class: 'muted small' }, t('notAffiliated')),
-    langSel));
+    h('div', { class: 'setup-foot' }, h('p', { class: 'muted small' }, t('notAffiliated')), langSel)));
+  sync();
 }
 
 function renderReconnect(problem) {

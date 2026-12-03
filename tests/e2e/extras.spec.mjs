@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { CLIENT_ID } from './mock.mjs';
-import { installMock, login, idle, pick, shot, openPanel, BASE } from './helpers.mjs';
+import { installMock, login, idle, pick, shot, openPanel, BASE, toConnect } from './helpers.mjs';
 
 let state;
 
@@ -97,27 +97,64 @@ test('copia solo de álbumes y artistas, y restaurar avisa de que no los restaur
   await expect(page.locator('#restore-library-note')).toContainText('2 álbumes y 1 artistas');
 });
 
-test('asistente de alta: pasos guiados, copiar la Redirect URI y ayuda de errores típicos', async ({ page }) => {
+test('asistente de alta: elegir camino, un paso a la vista con su progreso, copiar la Redirect URI y ayuda de errores típicos', async ({ page }) => {
   await page.goto('/');
+  // Arriba la elección y el requisito de Premium y del límite de personas, en una línea.
+  await expect(page.locator('#try-demo')).toHaveAttribute('href', '?demo=1');
+  await expect(page.locator('#setup-req')).toContainText('Premium');
+  await expect(page.locator('#setup-req')).toContainText('5 personas');
+  await expect(page.locator('#setup-wizard')).toBeHidden();
+  await page.locator('#setup-start').click();
+  const count = page.locator('#setup-count');
+  const steps = page.locator('.wizard-steps > li');
+  // v1.5.0: instalar, crear la app en Spotify for Developers (campo por campo) y conectar, en ese orden.
+  await expect(steps).toHaveCount(3);
+  await expect(count).toHaveText('Paso 1 de 3');
+  await expect(page.locator('#setup-panel-setupInstall')).toBeVisible();
+  await expect(page.locator('#setup-panel-setupInstall h2')).toBeFocused();
+  await expect(page.locator('#setup-panel-setupInstall')).toContainText('Instala Shuffl en tu móvil');
+  await expect(page.locator('#setup-warn')).toContainText('No inicies sesión todavía en el navegador');
+  await expect(page.locator('#setup-panel-setupCreate')).toBeHidden();
+  await expect(page.locator('#setup-panel-setupConnect')).toBeHidden();
+  await expect(steps.nth(0).locator('button')).toHaveAttribute('aria-current', 'step');
+
+  await page.locator('#setup-next').click();
+  await expect(count).toHaveText('Paso 2 de 3');
+  await expect(steps.nth(0)).toHaveClass(/done/);
+  await expect(steps.nth(0)).toContainText('Hecho');
+  await expect(page.locator('#setup-panel-setupInstall')).toBeHidden();
   await expect(page.locator('#open-dashboard')).toHaveAttribute('href', 'https://developer.spotify.com/dashboard');
   await expect(page.locator('#open-dashboard')).toHaveAttribute('target', '_blank');
   await expect(page.locator('#open-dashboard')).toHaveAttribute('rel', 'noopener noreferrer');
-  const steps = page.locator('.steps .step');
-  // v1.5.0: instalar, crear la app en Spotify for Developers (campo por campo) y conectar, en ese orden.
-  await expect(steps).toHaveCount(3);
-  await expect(steps.nth(0)).toContainText('Instala Shuffl en tu móvil');
-  await expect(page.locator('#setup-warn')).toContainText('No inicies sesión todavía en el navegador');
-  await expect(steps.nth(1).locator('.copybox input')).toHaveValue(BASE);
+  const uri = page.locator('#setup-panel-setupCreate .copybox .copy-value');
+  await expect(uri).toHaveValue(BASE);
+  // La Redirect URI se lee entera en el móvil: el bloque parte líneas y no se sale de su caja.
+  expect(await uri.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   for (const field of ['App name', 'App description', 'Website', 'Redirect URIs', 'Which API/SDKs are you planning to use?']) {
     await expect(page.locator('#setup-fields')).toContainText(field);
   }
   await expect(page.locator('#setup-fields')).toContainText('Web API');
-  await expect(steps.nth(1)).toContainText('No hace falta abrir Settings');
-  await expect(steps.nth(2).locator('#client-id')).toBeVisible();
+  await expect(page.locator('#setup-panel-setupCreate')).toContainText('No hace falta abrir Settings');
   await expect(page.locator('#setup-guide')).toHaveAttribute('href', 'guia/');
   await expect(page.locator('#setup-guide')).toHaveAttribute('target', '_blank');
-  await page.getByLabel('Paso 1 hecho').check();
-  await expect(steps.nth(0)).toHaveClass(/done/);
+
+  // El paso en curso se recuerda al recargar (al volver de Spotify for Developers).
+  await page.reload();
+  await expect(count).toHaveText('Paso 2 de 3');
+  await page.locator('#setup-back').click();
+  await expect(count).toHaveText('Paso 1 de 3');
+  await page.locator('#setup-back').click();
+  await expect(page.locator('#setup-start')).toBeFocused();
+  await page.locator('#setup-start').click();
+  await page.locator('#setup-next').click();
+  await page.locator('#setup-next').click();
+  await expect(count).toHaveText('Paso 3 de 3');
+  await expect(page.locator('#setup-next')).toBeHidden();
+  // El Client ID con «Conectar» justo al lado (o debajo si no cabe).
+  const input = await page.locator('#client-id').boundingBox();
+  const btn = await page.locator('#connect').boundingBox();
+  expect(btn.y - (input.y + input.height)).toBeLessThan(16);
+  expect(btn.height).toBeGreaterThanOrEqual(48);
   await page.locator('#setup-diagnosis summary').click();
   const diag = page.locator('#setup-diagnosis');
   await expect(diag).toContainText('Invalid redirect URI');

@@ -123,7 +123,7 @@ test('Diagnóstico sale todo en verde en la demo (sin pedir permisos que no hay)
 test('«Conectar mi Spotify» sale de la demo a la pantalla de conexión', async ({ page }) => {
   await page.goto('/?demo=1');
   await page.locator('#demo-connect').click();
-  await expect(page.locator('#client-id')).toBeVisible();
+  await expect(page.locator('#setup-start')).toBeVisible();
   await expect(page).toHaveURL(/\/$/);
   await expect(page.locator('#demo-bar')).toHaveCount(0);
 });

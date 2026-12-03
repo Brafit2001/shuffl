@@ -1,7 +1,7 @@
 // v1.3.2: caché y cuota, cada error con un mensaje humano y una acción, Diagnóstico (contador, prueba completa,
 // registro e informe), quitar canciones deslizando, tirar para rebarajar, mezclas por tiempo y red de seguridad.
 import { test, expect } from '@playwright/test';
-import { installMock, login, idle, pick, openPanel } from './helpers.mjs';
+import { installMock, login, idle, pick, openPanel, toConnect } from './helpers.mjs';
 import { makeTrack, albumImages, CLIENT_ID } from './mock.mjs';
 
 let state;
@@ -137,6 +137,7 @@ test.describe('errores: mensaje humano y una acción', () => {
   test('cuenta no añadida en el dashboard (403 al arrancar): explica User Management y deja reintentar', async ({ page }) => {
     state.failures.push({ match: /GET \/me$/, status: 403, body: { error: { status: 403, message: 'Check settings on developer.spotify.com/dashboard, the user may not be registered.' } } });
     await page.goto('/');
+    await toConnect(page);
     await page.locator('#client-id').fill(CLIENT_ID);
     await page.locator('#connect').click();
     await expect(page.locator('#boot-error .error')).toContainText('User Management');

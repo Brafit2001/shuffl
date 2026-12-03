@@ -30,7 +30,25 @@
   <main class="guide">
     <h1 class="guide-title">Guía de instalación</h1>
     <p class="lead">Tres pasos, unos 5 minutos y una sola vez. Hazlos en este orden para no tener que iniciar sesión dos veces.</p>
-    <p class="muted small">Necesitas Spotify Premium en la cuenta que crea la app de Spotify for Developers: es una regla de Spotify para las apps en Development Mode. ¿Solo quieres verla? <a href="../?demo=1">Prueba la demo</a>, sin cuenta.</p>
+
+    <section class="guide-before" aria-labelledby="antes">
+      <h2 id="antes">Antes de empezar</h2>
+      <ul class="setup-list">
+        <li><strong>Spotify Premium</strong> en la cuenta que crea la app de Spotify for Developers: es una regla de Spotify para las apps en Development Mode.</li>
+        <li><strong>Hasta 5 personas</strong> por app. Las añades tú en «User Management».</li>
+        <li>¿Solo quieres verla? <a href="../?demo=1">Prueba la demo</a>, sin cuenta.</li>
+      </ul>
+    </section>
+
+    <nav class="guide-toc" aria-labelledby="indice">
+      <h2 id="indice">En esta guía</h2>
+      <ol>
+        <li><a href="#paso-1">Instala Shuffl en tu móvil</a></li>
+        <li><a href="#paso-2">Crea tu app en Spotify for Developers</a></li>
+        <li><a href="#paso-3">Pega el Client ID y conecta</a></li>
+        <li><a href="#si-algo-falla">Si algo falla</a></li>
+      </ol>
+    </nav>
 
     <ol class="steps guide-steps">
       <li class="step" id="paso-1">
@@ -55,7 +73,7 @@
               <li><strong class="field-name">App description</strong> cualquier texto, por ejemplo «Barajar mis playlists».</li>
               <li><strong class="field-name">Website</strong> opcional, puedes dejarlo vacío.</li>
               <li><strong class="field-name">Redirect URIs</strong> pega exactamente esta dirección (con la barra final) y pulsa «Add».
-                <span class="copybox"><input class="text mono" type="text" readonly value="https://juandelmazovazquez.github.io/shuffl/" aria-label="Redirect URI" id="redirect-uri"><button class="btn" type="button" data-copy="redirect-uri">Copiar</button></span></li>
+                <span class="copybox"><textarea class="text mono copy-value" readonly rows="2" spellcheck="false" aria-label="Redirect URI" id="redirect-uri">https://juandelmazovazquez.github.io/shuffl/</textarea><button class="btn" type="button" data-copy="redirect-uri">Copiar</button></span></li>
               <li><strong class="field-name">Which API/SDKs are you planning to use?</strong> marca «Web API».</li>
               <li>Marca la casilla de aceptar las condiciones de Spotify y pulsa «Save».</li>
             </ul>
@@ -66,13 +84,13 @@
 
       <li class="step" id="paso-3">
         <h2 class="step-title">Pega el Client ID en la app instalada y conecta</h2>
-        <p>Vuelve a Shuffl, pega el Client ID y pulsa «Conectar con Spotify». Spotify te pedirá permiso una vez y volverás a la app.</p>
+        <p>Vuelve a Shuffl y pulsa «Configurar con mi Spotify» (o «Ya tengo mi Client ID» si ya estás en el último paso). Pega el Client ID y pulsa «Conectar con Spotify». Spotify te pedirá permiso una vez y volverás a la app.</p>
       </li>
     </ol>
 
     <p class="muted small">¿Otra persona va a usar tu app con su cuenta? En la página de tu app en Spotify, abre «User Management» y añade su nombre y email (hasta 5 personas).</p>
 
-    <h2>Si algo falla</h2>
+    <h2 id="si-algo-falla">Si algo falla</h2>
     <ul class="setup-list">
       <li>«Invalid redirect URI» al conectar: la Redirect URI de tu app de Spotify no es idéntica a la de arriba (incluida la barra final). Cópiala con el botón. Para cambiarla después: página de tu app → Settings → Edit.</li>
       <li>Error 403 al cargar tus playlists: tu email no está en «User Management» (debe ser el email de tu cuenta de Spotify).</li>

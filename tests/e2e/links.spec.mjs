@@ -69,7 +69,7 @@ test('enlaces con una mezcla o playlist que no existe, ajena o con id raro no es
 
 test('sin sesión el enlace no hace nada y se quita de la dirección', async ({ page }) => {
   await page.goto('/?mezcla=m1&play=1');
-  await expect(page.locator('#connect')).toBeVisible();
+  await expect(page.locator('#setup-start')).toBeVisible();
   expect(page.url()).toBe(BASE);
   expect(state.writes).toEqual([]);
 });

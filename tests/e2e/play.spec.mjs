@@ -2,7 +2,7 @@
 // correcta con el aleatorio apagado y, si algo falla, explicarlo con una acción que lo arregla.
 import { test, expect } from '@playwright/test';
 import { CLIENT_ID } from './mock.mjs';
-import { installMock, login, idle, pick } from './helpers.mjs';
+import { installMock, login, idle, pick, toConnect } from './helpers.mjs';
 
 let state;
 
@@ -144,6 +144,7 @@ test('sesión caducada (401 tras refrescar): «Volver a conectar»; sin red: «R
 test('una sesión sin los scopes nuevos pide volver a conectar con un solo botón', async ({ page }) => {
   state.grantedScope = 'playlist-read-private playlist-read-collaborative playlist-modify-private playlist-modify-public user-library-read';
   await page.goto('/');
+  await toConnect(page);
   await page.locator('#client-id').fill(CLIENT_ID);
   await page.locator('#connect').click();
   await expect(page.locator('#reconnect-msg')).toContainText('funciones nuevas');
@@ -155,6 +156,7 @@ test('una sesión sin los scopes nuevos pide volver a conectar con un solo botó
 
 test('el login pide los scopes de reproducción', async ({ page }) => {
   await page.goto('/');
+  await toConnect(page);
   await page.locator('#client-id').fill(CLIENT_ID);
   await page.locator('#connect').click();
   await expect(page.locator('#tab-shuffle')).toBeVisible();

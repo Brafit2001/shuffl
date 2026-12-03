@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { installMock, login, idle, pick, shot, openPanel } from './helpers.mjs';
+import { installMock, login, idle, pick, shot, openPanel, toConnect } from './helpers.mjs';
 
 let state;
 
@@ -82,6 +82,7 @@ test('esqueletos mientras cargan las playlists', async ({ page }) => {
     await route.fallback();
   });
   await page.goto('/');
+  await toConnect(page);
   await page.locator('#client-id').fill('0123456789abcdef0123456789abcdef');
   await page.locator('#connect').click();
   await page.locator('#tab-shuffle').click();

@@ -246,7 +246,7 @@ const es = {
   welcome: '¿El aleatorio de Spotify te pone siempre las mismas canciones? A mí me pasaba, y a mucha gente también. Shuffl ordena tus playlists al azar de verdad: todas las canciones tienen las mismas posibilidades.',
   openDashboard: 'Abrir Spotify for Developers', stepDone: 'Paso {n} hecho',
   diagTitle: 'Si algo falla',
-  diagRedirect: '«Invalid redirect URI» al conectar: la Redirect URI del dashboard no es idéntica a la de arriba (incluida la barra final). Cópiala con el botón.',
+  diagRedirect: '«Invalid redirect URI» al conectar: la Redirect URI de tu app de Spotify no es idéntica a la del paso 2 (incluida la barra final). Cópiala con el botón «Copiar».',
   diagUserMgmt: 'Error 403 al cargar tus playlists: tu email no está en «User Management» del dashboard (debe ser el email de tu cuenta de Spotify).',
   diagPremium: 'Error 403 en todo: la cuenta dueña de la app necesita Spotify Premium.',
   diagQuota: 'Error 429 con «QUOTA_EXCEEDED»: se agotó la cuota de la app; espera un rato.',
@@ -259,7 +259,7 @@ const es = {
   setupInstallAndroid: 'Android: abre esta página en Chrome, pulsa el menú ⋮ y elige «Instalar app».',
   setupInstallDesktop: 'En el ordenador no hace falta: sigue aquí mismo.',
   setupInstallWarn: 'No inicies sesión todavía en el navegador. En iPhone, Safari y la app instalada guardan los datos por separado y tendrías que conectarte dos veces. Instálala y sigue desde la app instalada.',
-  setupInstallDone: 'Ya estás en la app instalada: sigue con el paso 2.',
+  setupInstallDone: 'Ya estás en la app instalada: este paso está hecho.',
   setupCreate: 'Desde la app instalada, crea tu app en Spotify for Developers',
   setupCreate1: 'Abre Spotify for Developers e inicia sesión con tu cuenta de Spotify.',
   setupCreate2: 'Pulsa «Create app» y rellena el formulario:',
@@ -273,7 +273,7 @@ const es = {
   setupConnect: 'Pega el Client ID aquí y conecta',
   setupOthers: '¿Otra persona va a usar tu app con su cuenta? En la página de tu app en Spotify, abre «User Management» y añade su nombre y email (hasta 5 personas).',
   guideLink: 'Guía de instalación paso a paso', guideUrl: 'guia/',
-  premiumNote: 'Spotify exige Premium al dueño de la app y limita a 5 usuarios.',
+  premiumNote: 'Premium en la cuenta que crea la app y hasta 5 personas por app.',
   connect: 'Conectar con Spotify',
 };
 
@@ -521,7 +521,7 @@ const en = {
   welcome: 'Does Spotify’s shuffle keep playing you the same songs? It happened to me, and to lots of people. Shuffl puts your playlists in a truly random order: every song has the same chance.',
   openDashboard: 'Open Spotify for Developers', stepDone: 'Step {n} done',
   diagTitle: 'If something fails',
-  diagRedirect: '"Invalid redirect URI" when connecting: the dashboard Redirect URI is not identical to the one above (including the trailing slash). Copy it with the button.',
+  diagRedirect: '"Invalid redirect URI" when connecting: the Redirect URI in your Spotify app is not identical to the one in step 2 (including the trailing slash). Copy it with the “Copy” button.',
   diagUserMgmt: 'Error 403 loading your playlists: your email is not in the dashboard "User Management" (it must be your Spotify account email).',
   diagPremium: 'Error 403 on everything: the account that owns the app needs Spotify Premium.',
   diagQuota: 'Error 429 with "QUOTA_EXCEEDED": the app quota is used up; wait a while.',
@@ -534,7 +534,7 @@ const en = {
   setupInstallAndroid: 'Android: open this page in Chrome, tap the ⋮ menu and choose “Install app”.',
   setupInstallDesktop: 'On a computer you do not need to: carry on here.',
   setupInstallWarn: 'Do not sign in in the browser yet. On iPhone, Safari and the installed app keep their data separately, so you would have to connect twice. Install it and carry on from the installed app.',
-  setupInstallDone: 'You are already in the installed app: go on to step 2.',
+  setupInstallDone: 'You are already in the installed app: this step is done.',
   setupCreate: 'From the installed app, create your app in Spotify for Developers',
   setupCreate1: 'Open Spotify for Developers and sign in with your Spotify account.',
   setupCreate2: 'Tap “Create app” and fill in the form:',
@@ -548,7 +548,7 @@ const en = {
   setupConnect: 'Paste the Client ID here and connect',
   setupOthers: 'Will someone else use your app with their own account? On your app’s page in Spotify, open “User Management” and add their name and email (up to 5 people).',
   guideLink: 'Step-by-step setup guide', guideUrl: 'guide/',
-  premiumNote: 'Spotify requires Premium for the app owner and limits the app to 5 users.',
+  premiumNote: 'Premium on the account that creates the app, and up to 5 people per app.',
   connect: 'Connect to Spotify',
 };
 
@@ -848,14 +848,34 @@ Object.assign(en, {
 
 // v1.4.0: modo demo.
 Object.assign(es, {
-  tryDemo: 'Probar la demo', tryDemoNote: 'Sin cuenta ni Client ID: datos de ejemplo inventados.',
+  tryDemo: 'Probar la demo', tryDemoNote: 'Sin cuenta: datos inventados y nada se guarda en Spotify.',
   demoBar: 'Modo demo · los cambios no se guardan en Spotify', demoConnect: 'Conectar mi Spotify',
   demoNoSpotify: 'En la demo las playlists son inventadas: no existen en Spotify.',
 });
 Object.assign(en, {
-  tryDemo: 'Try the demo', tryDemoNote: 'No account or Client ID: made-up sample data.',
+  tryDemo: 'Try the demo', tryDemoNote: 'No account: made-up data and nothing is saved to Spotify.',
   demoBar: 'Demo mode · changes are not saved to Spotify', demoConnect: 'Connect my Spotify',
   demoNoSpotify: 'In the demo the playlists are made up: they do not exist on Spotify.',
+});
+
+// v1.6: asistente de alta, nombres en español («Barajar») y textos de las pantallas.
+Object.assign(es, {
+  setupStart: 'Configurar con mi Spotify', setupStartNote: '3 pasos, unos 5 minutos y una sola vez.',
+  setupChooseLabel: 'Cómo empezar', setupHaveId: 'Ya tengo mi Client ID',
+  setupReqLabel: 'Requisitos de Spotify:', setupProgress: 'Pasos de la configuración', setupCount: 'Paso {n} de {m}',
+  setupInstallShort: 'Instalar', setupCreateShort: 'Crear la app', setupConnectShort: 'Conectar',
+  setupStateNow: 'Ahora', setupStateDone: 'Hecho', setupStateTodo: 'Pendiente',
+  setupBack: 'Atrás', setupBackChoose: 'Volver al principio', setupNext: 'Siguiente', setupThisDevice: 'Este dispositivo',
+  clientIdHint: 'Son 32 letras y números. Está en la página de tu app en Spotify for Developers.',
+});
+Object.assign(en, {
+  setupStart: 'Set up with my Spotify', setupStartNote: '3 steps, about 5 minutes, only once.',
+  setupChooseLabel: 'How to start', setupHaveId: 'I already have my Client ID',
+  setupReqLabel: 'Spotify requirements:', setupProgress: 'Setup steps', setupCount: 'Step {n} of {m}',
+  setupInstallShort: 'Install', setupCreateShort: 'Create the app', setupConnectShort: 'Connect',
+  setupStateNow: 'Now', setupStateDone: 'Done', setupStateTodo: 'To do',
+  setupBack: 'Back', setupBackChoose: 'Back to start', setupNext: 'Next', setupThisDevice: 'This device',
+  clientIdHint: 'It is 32 letters and numbers. You will find it on your app’s page in Spotify for Developers.',
 });
 
 const DICT = { es, en };

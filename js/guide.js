@@ -2,16 +2,23 @@
 const LABELS = document.documentElement.lang === 'en' ? { copied: 'Copied', selected: 'Selected' } : { copied: 'Copiada', selected: 'Seleccionada' };
 
 for (const btn of document.querySelectorAll('button[data-copy]')) {
-  const input = document.getElementById(btn.dataset.copy);
+  const field = document.getElementById(btn.dataset.copy);
   const label = btn.textContent;
+  // El aviso va en una región aparte: el texto de un botón que cambia no siempre se anuncia.
+  const note = Object.assign(document.createElement('span'), { className: 'visually-hidden' });
+  note.setAttribute('role', 'status');
+  btn.after(note);
+  let timer = null;
   btn.addEventListener('click', async () => {
     try {
-      await navigator.clipboard.writeText(input.value);
+      await navigator.clipboard.writeText(field.value);
       btn.textContent = LABELS.copied;
     } catch {
-      input.select();
+      field.select();
       btn.textContent = LABELS.selected;
     }
-    setTimeout(() => { btn.textContent = label; }, 1800);
+    note.textContent = btn.textContent;
+    clearTimeout(timer);
+    timer = setTimeout(() => { btn.textContent = label; note.textContent = ''; }, 1800);
   });
 }

@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { createAppServer } from '../../scripts/serve.mjs';
-import { installMock } from './helpers.mjs';
+import { installMock, toConnect } from './helpers.mjs';
 import { CLIENT_ID } from './mock.mjs';
 
 test.use({ serviceWorkers: 'allow' });
@@ -44,7 +44,8 @@ test('el service worker avisa de la versión nueva, la aplica al pulsar y limpia
 
   await context.setOffline(true);
   await page.reload();
-  await expect(page.locator('#connect')).toBeVisible();
+  // Sin conexión la app sigue abriendo: la pantalla sin sesión, con su botón para configurar.
+  await expect(page.locator('#setup-start')).toBeVisible();
   await context.setOffline(false);
 });
 
@@ -53,6 +54,7 @@ test('«Actualizar» no recarga mientras hay una tarea en curso y sí cuando ter
   await installMock(page);
   await page.goto(base);
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  await toConnect(page);
   await page.locator('#client-id').fill(CLIENT_ID);
   await page.locator('#connect').click();
   await page.locator('#tab-shuffle').click();

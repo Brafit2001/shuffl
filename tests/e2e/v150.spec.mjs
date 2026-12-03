@@ -323,8 +323,12 @@ test('Tus me gusta como base en Novedades y Descubre («Como mi playlist…»), 
 test('asistente: en la app instalada el paso 1 sale hecho y sin el aviso del navegador', async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
   await page.goto('/');
-  await expect(page.locator('#setup-installed')).toBeVisible();
+  await page.locator('#setup-start').click();
+  // Ya instalada: el asistente empieza en el paso 2 con el 1 marcado como hecho.
+  await expect(page.locator('#setup-count')).toHaveText('Paso 2 de 3');
   await expect(page.locator('#setup-setupInstall')).toHaveClass(/done/);
+  await page.locator('#setup-back').click();
+  await expect(page.locator('#setup-installed')).toBeVisible();
   await expect(page.locator('#setup-warn')).toHaveCount(0);
 });
 

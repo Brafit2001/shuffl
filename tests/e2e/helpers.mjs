@@ -19,8 +19,22 @@ export async function installMock(page, { lang = 'es', logoNotice = false, purge
   return state;
 }
 
+/**
+ * Pantalla sin sesión (v1.6): sin Client ID guardado sale la elección entre la demo y configurar; «Ya tengo mi Client ID»
+ * lleva al paso de conectar. Con un Client ID guardado el asistente ya abre en ese paso.
+ */
+export async function toConnect(page) {
+  await expect(page.locator('#setup-have-id:visible, #client-id:visible').first()).toBeVisible();
+  if (await page.locator('#setup-have-id').isVisible()) await page.locator('#setup-have-id').click();
+  await expect(page.locator('#client-id')).toBeVisible();
+}
+
+/** Se ve la pantalla sin sesión (elegir camino o el asistente). */
+export const setupShown = (page) => expect(page.locator('#setup-have-id:visible, #client-id:visible').first()).toBeVisible();
+
 export async function login(page) {
   await page.goto('/');
+  await toConnect(page);
   await page.locator('#client-id').fill(CLIENT_ID);
   await page.locator('#connect').click();
   await expect(page.locator('#tab-home')).toBeVisible();

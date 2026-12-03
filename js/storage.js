@@ -86,6 +86,7 @@ export const KEYS = {
   dest: 'shuffl.dest',
   selfOk: 'shuffl.selfOk',
   perArtist: 'shuffl.perArtist',
+  setupStep: 'shuffl.setupStep',
 };
 
 /** Claves de versiones anteriores que ya no se usan (v1.3.1: cada playlist de Shuffl es nueva; v1.3.2: las cachés pasan a IndexedDB). Se borran al arrancar. */

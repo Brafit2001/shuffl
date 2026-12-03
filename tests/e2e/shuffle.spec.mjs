@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync, mkdirSync } from 'node:fs';
 import { CLIENT_ID } from './mock.mjs';
-import { installMock, login, idle, pick, names, shot, openPanel, moreOptions, BASE } from './helpers.mjs';
+import { installMock, login, idle, pick, names, shot, openPanel, moreOptions, BASE, toConnect } from './helpers.mjs';
 
 const SHOTS = 'docs/capturas';
 mkdirSync(SHOTS, { recursive: true });
@@ -15,8 +15,10 @@ test.beforeEach(async ({ page }) => {
 test('pantalla inicial, guía y login completo con PKCE', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Shuffl' })).toBeVisible();
-  await expect(page.locator('.copybox input')).toHaveValue(BASE);
+  await expect(page.locator('.copybox .copy-value')).toHaveValue(BASE);
   await shot(page, `${SHOTS}/01-bienvenida.png`, { fullPage: true });
+
+  await toConnect(page);
 
   await page.locator('#client-id').fill('mal');
   await page.locator('#connect').click();
@@ -219,7 +221,7 @@ test('copia de seguridad: exportar JSON y CSV y restaurar', async ({ page }) => 
 test('ajustes: Redirect URI, idioma e inglés, cerrar sesión', async ({ page }) => {
   await login(page);
   await openPanel(page, 'settings');
-  await expect(page.locator('#panel-settings .copybox input')).toHaveValue(BASE);
+  await expect(page.locator('#panel-settings .copybox .copy-value')).toHaveValue(BASE);
   await expect(page.locator('#settings-client-id')).toHaveValue(CLIENT_ID);
   await shot(page, `${SHOTS}/07-ajustes.png`, { fullPage: true });
   await page.locator('#lang-select').selectOption('en');
