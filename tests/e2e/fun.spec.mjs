@@ -33,8 +33,9 @@ test('«¿Es aleatorio de verdad?»: Shuffl sale plano, el sesgado no, con tabla
   expect(spread(await heights(page, 'proof-fair'))).toBeLessThan(0.1);
   expect(spread(await heights(page, 'proof-biased'))).toBeGreaterThan(0.15);
   await expect(page.locator('#proof-summary')).toContainText('con Shuffl');
-  // Lo que mide el gráfico, como pregunta, y la desviación en puntos (sin prometer más de lo que se ve).
-  await expect(page.locator('#proof-question')).toHaveText('¿Con qué frecuencia sale primera cada canción?');
+  // Lo que se compara, justo antes de los gráficos, y la desviación en puntos (sin prometer más de lo que se ve).
+  await expect(page.locator('#proof-compare')).toHaveText('Comparamos cuántas veces sale primera cada una de 10 canciones en 10.000 barajas.');
+  await expect(page.locator('#proof-biased figcaption strong')).toHaveText('Ejemplo simulado con sesgo');
   await expect(page.locator('#panel-proof .ref-key')).toHaveText('10 % esperado');
   await expect(page.locator('#proof-deviation')).toContainText(/Con Shuffl la diferencia es de \d+,\d puntos/);
   // Escala común: las mismas marcas cada 5 % en los dos, la línea de lo justo centrada en el 10 % y los rótulos

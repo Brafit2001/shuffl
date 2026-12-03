@@ -85,7 +85,7 @@ test('demo honesta: la reproducción se dice simulada, sin «Abrir en Spotify» 
   // Sin tarjeta de «Conectar» en el resultado: una línea discreta bajo el nombre y ninguna promesa de guardar en Spotify.
   const note = result.locator('#demo-note');
   await expect(note).toBeVisible();
-  await expect(note).toHaveText('Playlist inventada: no está en Spotify.');
+  await expect(note).toHaveText('Playlist inventada: no está en Spotify. Conecta tu Spotify para reproducir y compartir de verdad.');
   await expect(result.locator('#demo-invite, #demo-invite-connect')).toHaveCount(0);
   await expect(result).not.toContainText(/(?<!no )se guarda en Spotify/);
   await expect(result.locator('.result-head .btn.primary')).toHaveCount(1);

@@ -26,19 +26,25 @@ test('4 pestañas, Inicio sin historial con «Empezar» y «volver» a la pesta�
   await shot(page, 'docs/capturas/22-mas.png');
 });
 
-test('Más en tres grupos por uso, con la prueba destacada, y Descubrir dice qué crea cada opción', async ({ page }) => {
+test('Más en tres grupos por uso: herramientas primero, la prueba en una fila destacada, y Descubrir dice qué crea cada opción', async ({ page }) => {
   await login(page);
   await page.locator('#tab-more').click();
   const more = page.locator('#panel-more');
-  await expect(more.locator('h2:not(.tool-title)')).toHaveText(['Por qué Shuffl', 'Herramientas', 'Cuenta y app']);
+  await expect(more.locator('h2:not(.tool-title)')).toHaveText(['Herramientas', 'Sobre Shuffl', 'Cuenta y app']);
   const ids = await more.locator('.cards').evaluateAll((groups) => groups.map((g) => [...g.querySelectorAll('.card')].map((c) => c.id)));
   expect(ids).toEqual([
-    ['card-proof'],
     ['card-sort', 'card-dups', 'card-split', 'card-snap', 'card-orphans', 'card-backup'],
+    ['card-proof'],
     ['card-pin', 'card-settings', 'card-diag'],
   ]);
-  await expect(page.locator('#card-proof')).toHaveClass(/feature/);
-  await expect(page.locator('#card-proof .proof-mini span')).toHaveCount(10);
+  // La prueba, una fila destacada compacta (56-72 px) con su minigráfico como icono.
+  const proof = page.locator('#card-proof');
+  await expect(proof).toHaveClass(/promo/);
+  await expect(proof.locator('.proof-mini span')).toHaveCount(10);
+  await expect(proof.locator('.card-icon')).toHaveCount(0);
+  const ph = (await proof.boundingBox()).height;
+  expect(ph).toBeGreaterThanOrEqual(56);
+  expect(ph).toBeLessThanOrEqual(72);
   await page.locator('#tab-discover').click();
   for (const key of ['new', 'explore', 'forgotten']) await expect(page.locator(`#card-${key} .card-sub`)).toContainText('Crea una playlist');
   await expect(page.locator('#card-summary .card-sub')).toContainText('Crea una imagen');

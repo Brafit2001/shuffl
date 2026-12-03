@@ -413,11 +413,17 @@ test('quitar una canción del resultado se puede deshacer y vuelve a guardarse',
   await expect(first.locator('.track-remove')).toBeHidden();
   await page.locator('#panel-shuffle #edit-tracks').click();
   await first.locator('.track-remove').click();
-  await expect(page.locator('#removed-bar')).toBeVisible();
-  await expect(page.locator('#removed-msg')).toContainText(name);
+  // Mientras se edita en el móvil, lo quitado y Deshacer van en la barra fija de la edición (no se repiten en la lista).
+  await expect(page.locator('#edit-dock-text')).toHaveText('Editando · 1 quitada');
+  await expect(page.locator('#edit-dock-undo')).toHaveAttribute('aria-label', `Deshacer: vuelve «${name}»`);
+  await expect(page.locator('#removed-bar')).toBeHidden();
   // El aviso de guardado, junto a la lista.
   await expect(page.locator('#panel-shuffle #list-status .live')).toHaveText('Guardado en Spotify.', { timeout: 10000 });
   expect(created.tracks).toHaveLength(119);
+  // Al terminar, el aviso con Deshacer queda junto a la lista.
+  await page.locator('#edit-done').click();
+  await expect(page.locator('#removed-bar')).toBeVisible();
+  await expect(page.locator('#removed-msg')).toContainText(name);
   await page.locator('#undo-remove').click();
   await expect(page.locator('#result-tracks .track').first().locator('.track-name')).toHaveText(name);
   await expect(page.locator('#removed-bar')).toBeHidden();

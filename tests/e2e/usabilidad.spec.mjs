@@ -44,11 +44,34 @@ test('Barajar 390×844: con una playlist elegida se ven al menos 4 filas enteras
   await page.locator('#sh-preset-gym').click();
   await expect(page.locator('#shuffle-go')).toHaveText('Barajar 45 min');
   expect(await fullyVisible(page, '#panel-shuffle input[type=search]')).toBe(1);
-  // Ejemplos de unos 64 px y la tolerancia resumida.
-  for (const box of await page.locator('#panel-shuffle .preset').evaluateAll((l) => l.map((e) => e.getBoundingClientRect().height))) {
-    expect(box).toBeGreaterThanOrEqual(60);
-    expect(box).toBeLessThanOrEqual(72);
+  // Ronda 5: con un ejemplo elegido se ven al menos 3 playlists enteras (antes, 1).
+  expect(await fullyVisible(page, '#panel-shuffle label.row')).toBeGreaterThanOrEqual(3);
+  // Los ejemplos, en una sola fila de 44-48 px que se desliza; la marca ✓ no pisa el texto.
+  const presets = await page.locator('#panel-shuffle .preset').evaluateAll((l) => l.map((e) => {
+    const r = e.getBoundingClientRect();
+    const mark = e.querySelector('.sel-mark');
+    const text = e.querySelector('.preset-text').getBoundingClientRect();
+    const m = mark.getClientRects().length ? mark.getBoundingClientRect() : null;
+    return { h: r.height, top: Math.round(r.top), clear: !m || m.left >= text.right + 4 };
+  }));
+  expect(presets).toHaveLength(6);
+  expect(new Set(presets.map((p) => p.top)).size).toBe(1);
+  for (const p of presets) {
+    expect(p.h).toBeGreaterThanOrEqual(44);
+    expect(p.h).toBeLessThanOrEqual(48);
+    expect(p.clear).toBe(true);
   }
+  // La fila se desliza dentro de sí misma: la página no tiene scroll horizontal.
+  const row = await page.locator('#sh-presets').evaluate((e) => ({ scrolls: e.scrollWidth > e.clientWidth, page: document.documentElement.scrollWidth - document.documentElement.clientWidth }));
+  expect(row.scrolls).toBe(true);
+  expect(row.page).toBe(0);
+  // Un ejemplo que asoma a medias se ve entero al elegirlo.
+  await page.locator('#sh-preset-sleep').click();
+  await expect(page.locator('#shuffle-go')).toHaveText('Barajar 30 min');
+  await expect.poll(() => page.locator('#sh-preset-sleep').evaluate((b) => {
+    const r = b.getBoundingClientRect();
+    return r.left >= 0 && r.right <= document.documentElement.clientWidth;
+  })).toBe(true);
   await expect(page.locator('#panel-shuffle .time-hint')).toHaveText('Duración aproximada, ±2 min.');
   expect(calls).toEqual([]);
 });
@@ -212,10 +235,29 @@ test('editar en el móvil: todas las canciones, «Terminar» fijo encima de las 
   await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
   const last = await rows.last().locator('.track-remove').boundingBox();
   expect(last.y + last.height).toBeLessThanOrEqual((await dock.boundingBox()).y);
+  // Ronda 5: «Terminar» desde abajo no mueve la página y el foco va a algo que se ve (aquí, una canción a la vista),
+  // no a «Editar canciones», que queda muy arriba.
+  const y0 = await page.evaluate(() => scrollY);
   await done.click();
   await expect(dock).toBeHidden();
-  await expect(page.locator('#panel-shuffle #edit-tracks')).toBeFocused();
+  expect(Math.abs(await page.evaluate(() => scrollY) - y0)).toBeLessThanOrEqual(80);
+  const focused = await page.evaluate(() => {
+    const el = document.activeElement;
+    const r = el.getBoundingClientRect();
+    const tabs = document.querySelector('nav.tabs').getBoundingClientRect();
+    return { track: el.classList.contains('track'), top: r.top, bottom: r.bottom, floor: tabs.top, head: document.querySelector('.top').getBoundingClientRect().bottom };
+  });
+  expect(focused.track).toBe(true);
+  expect(focused.top).toBeGreaterThanOrEqual(focused.head - 1);
+  expect(focused.bottom).toBeLessThanOrEqual(focused.floor + 1);
+  await expect(page.locator('#panel-shuffle #edit-tracks')).not.toBeFocused();
   expect(await page.evaluate(() => document.documentElement.classList.contains('has-dock'))).toBe(false);
+  // Arriba del todo, con «Editar canciones» a la vista, el foco vuelve a él.
+  await page.locator('#panel-shuffle #edit-tracks').click();
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.locator('#panel-shuffle #edit-tracks').scrollIntoViewIfNeeded();
+  await done.click();
+  await expect(page.locator('#panel-shuffle #edit-tracks')).toBeFocused();
 });
 
 test('Tu top en una imagen: periodo y formato en un bloque, vista previa y «Compartir imagen» a la vista', async ({ page }) => {
@@ -250,13 +292,22 @@ test('Tu top en una imagen: periodo y formato en un bloque, vista previa y «Com
   expect(calls).toEqual([]);
 });
 
-test('¿Es aleatorio de verdad?: la conclusión con datos primero, la desviación en cada gráfico y las acciones al lado', async ({ page }) => {
+test('¿Es aleatorio de verdad?: el resultado en un titular, los datos, qué se compara, la desviación en cada gráfico y las acciones al lado', async ({ page }) => {
   await demo(page);
   await openPanel(page, 'proof');
+  // Ronda 5: el resultado en una frase, justo después del título, y debajo los datos que lo dicen.
+  const headline = page.locator('#proof-headline');
+  await expect(headline).toHaveText('Con Shuffl, todas salen primeras casi igual');
+  expect(await headline.evaluate((e) => e.previousElementSibling.classList.contains('tool-title'))).toBe(true);
   const summary = page.locator('#proof-summary');
   await expect(summary).toHaveText(/^En esta simulación, cada canción salió primera entre el \d+(,\d)?\s% y el \d+(,\d)?\s% de las veces con Shuffl\.$/);
-  // Justo después del título.
-  expect(await summary.evaluate((e) => e.previousElementSibling.classList.contains('tool-title'))).toBe(true);
+  expect(await summary.evaluate((e) => e.previousElementSibling.id)).toBe('proof-headline');
+  // Qué se compara, antes de los gráficos (solo la leyenda del 10 % entre medias); la serie gris, un ejemplo simulado.
+  await expect(page.locator('#proof-compare')).toHaveText('Comparamos cuántas veces sale primera cada una de 10 canciones en 10.000 barajas.');
+  expect(await page.locator('#proof-compare').evaluate((e) => e.nextElementSibling.classList.contains('ref-key')
+    && e.nextElementSibling.nextElementSibling.classList.contains('proof-charts'))).toBe(true);
+  await expect(page.locator('#proof-biased figcaption strong')).toHaveText('Ejemplo simulado con sesgo');
+  await expect(page.locator('#panel-proof')).not.toContainText('Barajado sesgado');
   for (const id of ['proof-fair', 'proof-biased']) {
     await expect(page.locator(`#${id}-dev`)).toHaveText(/^Desviación máxima: \d+,\d puntos porcentuales$/);
   }
@@ -281,4 +332,226 @@ test('Barajar 390×844 en inglés: también 4 filas enteras con una playlist ele
   await expect(page.locator('#selection-info')).toHaveText('1 selected');
   await expect(page.locator('#dest-change')).toHaveText('Change destination');
   expect(await fullyVisible(page, '#panel-shuffle label.row')).toBeGreaterThanOrEqual(4);
+});
+
+// ---------- Ronda 5 ----------
+
+/** Botones (y el destino de la barra de Barajar) cuyo texto no cabe: scrollWidth > clientWidth en ellos o en su texto. */
+const truncated = (page) => page.evaluate(() => [...document.querySelectorAll('button, .btn, summary, #dest-summary')]
+  .filter((b) => b.getClientRects().length && (b.checkVisibility?.({ visibilityProperty: true }) ?? true))
+  .flatMap((b) => [b, ...b.querySelectorAll('span, strong')])
+  // Sin lo que solo leen los lectores de pantalla (1 px a propósito).
+  .filter((e) => e.clientWidth > 2 && e.scrollWidth > e.clientWidth + 1)
+  .map((e) => `${e.closest('[id]')?.id ?? ''} «${e.textContent.trim().slice(0, 40)}» ${e.scrollWidth}>${e.clientWidth}`));
+
+/** Recorre las pantallas de esta ronda en la demo y comprueba que ningún botón visible se corta. */
+async function noTruncation(page, width) {
+  await page.addInitScript(() => { localStorage.setItem('shuffl.lang', JSON.stringify('es')); globalThis.__shufflDemoDelay = 0; });
+  await page.goto('/?demo=1');
+  const seen = {};
+  const check = async (label) => { seen[`${width} ${label}`] = await truncated(page); };
+  await check('inicio');
+  await page.locator('#tab-shuffle').click();
+  await pick(page, 'shuffle', 'Domingo lento');
+  await page.locator('label[for="sh-kind-time"]').click();
+  await page.locator('#sh-preset-gym').click();
+  await check('por tiempo');
+  await page.locator('label[for="sh-kind-songs"]').click();
+  await page.locator('#shuffle-go').click();
+  await expect(page.locator('#panel-shuffle #result-meta')).toBeVisible();
+  await idle(page);
+  await check('resultado');
+  await page.locator('#panel-shuffle #edit-tracks').click();
+  // Las filas fuera de pantalla no se maquetan (content-visibility): primero a la vista.
+  const firstRow = page.locator('#panel-shuffle #result-tracks .track').first();
+  await firstRow.scrollIntoViewIfNeeded();
+  await firstRow.locator('.track-remove').click();
+  await check('editando');
+  await page.locator(width < 1024 ? '#edit-done' : '#panel-shuffle #edit-tracks').click();
+  await page.locator('#tab-discover').click();
+  await page.locator('#card-new').click();
+  await page.locator('#new-go').click();
+  await expect(page.locator('#panel-new #result-meta')).toBeVisible();
+  await idle(page);
+  // La que se cortaba (ronda 4): entera, sin «…».
+  await expect(page.locator('#new-more-songs')).toBeVisible();
+  await expect(page.locator('#new-more-songs')).toHaveText('Añadir más canciones');
+  await check('novedades');
+  await page.locator('#tab-more').click();
+  await check('más');
+  await page.locator('#card-proof').click();
+  await check('prueba');
+  await page.locator('#tab-discover').click();
+  await page.locator('#card-summary').click();
+  await page.locator('#summary-go').click();
+  await expect(page.locator('#summary-preview')).toBeVisible();
+  await check('tu top');
+  expect(seen).toEqual(Object.fromEntries(Object.keys(seen).map((k) => [k, []])));
+}
+
+for (const size of [{ width: 320, height: 667 }, { width: 390, height: 844 }]) {
+  test(`ningún botón se corta a ${size.width} px (Barajar, resultado, edición, Novedades, Más, prueba, Tu top)`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await noTruncation(page, size.width);
+  });
+}
+test.describe('escritorio', () => {
+  test.use({ viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false });
+  test('ningún botón se corta a 1440 px y «Terminar» tiene aspecto de botón', async ({ page }) => {
+    await noTruncation(page, 1440);
+    // «Terminar» (el botón de la lista, pulsado): con borde y sin subrayado de enlace.
+    await page.locator('#tab-shuffle').click();
+    await page.locator('#panel-shuffle #edit-tracks').click();
+    const done = page.locator('#panel-shuffle #edit-tracks');
+    await expect(done).toHaveText('Terminar');
+    expect(await done.evaluate((b) => getComputedStyle(b.querySelector('span')).textDecorationLine)).toBe('none');
+    // El borde entra con una transición corta: se espera a que acabe.
+    await page.mouse.move(0, 0);
+    await expect.poll(() => done.evaluate((b) => getComputedStyle(b).borderTopColor)).toBe(await page.evaluate(() => {
+      const probe = document.body.appendChild(document.createElement('i'));
+      probe.style.color = 'var(--control)';
+      const c = getComputedStyle(probe).color; probe.remove(); return c;
+    }));
+  });
+});
+
+test('búsqueda sin resultados: lo que sigue elegido se dice junto a «Borrar búsqueda»', async ({ page }) => {
+  const calls = await demo(page);
+  await pick(page, 'shuffle', 'Domingo lento');
+  const searchBox = page.locator('#panel-shuffle input[type=search]');
+  await searchBox.fill('zyzyzy');
+  const kept = page.locator('#panel-shuffle .picker-kept');
+  await expect(kept).toHaveText('Sigue elegida: Domingo lento');
+  // Entre el mensaje y «Borrar búsqueda».
+  expect(await kept.evaluate((e) => e.previousElementSibling.classList.contains('picker-empty-msg') && e.nextElementSibling.textContent === 'Borrar búsqueda')).toBe(true);
+  await expect(page.locator('#shuffle-go')).toBeEnabled();
+  // Con varias: el número y «Ver», que abre la lista de lo elegido.
+  await searchBox.fill('');
+  await expect(kept).toBeHidden();
+  await pick(page, 'shuffle', 'Carretera y manta');
+  await searchBox.fill('zyzyzy');
+  await expect(kept).toContainText('Siguen elegidas 2');
+  const show = kept.getByRole('button', { name: 'Ver las 2 elegidas' });
+  expect((await show.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await show.click();
+  await expect(page.locator('#picked-box')).toBeVisible();
+  await expect(page.locator('#picked-toggle')).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#picked-toggle')).toBeFocused();
+  await page.getByRole('button', { name: 'Borrar búsqueda' }).click();
+  await expect(kept).toBeHidden();
+  expect(calls).toEqual([]);
+});
+
+test('editar en el móvil: la barra cuenta lo quitado y deshace; las × miden 44 px y no tocan la duración', async ({ page }) => {
+  await demo(page);
+  await pick(page, 'shuffle', 'Domingo lento');
+  await page.locator('#shuffle-go').click();
+  await idle(page);
+  await page.locator('#panel-shuffle #edit-tracks').click();
+  const text = page.locator('#edit-dock-text');
+  const undo = page.locator('#edit-dock-undo');
+  await expect(text).toHaveText('Editando la lista');
+  await expect(undo).toBeHidden();
+  const row = page.locator('#panel-shuffle .track').first();
+  const x = await row.locator('.track-remove').boundingBox();
+  const dur = await row.locator('.track-dur').boundingBox();
+  expect(x.width).toBeGreaterThanOrEqual(44);
+  expect(x.height).toBeGreaterThanOrEqual(44);
+  expect(x.x).toBeGreaterThanOrEqual(dur.x + dur.width + 4);
+  const first = await row.locator('.track-name').textContent();
+  await row.locator('.track-remove').click();
+  await page.locator('#panel-shuffle .track:not(.gone)').first().locator('.track-remove').click();
+  await expect(text).toHaveText('Editando · 2 quitadas');
+  await expect(undo).toBeVisible();
+  // Mientras se edita, el aviso flotante de la lista no repite Deshacer.
+  await expect(page.locator('#removed-bar')).toBeHidden();
+  const ub = await undo.boundingBox();
+  expect(ub.height).toBeGreaterThanOrEqual(44);
+  await undo.click();
+  await expect(text).toHaveText('Editando · 1 quitada');
+  await undo.click();
+  await expect(text).toHaveText('Editando la lista');
+  // Sin nada más que deshacer, el foco pasa a «Terminar», al lado.
+  await expect(page.locator('#edit-done')).toBeFocused();
+  await expect(page.locator('#panel-shuffle .track').first().locator('.track-name')).toHaveText(first);
+});
+
+test('Inicio en el móvil: «Por tiempo» y «¿Es aleatorio?» bajo la última baraja y antes de las mezclas', async ({ page }) => {
+  const calls = await demo(page);
+  // Con una última baraja (la tarjeta de «Tu última baraja» en Inicio).
+  await pick(page, 'shuffle', 'Carretera y manta');
+  await page.locator('#shuffle-go').click();
+  await idle(page);
+  await page.locator('#tab-home').click();
+  await expect(page.locator('#again-card')).toBeVisible();
+  const time = page.locator('#quick-time-mini');
+  const proof = page.locator('#quick-proof-mini');
+  await expect(time).toBeVisible();
+  await expect(proof).toBeVisible();
+  await expect(page.locator('#quick-time')).toBeHidden();
+  const card = await page.locator('#again-card').boundingBox();
+  const tb = await time.boundingBox();
+  const pb = await proof.boundingBox();
+  const mixes = await page.locator('#panel-home .home-side > h2').boundingBox();
+  expect(tb.y).toBeGreaterThan(card.y + card.height);
+  expect(tb.y + tb.height).toBeLessThan(mixes.y);
+  // Una fila compacta: los dos a la misma altura, de 44 a 64 px.
+  expect(Math.round(tb.y)).toBe(Math.round(pb.y));
+  for (const b of [tb, pb]) { expect(b.height).toBeGreaterThanOrEqual(44); expect(b.height).toBeLessThanOrEqual(64); }
+  // El nombre de la última baraja no llega al borde de la tarjeta.
+  const name = await page.locator('#again-name').evaluate((e) => {
+    const r = document.createRange(); r.selectNodeContents(e);
+    return Math.max(...[...r.getClientRects()].map((x) => x.right));
+  });
+  expect(name).toBeLessThanOrEqual(card.x + card.width - 16);
+  await time.click();
+  await expect(page.locator('#panel-shuffle')).toBeVisible();
+  await expect(page.locator('#sh-kind-time')).toBeChecked();
+  expect(calls).toEqual([]);
+});
+
+test('Tu top en el móvil: vista previa de ≤ 360 px con «Ampliar» y «Crear playlist con mi top» junto a Compartir', async ({ page }) => {
+  const calls = await demo(page);
+  await openPanel(page, 'summary');
+  await page.locator('#summary-go').click();
+  const preview = page.locator('#summary-preview');
+  await expect(preview).toBeVisible();
+  await idle(page);
+  const pb = await preview.boundingBox();
+  expect(pb.height).toBeLessThanOrEqual(361);
+  expect(pb.height).toBeGreaterThanOrEqual(300);
+  // Entera: la proporción de la imagen se mantiene (no se recorta).
+  const ratio = await preview.evaluate((i) => (i.naturalWidth / i.naturalHeight) / (i.getBoundingClientRect().width / i.getBoundingClientRect().height));
+  expect(Math.abs(ratio - 1)).toBeLessThan(0.02);
+  const zoom = page.locator('#summary-zoom');
+  await expect(zoom).toHaveText('Ampliar');
+  await zoom.click();
+  const dialog = page.locator('#summary-zoom-dialog');
+  await expect(dialog).toBeVisible();
+  expect((await dialog.locator('img').boundingBox()).height).toBeGreaterThan(pb.height);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(zoom).toBeFocused();
+  // La otra salida, justo después de Compartir y con su mismo ancho.
+  const make = page.locator('#summary-playlist');
+  await expect(make).toHaveText('Crear playlist con mi top');
+  expect(await make.evaluate((b) => b.parentElement.previousElementSibling.id === 'summary-share-box' && !b.previousElementSibling)).toBe(true);
+  expect(Math.abs((await make.boundingBox()).width - (await page.locator('#summary-share').boundingBox()).width)).toBeLessThanOrEqual(4);
+  expect(calls).toEqual([]);
+});
+
+test('resultado en la demo: la nota de la demo dice también lo que daría conectar tu Spotify, sin otra fila', async ({ page }) => {
+  await demo(page);
+  await pick(page, 'shuffle', 'Domingo lento');
+  await page.locator('#shuffle-go').click();
+  const note = page.locator('#panel-shuffle #demo-note');
+  await expect(note.locator('#demo-real')).toHaveText('Conecta tu Spotify para reproducir y compartir de verdad.');
+  await expect(note).toHaveText('Playlist inventada: no está en Spotify. Conecta tu Spotify para reproducir y compartir de verdad.');
+  // Discreta: texto secundario sin tarjeta, en el párrafo de la nota (como mucho dos líneas a 390 px).
+  const look = await note.evaluate((e) => ({
+    lines: Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)),
+    border: getComputedStyle(e).borderTopWidth, bg: getComputedStyle(e).backgroundColor,
+  }));
+  expect(look.lines).toBeLessThanOrEqual(2);
+  expect(look).toMatchObject({ border: '0px', bg: 'rgba(0, 0, 0, 0)' });
 });
