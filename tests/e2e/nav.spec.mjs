@@ -85,7 +85,7 @@ test('cada pestaña conserva su posición de scroll', async ({ page }) => {
   expect(await page.evaluate(() => window.scrollY)).toBe(y);
 });
 
-test('Inicio tras barajar: tarjeta con carátula, nombre, fecha, «Volver a barajar» y «Barajar otra cosa»', async ({ page }) => {
+test('Inicio tras barajar: tarjeta con carátula, nombre, fecha, «Volver a barajar» y «Elegir otras playlists»', async ({ page }) => {
   await login(page);
   await pick(page, 'shuffle', 'Rock');
   await page.locator('#shuffle-go').click();
@@ -99,6 +99,7 @@ test('Inicio tras barajar: tarjeta con carátula, nombre, fecha, «Volver a bara
   expect(box.height).toBeGreaterThanOrEqual(44);
   expect(box.height).toBeLessThan(80);
   await shot(page, 'docs/capturas/08-inicio.png');
+  await expect(page.locator('#hero-other')).toHaveText('Elegir otras playlists');
   await page.locator('#hero-other').click();
   await expect(page.locator('#panel-shuffle')).toBeVisible();
   await page.locator('#tab-home').click();
