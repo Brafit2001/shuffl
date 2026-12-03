@@ -31,7 +31,7 @@ esta tabla.
 | `accent` | `#C6FF3D` lima | `#3D6B00` verde oscuro | Texto destacado y controles pequeños (casillas, radios); en oscuro, también enlaces |
 | `accent2` | `#8FBF1F` | `#5A8F0A` | Segundo tono de gráficos |
 | `onAccent` | `#0B0B0B` | `#FFFFFF` | Texto sobre `accent` |
-| `lime` | `#C6FF3D` | `#C6FF3D` | Relleno del botón principal en los dos temas y el punto del aviso de demo |
+| `lime` | `#C6FF3D` | `#C6FF3D` | Relleno del botón principal y del icono de la entrada destacada en los dos temas, base del tinte de lo elegido y punto del aviso de demo |
 | `onLime` | `#0B0B0B` | `#0B0B0B` | Texto sobre `lime` |
 | `edge` | `#5A8F0A` oliva | `#0B0B0B` | Sombra dura de 3 px del botón principal (y, en claro, de lo destacado) |
 | `danger` | `#FF8A80` | `#B42318` | Errores y acciones que borran |
@@ -49,9 +49,9 @@ resuelve a su manera. Así el claro tiene carácter propio y el mismo lenguaje q
 | Papel | Oscuro | Claro |
 |---|---|---|
 | `--link` (enlaces, botones fantasma, «Más opciones», «‹ Atrás») | lima | tinta, subrayado |
-| `--sel-*` (lo elegido: segmento, ejemplo por tiempo, pestaña activa) | tinte de lima con borde lima | relleno lima, borde y texto de tinta |
-| `--row-sel` (fila marcada, opción elegida) | lima al 11 % | lima al 55 % sobre blanco |
-| `--icon-*` (cuadro de los iconos de tarjeta) | `surface2` con el icono en lima | lima con borde e icono de tinta |
+| `--sel-*` (lo elegido: segmento, ejemplo por tiempo, opción, pestaña activa) | `lime` al 14 % sobre `surface`, borde de 2 px en lima | `lime` al 32 % sobre `surface`, borde de 2 px en tinta |
+| `--row-sel` (fila marcada) | igual que `--sel-bg` | igual que `--sel-bg` |
+| `--icon-*` (baldosa de los iconos de tarjeta y de las mezclas) | `surface2` con el icono en `accent` (lima) | `surface2` con el icono en `accent` (verde oscuro) |
 | `--lift` (sombra dura de lo destacado) | ninguna | `3px 3px 0` en tinta |
 | `--bar` (barras de los gráficos) | lima | lima con filo de tinta |
 | `--mark-*` (la palabra resaltada del titular del alta) | texto lima | relleno lima con texto negro |
@@ -66,9 +66,13 @@ una X negra. Solo `#0B0B0B` y `#C6FF3D`. Se genera con `npm run icons` (`scripts
 
 - Lima sobre negro, o negro sobre lima. En tema claro la lima nunca es texto (no llega a AA sobre claro): es relleno,
   siempre con texto o icono de tinta. El texto verde del claro es `#3D6B00`.
-- Como botón, la lima es solo de la acción principal (un botón por pantalla). Como relleno o tinte marca lo elegido y
-  lo activo (`--sel-*`): pestaña activa, segmento, ejemplo por tiempo, fila marcada y el botón redondo de barajar de
-  cada mezcla. El aviso de demo es neutro.
+- Relleno lima sólido solo en dos sitios: el botón principal (uno por pantalla) y el icono de la entrada destacada
+  (`.card.feature`, una por pantalla). Nada más se rellena de lima, ni en el tema claro.
+- Lo elegido es igual en los dos temas (`--sel-*`): tinte de lima sobre la superficie, borde de 2 px y una marca ✓
+  (`.sel-mark`) en segmentos y ejemplos por tiempo; en filas y opciones la marca es su casilla o su radio. Así lo
+  elegido no depende solo del color y nunca se confunde con el botón principal. Lo usan la pestaña activa, los
+  segmentos, los ejemplos por tiempo, las opciones, las filas marcadas y el botón redondo de barajar de cada mezcla.
+- Los iconos de tarjeta van en una baldosa neutra (`--icon-*`) con el icono en `accent`. El aviso de demo es neutro.
 - Tema claro: fondo hueso, tarjetas blancas con borde de tinta (`line`) y la misma sombra dura del botón principal en
   lo destacado (la última baraja, la tarjeta de la prueba, la barra de Barajar en escritorio). Nada lavado ni pálido.
 - Fondo liso e igual en todas las pestañas. Solo la pantalla de resultado se tiñe, arriba y muy suave, del color de
@@ -87,9 +91,9 @@ Tres familias autoalojadas en `css/fonts/` (licencia SIL OFL 1.1, con su texto a
 | Instrument Sans (variable, peso 400-700) | `instrument-sans.woff2` | Texto, campos, botones normales y navegación |
 | IBM Plex Mono 500 | `ibm-plex-mono-500.woff2` | Rótulos `// SECCIÓN`, recuentos y metadatos |
 
-Escala (tokens `--fs-*`, en `rem`): 12 · 14 · 16 · 18 · 22 · 28→36 · 32→44 px. Las dos últimas crecen con la pantalla
-(`clamp`): el titular de pantalla mide 32 px en el móvil y 44 px en escritorio. Cuerpo a 16 px y nada por debajo de
-12 px. Pesos: 400 el texto, 500 nombres de fila, 600 énfasis y botones, 700 titulares. Los titulares grandes, con
+Escala (tokens `--fs-*`, en `rem`): 13 · 14 · 16 · 18 · 22 · 28→36 · 32→44 px. Las dos últimas crecen con la pantalla
+(`clamp`): el titular de pantalla mide 32 px en el móvil y 44 px en escritorio. Cuerpo a 16 px y nada de lo que se lee
+(pestañas, recuentos, duraciones) por debajo de 13 px. Pesos: 400 el texto, 500 nombres de fila, 600 énfasis y botones, 700 titulares. Los titulares grandes, con
 `letter-spacing: -.02em` como mucho (más cerrado, «¿Q» se toca).
 
 Tres niveles de rótulo, cada uno para lo suyo:
@@ -99,7 +103,8 @@ Tres niveles de rótulo, cada uno para lo suyo:
 - **Rótulo de catálogo** (`h2`): agrupa tarjetas o listas («// HERRAMIENTAS», «// MEZCLAS GUARDADAS», «// CANCIONES»).
   IBM Plex Mono en mayúsculas a 13 px, `letter-spacing: .08em`, en `label`, con la doble barra en lima (oscuro) o
   verde oscuro (claro).
-- **Metadatos** (`.row-meta`, ejes): mono a 12-13 px en `muted`.
+- **Metadatos** (`.row-meta`, ejes): mono a 13 px en `muted`.
+- **Ejemplo de los campos** (`::placeholder`): en `muted`, nunca el gris del navegador (≥ 4,5:1 en los dos temas).
 
 ## Espacio, radios y disposición
 
@@ -108,21 +113,32 @@ Tres niveles de rótulo, cada uno para lo suyo:
 - Superficies: borde en `line` (1 px en oscuro, 1,5 px de tinta en claro). Sin sombra difusa salvo en lo que flota
   (hojas, avisos, menús); lo destacado lleva la sombra dura `--lift` (solo en claro). Nada de bordes discontinuos.
 - Todo lo que lleva sombra dura de 3 px deja 3 px de margen a la derecha para no salirse del margen lateral.
-- Móvil: una columna de 40rem como máximo y la barra de pestañas abajo. Solo Barajar fija su acción: una barra con el
-  resumen de lo elegido y el botón principal encima de las pestañas, sin listas con scroll propio debajo.
+- Móvil: una columna de 40rem como máximo, la cabecera opaca arriba (nada se lee a través de ella) y la barra de
+  pestañas abajo, opaca, en `surface`.
+- Barajar, en el móvil, fija su barra de acción pegada encima de las pestañas: un solo bloque fijo con la misma
+  superficie y una sola línea arriba. Mide como mucho 112 px: dos líneas cortas (lo elegido y el modo; el destino) con
+  «Cambiar» al lado y el botón de 48 px, a 8 px de las pestañas. La app publica su altura real en `--cta-h`; `--dock`
+  (pestañas + área segura + barra) es lo que reservan el contenido, el scroll del foco y los avisos flotantes.
+  `tests/e2e/dock.spec.mjs` comprueba que no se solapa a 390 × 844 y 320 × 667.
+- Descubrir y Más tienen tres pesos: la entrada destacada (`.card.feature`), baldosas compactas en rejilla (`.tile`,
+  dos por fila en el móvil y tres en el escritorio de Más; `.tile.wide` a lo ancho) y, para la cuenta y la app, filas
+  de lista sin tarjeta (`.list-row`: icono, texto y flecha, con una línea entre filas).
 - Una tarjeta destacada (`.card.feature`) ocupa toda la fila de su rejilla; como mucho una por pantalla.
 - Escritorio (≥ 1024 px): pestañas en la cabecera (la activa, una pastilla `--sel-*`), área de trabajo de `--work`
   (70rem) y **un solo borde izquierdo**: el del logo de la cabecera. Todos los títulos y contenidos empiezan ahí.
-  Inicio en dos columnas iguales (última baraja y mezclas), Barajar con la biblioteca a la izquierda y las opciones
-  fijas a la derecha, Descubrir con sus dos grupos lado a lado, Más en rejilla de tres, y el resultado ancho con su
-  cabecera fija al lado de la lista. Las pantallas de una sola tarea usan una columna de lectura (`--read`, 44rem)
-  alineada a la izquierda, nunca centrada. El alta usa el mismo ancho: texto y elección a la izquierda y la muestra a
-  la derecha.
+  Inicio en rejilla 7/5 (la última baraja con la carátula grande a la izquierda; las mezclas a la derecha), Barajar
+  con la biblioteca a la izquierda y las opciones fijas a la derecha, Descubrir con sus dos grupos lado a lado en filas
+  de la misma altura, Más con las herramientas en tres columnas, y el resultado ancho con su cabecera fija al lado de
+  la lista. Las pantallas de una sola tarea usan una columna de lectura (`--read`, 44rem) alineada a la izquierda,
+  nunca centrada; Tu resumen (controles a la izquierda y la tarjeta de 400 px centrada a la derecha) y «¿Es aleatorio
+  de verdad?» (los dos gráficos al 50 % y el texto en `--read`) usan todo el ancho. El alta usa el mismo ancho, centrada
+  en vertical: texto y elección a la izquierda y la muestra a la derecha.
 
 ## Botones
 
-Un solo juego en toda la app y en los dos temas. Todos con foco visible (anillo de 3 px en `focus`) y desactivados al
-40 % de opacidad.
+Un solo juego en toda la app y en los dos temas. Todos con foco visible (anillo de 3 px en `focus`, que sigue la forma
+del elemento; en la barra de pestañas del móvil, por dentro del botón para que no se corte) y desactivados al 40 % de
+opacidad.
 
 | Tipo | Clase | Aspecto | Alto |
 |---|---|---|---|
@@ -137,8 +153,8 @@ Un solo juego en toda la app y en los dos temas. Todos con foco visible (anillo 
 ## Iconos
 
 Un solo sistema: SVG de trazo propios en una rejilla de 24 px, trazo de 2 px con puntas y uniones redondeadas, en
-`currentColor` (`ICONS` e `icon()` en `js/app.js`). Nada de emoji como iconos: cambian con cada sistema y rompen el
-trazo. Los ejemplos por tiempo (trayecto, gym, correr, viaje, dormir, a medida) y las mezclas usan iconos de este
+`currentColor` (`ICONS` e `icon()` en `js/app.js`). Nada de emoji ni glifos de texto (▶, ›) como iconos en botones:
+cambian con cada sistema y rompen el trazo; «Reproducir ahora» lleva el icono `play`. Los ejemplos por tiempo (trayecto, gym, correr, viaje, dormir, a medida) y las mezclas usan iconos de este
 juego; el emoji solo aparece si lo escribe el usuario en un nombre.
 
 ## Inicio y mezclas

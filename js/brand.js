@@ -25,9 +25,9 @@ export const DARK = Object.freeze({
 });
 
 /**
- * Tema claro (v1.6): fondo hueso, tarjetas blancas con borde de tinta y la lima como relleno (selección, pestaña
- * activa, marcadores) con texto negro. La lima nunca es texto sobre claro: el verde oscuro queda para los controles
- * pequeños y los enlaces dentro de un texto.
+ * Tema claro (v1.6): fondo hueso, tarjetas blancas con borde de tinta y la lima como relleno solo del botón principal y
+ * de la entrada destacada (con texto negro); lo elegido, un tinte de lima con borde de tinta. La lima nunca es texto
+ * sobre claro: el verde oscuro queda para los iconos, los controles pequeños y los enlaces dentro de un texto.
  */
 export const LIGHT = Object.freeze({
   bg: '#F3F0E6',
