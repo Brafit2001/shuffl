@@ -33,7 +33,10 @@ test('«¿Es aleatorio de verdad?»: Shuffl sale plano, el sesgado no, con tabla
   expect(spread(await heights(page, 'proof-fair'))).toBeLessThan(0.1);
   expect(spread(await heights(page, 'proof-biased'))).toBeGreaterThan(0.15);
   await expect(page.locator('#proof-summary')).toContainText('con Shuffl');
-  await expect(page.locator('#proof-deviation')).toContainText(/Con Shuffl son \d+,\d puntos de diferencia con el 10 %/);
+  // Lo que mide el gráfico, como pregunta, y la desviación en puntos (sin prometer más de lo que se ve).
+  await expect(page.locator('#proof-question')).toHaveText('¿Con qué frecuencia sale primera cada canción?');
+  await expect(page.locator('#panel-proof .ref-key')).toHaveText('10 % esperado');
+  await expect(page.locator('#proof-deviation')).toContainText(/Con Shuffl la diferencia es de \d+,\d puntos/);
   // Escala común: las mismas marcas cada 5 % en los dos, la línea de lo justo centrada en el 10 % y los rótulos
   // en su columna, sin pisar las barras.
   const axis = (id) => page.locator(`#${id} .axis span`).allTextContents();
@@ -191,7 +194,7 @@ test('celebración al terminar, salvo con movimiento reducido', async ({ page })
   await shuffleRock(page);
   await expect(page.locator('#panel-shuffle .confetti')).toHaveCount(1);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.getByRole('button', { name: 'Volver a barajar' }).click();
+  await page.getByRole('button', { name: 'Barajar otra vez' }).click();
   await idle(page);
   await page.waitForTimeout(1700);
   await expect(page.locator('#panel-shuffle .confetti')).toHaveCount(0);

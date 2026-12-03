@@ -193,11 +193,11 @@ test('Tu resumen: tarjeta vertical y cuadrada, logo de Spotify y «Mi top · Shu
   await expect(page.locator('#summary-preview')).toBeVisible();
   expect(await page.locator('#summary-preview').evaluate((img) => [img.naturalWidth, img.naturalHeight])).toEqual([1080, 1920]);
   await expect(page.locator('#summary-out .spotify-attrib')).toBeVisible();
-  // Ya creado, el único principal es Compartir; «Actualizar resumen» solo sale al cambiar de periodo (sin peticiones solas).
+  // Ya creado, el único principal es «Compartir imagen»; «Actualizar tu top» solo sale al cambiar de periodo (sin peticiones solas).
   await expect(page.locator('#summary-go')).toBeHidden();
   await expect(page.locator('#panel-summary .btn.primary:visible')).toHaveCount(1);
   await expect(page.locator('#summary-heading')).toBeFocused();
-  await expect(page.locator('#summary-share')).toHaveText('Compartir');
+  await expect(page.locator('#summary-share')).toHaveText('Compartir imagen');
   await shot(page, 'docs/capturas/26-tu-resumen.png');
   const [story] = await Promise.all([page.waitForEvent('download'), page.locator('#summary-share').click()]);
   expect(story.suggestedFilename()).toMatch(/^shuffl-resumen-\d{4}-\d{2}-\d{2}\.png$/);
@@ -211,7 +211,7 @@ test('Tu resumen: tarjeta vertical y cuadrada, logo de Spotify y «Mi top · Shu
   expect(byName('Mi top · Shuffl')[0].tracks).toHaveLength(30);
 });
 
-test('Tu resumen: al cambiar de periodo no se comparte la tarjeta vieja; «Actualizar resumen» la rehace y volver al anterior no pide nada', async ({ page }) => {
+test('Tu resumen: al cambiar de periodo no se comparte la tarjeta vieja; «Actualizar tu top» la rehace y volver al anterior no pide nada', async ({ page }) => {
   await login(page);
   await openPanel(page, 'summary');
   await page.locator('#summary-go').click();
@@ -226,7 +226,7 @@ test('Tu resumen: al cambiar de periodo no se comparte la tarjeta vieja; «Actua
   await expect(page.locator('#summary-stale')).toContainText('4 semanas');
   await expect(page.locator('#summary-share')).toBeDisabled();
   await expect(page.locator('#summary-playlist')).toBeDisabled();
-  await expect(page.locator('#summary-go')).toHaveText('Actualizar resumen');
+  await expect(page.locator('#summary-go')).toHaveText('Actualizar tu top');
   await expect(page.locator('#summary-go')).toHaveClass(/primary/);
   expect(state.apiCalls.length).toBe(before);
   await page.locator('#summary-go').click();

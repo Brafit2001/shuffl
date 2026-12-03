@@ -49,7 +49,7 @@ test('si Spotify rechaza la Redirect URI y no vuelve, la app enseña la URI nuev
   const help = page.locator('#redirect-help');
   await expect(help).toBeVisible();
   await expect(help).toContainText('un error sobre la Redirect URI');
-  await expect(help.locator('.copy-value')).toHaveValue(BASE);
+  await expect(help.locator('.copy-value')).toHaveText(BASE);
   await expect(help.locator('ol li')).toHaveCount(4);
   await expect(page.locator('#connect')).toBeVisible();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('shuffl.pkce')).reported)).toBe(true);
@@ -68,6 +68,6 @@ test('si el token falla por la Redirect URI, el mensaje es claro y sin el texto 
   const help = page.locator('#redirect-help');
   await expect(help).toBeVisible();
   await expect(help).toContainText('Spotify does not accept the Redirect URI of this address.');
-  await expect(help.locator('.copy-value')).toHaveValue(BASE);
+  await expect(help.locator('.copy-value')).toHaveText(BASE);
   await expect(page.locator('p.error')).toBeHidden();
 });

@@ -82,9 +82,9 @@ test('«Crear atajo de Siri» muestra el enlace de la mezcla, los pasos y el avi
   await page.getByRole('button', { name: 'Crear atajo de Siri para Coche' }).click();
   const sheet = page.locator('#shortcut-sheet');
   await expect(sheet).toBeVisible();
-  await expect(page.locator('#shortcut-link')).toHaveValue(new RegExp(`^${BASE.replace(/[.?]/g, (c) => `\\${c}`)}\\?mezcla=m1&play=1&k=[A-Za-z0-9_-]{22}$`));
+  await expect(page.locator('#shortcut-link')).toHaveText(new RegExp(`^${BASE.replace(/[.?]/g, (c) => `\\${c}`)}\\?mezcla=m1&play=1&k=[A-Za-z0-9_-]{22}$`));
   const key = await page.evaluate(() => JSON.parse(localStorage.getItem('shuffl.linkKey')));
-  await expect(page.locator('#shortcut-link')).toHaveValue(new RegExp(`k=${key}$`));
+  await expect(page.locator('#shortcut-link')).toHaveText(new RegExp(`k=${key}$`));
   await expect(sheet).toContainText('«Oye Siri, Shuffl coche»');
   await expect(sheet).toContainText('Abrir URL');
   await expect(sheet).toContainText('Safari');

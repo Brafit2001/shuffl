@@ -41,5 +41,5 @@ test('sin Web Share copia el enlace, y si no puede lo muestra para copiarlo a ma
 
   await page.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error('denegado')); });
   await page.locator('#share-link').click();
-  await expect(page.locator('#panel-shuffle .play-info .copybox .copy-value')).toHaveValue(`https://open.spotify.com/playlist/${list.id}`);
+  await expect(page.locator('#panel-shuffle .play-info .copybox .copy-value')).toHaveText(`https://open.spotify.com/playlist/${list.id}`);
 });

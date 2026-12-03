@@ -57,7 +57,7 @@
         <ul class="setup-list">
           <li><strong>iPhone:</strong> abre la app (el enlace de arriba) en Safari, pulsa Compartir y elige «Añadir a pantalla de inicio».</li>
           <li><strong>Android:</strong> abre la app (el enlace de arriba) en Chrome, pulsa el menú ⋮ y elige «Instalar app».</li>
-          <li><strong>Ordenador:</strong> en el ordenador no hace falta: sigue en el navegador.</li>
+          <li><strong>Ordenador:</strong> no hace falta instalarla: sigue aquí mismo, en el navegador.</li>
         </ul>
         <p class="setup-warn">No inicies sesión todavía en el navegador. En iPhone, Safari y la app instalada guardan los datos por separado y tendrías que conectarte dos veces. Instálala y sigue desde la app instalada.</p>
       </li>
@@ -73,7 +73,7 @@
               <li><strong class="field-name">App description</strong> cualquier texto, por ejemplo «Barajar mis playlists».</li>
               <li><strong class="field-name">Website</strong> opcional, puedes dejarlo vacío.</li>
               <li><strong class="field-name">Redirect URIs</strong> pega exactamente esta dirección (con la barra final) y pulsa «Add».
-                <span class="copybox"><textarea class="text mono copy-value" readonly rows="2" spellcheck="false" aria-label="Redirect URI" id="redirect-uri">https://juandelmazovazquez.github.io/shuffl/</textarea><button class="btn" type="button" data-copy="redirect-uri">Copiar</button></span></li>
+                <span class="copybox" role="group" aria-label="Redirect URI"><code class="copy-value" id="redirect-uri" translate="no">https://<wbr>juandelmazovazquez.<wbr>github.<wbr>io/<wbr>shuffl/</code><button class="btn" type="button" data-copy="redirect-uri">Copiar</button></span></li>
               <li><strong class="field-name">Which API/SDKs are you planning to use?</strong> marca «Web API».</li>
               <li>Marca la casilla de aceptar las condiciones de Spotify y pulsa «Save».</li>
             </ul>
@@ -95,7 +95,7 @@
       <li>«Invalid redirect URI» al conectar: la Redirect URI de tu app de Spotify no es idéntica a la de arriba (incluida la barra final). Cópiala con el botón. Para cambiarla después: página de tu app → Settings → Edit.</li>
       <li>Error 403 al cargar tus playlists: tu email no está en «User Management» (debe ser el email de tu cuenta de Spotify).</li>
       <li>Error 403 en todo: la cuenta dueña de la app necesita Spotify Premium.</li>
-      <li>«Invalid client»: el Client ID no es el de tu app (son 32 caracteres).</li>
+      <li>«Invalid client»: el Client ID no es el de tu app. Son 32 letras y números; cópialo entero desde la página de tu app.</li>
     </ul>
 
     <p class="guide-cta"><a class="btn primary big" href="../">Abrir Shuffl</a></p>

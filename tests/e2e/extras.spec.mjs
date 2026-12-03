@@ -97,14 +97,27 @@ test('copia solo de álbumes y artistas, y restaurar avisa de que no los restaur
   await expect(page.locator('#restore-library-note')).toContainText('2 álbumes y 1 artistas');
 });
 
+const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
+const fakeUserAgent = (page, ua) => page.addInitScript((value) => Object.defineProperty(navigator, 'userAgent', { get: () => value }), ua);
+
 test('asistente de alta: elegir camino, un paso a la vista con su progreso, copiar la Redirect URI y ayuda de errores típicos', async ({ page }) => {
+  await fakeUserAgent(page, IPHONE_UA);
   await page.goto('/');
-  // Arriba la elección y el requisito de Premium y del límite de personas, en una línea.
+  // Arriba las dos opciones, en la primera pantalla del móvil (390×844) y antes que la muestra.
   await expect(page.locator('#try-demo')).toHaveAttribute('href', '?demo=1');
-  await expect(page.locator('#setup-req')).toContainText('Premium');
-  await expect(page.locator('#setup-req')).toContainText('5 personas');
+  for (const id of ['#try-demo', '#setup-start']) {
+    const box = await page.locator(id).boundingBox();
+    expect(box.y + box.height).toBeLessThanOrEqual(844);
+  }
+  await expect(page.locator('#setup-start')).toContainText('Configurar con mi Spotify');
+  await expect(page.locator('#setup-choose ~ #setup-preview')).toHaveCount(1);
+  // La muestra lleva texto de verdad (inventado), no barras grises.
+  await expect(page.locator('#setup-preview')).toContainText('Domingo lento · Shuffl');
+  await expect(page.locator('#setup-preview')).toContainText('Coral Eléctrico');
   await expect(page.locator('#setup-wizard')).toBeHidden();
   await page.locator('#setup-start').click();
+  // En el asistente solo el paso: sin titular, entrada ni muestra.
+  for (const id of ['#setup-preview', '#setup-lead', '.setup-headline']) await expect(page.locator(id)).toBeHidden();
   const count = page.locator('#setup-count');
   const steps = page.locator('.wizard-steps > li');
   // v1.5.0: instalar, crear la app en Spotify for Developers (campo por campo) y conectar, en ese orden.
@@ -113,6 +126,8 @@ test('asistente de alta: elegir camino, un paso a la vista con su progreso, copi
   await expect(page.locator('#setup-panel-setupInstall')).toBeVisible();
   await expect(page.locator('#setup-panel-setupInstall h2')).toBeFocused();
   await expect(page.locator('#setup-panel-setupInstall')).toContainText('Instala Shuffl en tu móvil');
+  // En iPhone, sus instrucciones primero y el aviso de no iniciar sesión en Safari.
+  await expect(page.locator('#setup-panel-setupInstall .this-device')).toContainText('iPhone');
   await expect(page.locator('#setup-warn')).toContainText('No inicies sesión todavía en el navegador');
   await expect(page.locator('#setup-panel-setupCreate')).toBeHidden();
   await expect(page.locator('#setup-panel-setupConnect')).toBeHidden();
@@ -123,13 +138,21 @@ test('asistente de alta: elegir camino, un paso a la vista con su progreso, copi
   await expect(steps.nth(0)).toHaveClass(/done/);
   await expect(steps.nth(0)).toContainText('Hecho');
   await expect(page.locator('#setup-panel-setupInstall')).toBeHidden();
+  // Los requisitos (Premium y hasta 5 personas), donde se crea la app.
+  await expect(page.locator('#setup-panel-setupCreate #setup-req')).toContainText('Premium');
+  await expect(page.locator('#setup-panel-setupCreate #setup-req')).toContainText('5 personas');
   await expect(page.locator('#open-dashboard')).toHaveAttribute('href', 'https://developer.spotify.com/dashboard');
   await expect(page.locator('#open-dashboard')).toHaveAttribute('target', '_blank');
   await expect(page.locator('#open-dashboard')).toHaveAttribute('rel', 'noopener noreferrer');
   const uri = page.locator('#setup-panel-setupCreate .copybox .copy-value');
-  await expect(uri).toHaveValue(BASE);
-  // La Redirect URI se lee entera en el móvil: el bloque parte líneas y no se sale de su caja.
+  await expect(uri).toHaveText(BASE);
+  // La Redirect URI se lee entera en el móvil: el bloque parte líneas y no se sale de su caja, y solo por sus <wbr>
+  // (tras «://», «.» o «/»): ningún trozo entre dos de ellos queda partido a mitad de palabra.
   expect(await uri.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  expect(await uri.evaluate((el) => [...el.childNodes].filter((n) => n.nodeType === 3).every((n) => {
+    const r = document.createRange(); r.selectNodeContents(n);
+    return new Set([...r.getClientRects()].map((b) => Math.round(b.top))).size === 1;
+  }))).toBe(true);
   for (const field of ['App name', 'App description', 'Website', 'Redirect URIs', 'Which API/SDKs are you planning to use?']) {
     await expect(page.locator('#setup-fields')).toContainText(field);
   }
@@ -166,6 +189,40 @@ test('asistente de alta: elegir camino, un paso a la vista con su progreso, copi
   await page.locator('#client-id').fill(CLIENT_ID);
   await page.locator('#connect').click();
   await expect(page.locator('#tab-home')).toBeVisible();
+});
+
+test('asistente en el ordenador: sigue aquí, sin aviso de iPhone; «Ya tengo mi Client ID» deja los pasos anteriores como opcionales', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await fakeUserAgent(page, 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36');
+  await page.goto('/');
+  await page.locator('#setup-start').click();
+  await expect(page.locator('#setup-panel-setupInstall h2')).toHaveText('En el ordenador, sigue aquí');
+  await expect(page.locator('#setup-desktop')).toContainText('no hace falta instalarla');
+  await expect(page.locator('#setup-warn')).toHaveCount(0);
+  // Las instrucciones del móvil, plegadas.
+  await expect(page.locator('#setup-other-devices')).not.toHaveAttribute('open');
+  await page.locator('#setup-other-devices summary').click();
+  await expect(page.locator('#setup-other-devices')).toContainText('iPhone');
+  await page.locator('#setup-next').click();
+  await expect(page.locator('#setup-panel-setupCreate h2')).toHaveText('Crea tu app en Spotify for Developers');
+
+  // Por «Ya tengo mi Client ID»: los pasos 1 y 2 no se han hecho, son opcionales.
+  await page.locator('#setup-back').click();
+  await page.locator('#setup-back').click();
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await page.locator('#setup-have-id').click();
+  const steps = page.locator('.wizard-steps > li');
+  await expect(page.locator('#setup-count')).toHaveText('Paso 3 de 3');
+  for (const i of [0, 1]) {
+    await expect(steps.nth(i)).toContainText('Opcional');
+    await expect(steps.nth(i)).not.toHaveClass(/done/);
+  }
+  // El error del Client ID, coherente con la ayuda: 32 letras y números, copiado entero.
+  await page.locator('#client-id').fill('abc');
+  await page.locator('#connect').click();
+  await expect(page.locator('#setup-error')).toHaveText('El Client ID tiene 32 letras y números; cópialo entero desde la página de tu app en Spotify for Developers.');
+  await expect(page.locator('#client-id-hint')).toContainText('32 letras y números');
 });
 
 test('diagnóstico de conexión: todo bien y 403 por usuario no añadido', async ({ page }) => {

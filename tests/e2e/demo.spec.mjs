@@ -49,12 +49,39 @@ test('barajar, ver las carátulas generadas y reproducir funciona entero en la d
   // Sin logo de Spotify: nada de lo que se ve viene de Spotify.
   await expect(page.locator('#panel-shuffle .spotify-attrib').first()).toBeHidden();
   await page.locator('#panel-shuffle #play-now').click();
-  await expect(page.locator('#play-msg')).toContainText('iPhone de la demo');
+  await expect(page.locator('#play-msg')).toContainText('Reproducción simulada');
   await expect(page.locator('#play-msg')).toHaveClass('play-ok');
   await idle(page);
-  // «Abrir en Spotify» explica que la playlist no existe en Spotify.
-  await page.locator('#panel-shuffle #open-spotify').click();
-  await expect(page.locator('#toast')).toContainText('no existen en Spotify');
+  expect(calls).toEqual([]);
+});
+
+test('demo honesta: la reproducción se dice simulada, sin «Abrir en Spotify» y con «Conectar mi Spotify» junto al resultado', async ({ page }) => {
+  const calls = await watchSpotify(page);
+  await page.goto('/?demo=1');
+  await page.locator('#tab-shuffle').click();
+  await pick(page, 'shuffle', 'Domingo lento');
+  await page.locator('#shuffle-go').click();
+  const result = page.locator('#panel-shuffle .result');
+  await expect(result.locator('#result-meta')).toBeVisible();
+  await idle(page);
+  // La etiqueta ya dice que es simulada, antes de pulsar; y la confirmación lo repite.
+  await expect(result.locator('#play-now')).toHaveText('Simular reproducción');
+  await result.locator('#play-now').click();
+  await expect(page.locator('#play-msg')).toHaveText(/^Reproducción simulada: en la demo no suena nada/);
+  await expect(page.locator('#play-msg')).not.toContainText('Sonando en');
+  // Ninguna salida a una playlist de Spotify que no existe.
+  await expect(result.locator('#open-spotify')).toHaveCount(0);
+  await expect(result.locator('a[href*="open.spotify.com"]:visible')).toHaveCount(0);
+  // La invitación a conectar, junto al resultado y discreta (no es la acción principal).
+  const invite = result.locator('#demo-invite');
+  await expect(invite).toBeVisible();
+  await expect(invite).toContainText('inventada');
+  await expect(invite.locator('#demo-invite-connect')).toHaveText('Conectar mi Spotify');
+  await expect(invite.locator('.btn.primary')).toHaveCount(0);
+  expect(calls).toEqual([]);
+  await invite.locator('#demo-invite-connect').click();
+  await expect(page).not.toHaveURL(/demo=1/);
+  await expect(page.locator('#setup-start')).toBeVisible();
   expect(calls).toEqual([]);
 });
 

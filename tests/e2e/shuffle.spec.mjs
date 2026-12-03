@@ -15,14 +15,14 @@ test.beforeEach(async ({ page }) => {
 test('pantalla inicial, guía y login completo con PKCE', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Shuffl' })).toBeVisible();
-  await expect(page.locator('.copybox .copy-value')).toHaveValue(BASE);
+  await expect(page.locator('.copybox .copy-value')).toHaveText(BASE);
   await shot(page, `${SHOTS}/01-bienvenida.png`, { fullPage: true });
 
   await toConnect(page);
 
   await page.locator('#client-id').fill('mal');
   await page.locator('#connect').click();
-  await expect(page.getByRole('alert')).toContainText('32 caracteres');
+  await expect(page.getByRole('alert')).toContainText('32 letras y números');
 
   await login(page);
   expect(state.authorizeParams.code_challenge_method).toBe('S256');
@@ -67,7 +67,7 @@ test('barajar dos playlists combinadas en «Mix · Shuffl», volver a barajar y 
   await expect(page.locator('#panel-shuffle .tracks .track')).toHaveCount(30);
 
   const first = names(created).join();
-  await page.getByRole('button', { name: 'Volver a barajar' }).click();
+  await page.getByRole('button', { name: 'Barajar otra vez' }).click();
   await idle(page);
   expect(created.tracks).toHaveLength(180);
   expect(names(created).join()).not.toBe(first);
@@ -222,7 +222,7 @@ test('copia de seguridad: exportar JSON y CSV y restaurar', async ({ page }) => 
 test('ajustes: Redirect URI, idioma e inglés, cerrar sesión', async ({ page }) => {
   await login(page);
   await openPanel(page, 'settings');
-  await expect(page.locator('#panel-settings .copybox .copy-value')).toHaveValue(BASE);
+  await expect(page.locator('#panel-settings .copybox .copy-value')).toHaveText(BASE);
   await expect(page.locator('#settings-client-id')).toHaveValue(CLIENT_ID);
   await shot(page, `${SHOTS}/07-ajustes.png`, { fullPage: true });
   await page.locator('#lang-select').selectOption('en');
@@ -309,7 +309,7 @@ test('volver a barajar a medias: Deshacer sigue recuperando el original y otra p
   await page.locator('#panel-shuffle .btn.primary.big').click();
   await expect(page.locator('#result-meta:visible', { hasText: /^120 (canciones|songs) ·/ })).toBeVisible();
   state.failNextPost = true;
-  await page.getByRole('button', { name: 'Volver a barajar' }).click();
+  await page.getByRole('button', { name: 'Barajar otra vez' }).click();
   await expect(page.getByRole('alert')).toBeVisible();
   expect(state.lists.get('pl_rock').tracks).toHaveLength(100);
 
@@ -406,10 +406,14 @@ test('quitar una canción del resultado se puede deshacer y vuelve a guardarse',
   const created = [...state.lists.values()].find((l) => l.name === 'Rock · Shuffl');
   const first = page.locator('#result-tracks .track').first();
   const name = await first.locator('.track-name').textContent();
+  // La × solo existe dentro de «Editar canciones» (igual en el móvil y en el escritorio).
+  await expect(first.locator('.track-remove')).toBeHidden();
+  await page.locator('#panel-shuffle #edit-tracks').click();
   await first.locator('.track-remove').click();
   await expect(page.locator('#removed-bar')).toBeVisible();
   await expect(page.locator('#removed-msg')).toContainText(name);
-  await expect(page.locator('#panel-shuffle .live')).toHaveText('Guardado en Spotify.', { timeout: 10000 });
+  // El aviso de guardado, junto a la lista.
+  await expect(page.locator('#panel-shuffle #list-status .live')).toHaveText('Guardado en Spotify.', { timeout: 10000 });
   expect(created.tracks).toHaveLength(119);
   await page.locator('#undo-remove').click();
   await expect(page.locator('#result-tracks .track').first().locator('.track-name')).toHaveText(name);

@@ -111,8 +111,8 @@
   --lime: #c6ff3d; --on-lime: #0b0b0b; --edge: #0b0b0b;
   --danger: #b42318; --focus: #3d6b00; --cover-line: rgba(11, 11, 11, .12);
   --shadow: 0 12px 32px rgba(17, 17, 17, .12); --tint-mix: 14%;
-  /* Papeles (claro): texto en tinta, lo elegido en tinte de lima con borde de tinta, bordes de tinta y sombra dura. */
-  --link: var(--text); --slash: var(--accent);
+  /* Papeles (claro): enlaces en verde oscuro, lo elegido en tinte de lima con borde de tinta, bordes de tinta y sombra dura. */
+  --link: var(--accent); --slash: var(--accent);
   --sel-bg: color-mix(in srgb, var(--lime) 32%, var(--surface)); --sel-line: var(--line); --sel-fg: var(--text);
   --row-sel: var(--sel-bg);
   --icon-bg: var(--surface-2); --icon-fg: var(--accent); --icon-line: var(--surface-2);
@@ -127,8 +127,8 @@
     --lime: #c6ff3d; --on-lime: #0b0b0b; --edge: #0b0b0b;
     --danger: #b42318; --focus: #3d6b00; --cover-line: rgba(11, 11, 11, .12);
     --shadow: 0 12px 32px rgba(17, 17, 17, .12); --tint-mix: 14%;
-    /* Papeles (claro): texto en tinta, lo elegido en tinte de lima con borde de tinta, bordes de tinta y sombra dura. */
-    --link: var(--text); --slash: var(--accent);
+    /* Papeles (claro): enlaces en verde oscuro, lo elegido en tinte de lima con borde de tinta, bordes de tinta y sombra dura. */
+    --link: var(--accent); --slash: var(--accent);
     --sel-bg: color-mix(in srgb, var(--lime) 32%, var(--surface)); --sel-line: var(--line); --sel-fg: var(--text);
     --row-sel: var(--sel-bg);
     --icon-bg: var(--surface-2); --icon-fg: var(--accent); --icon-line: var(--surface-2);
@@ -179,8 +179,19 @@ h2.q-title {
 }
 h2.q-title::before { content: none; }
 p { margin: var(--s-2) 0; text-wrap: pretty; }
-a { color: var(--link); text-underline-offset: .15em; }
+a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: .2em; }
 a:hover { text-decoration-thickness: 2px; }
+/* Acción de texto (enlace, botón fantasma, «‹ Volver…», «› Más opciones», «Cambiar»): el mismo aspecto en toda la app
+   y en los dos temas, en --link (lima en oscuro, verde oscuro en claro) y subrayada. Se subraya el texto, nunca el
+   icono ni la flecha (van fuera del subrayado). */
+.btn.ghost, .back-link, .more > summary { color: var(--link); }
+.btn.ghost:not(:has(> span)), .btn.ghost > span, .back-link > span:last-child, .more > summary > .sum-text {
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em;
+}
+@media (hover: hover) {
+  .btn.ghost:hover:not(:disabled):not(:has(> span)), .btn.ghost:hover:not(:disabled) > span,
+  .back-link:hover > span:last-child, .more > summary:hover > .sum-text { text-decoration-thickness: 2px; }
+}
 strong { font-weight: 600; }
 .muted { color: var(--muted); }
 .small { font-size: var(--fs-s); }
@@ -316,9 +327,15 @@ main.setup { padding-top: var(--s-6); padding-bottom: var(--s-7); }
 .text + .btn { margin-top: var(--s-3); }
 /* Valor para copiar: parte líneas (se lee entero en el móvil); «Copiar» al lado o debajo a todo el ancho si no cabe. */
 .copybox { display: flex; flex-wrap: wrap; gap: var(--s-2); }
-.copybox .text { flex: 999 1 16rem; min-width: 0; font-size: var(--fs-s); }
+.copybox .copy-value { flex: 999 1 16rem; }
 .copybox .btn { flex: 1 0 6rem; }
-.copy-value { resize: none; field-sizing: content; min-height: 48px; overflow-wrap: anywhere; word-break: break-all; line-height: 1.45; }
+/* Una dirección se parte solo por sus <wbr> (tras «://», «.» y «/»), no a mitad de palabra; «anywhere» queda como
+   último recurso para un trozo que no quepa. Un toque la selecciona entera (user-select: all). */
+.copy-value {
+  display: block; min-width: 0; min-height: 48px; padding: .625rem .875rem; background: var(--bg); color: var(--text);
+  border: 1.5px solid var(--control); border-radius: var(--r-2); font: 400 var(--fs-s)/1.45 var(--font-mono);
+  overflow-wrap: anywhere; word-break: normal; user-select: all; -webkit-user-select: all;
+}
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .field-label, .search-label { display: block; margin: var(--s-4) 0 var(--s-2); font: 600 var(--fs-s)/1.3 var(--font-body); color: var(--text); }
 .search-label { margin: var(--s-1) var(--s-1) var(--s-2); }
@@ -422,7 +439,7 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
 .setup-headline::before { content: none; }
 .setup-headline mark { background: var(--mark-bg); color: var(--mark-fg); padding: 0 .08em; border-radius: var(--r-1); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .setup-home .lead { font-size: 1.0625rem; }
-/* La muestra: naipes con carátulas inventadas y, delante, un resultado en otro orden. Decorativa y sin texto. */
+/* La muestra: naipes con carátulas inventadas y, delante, una playlist barajada con canciones inventadas. Decorativa. */
 .setup-preview { position: relative; margin: var(--s-5) 0 var(--s-2); padding: var(--s-3) 0 var(--s-2) 96px; }
 .sp-deck { position: absolute; left: 4px; top: var(--s-6); width: 120px; height: 120px; }
 .sp-card {
@@ -438,10 +455,13 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
 }
 .sp-head { display: flex; align-items: center; gap: var(--s-3); padding-bottom: var(--s-2); border-bottom: 1px solid var(--border); }
 .sp-cover { width: 44px; height: 44px; border-radius: var(--r-1); flex: none; }
-.sp-lines { display: grid; gap: 6px; flex: 1; min-width: 0; }
-.sp-bar { display: block; width: var(--w, 70%); height: 8px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--text) 78%, transparent); }
-.sp-bar-title { --w: 80%; height: 10px; }
-.sp-bar-meta { --w: 46%; background: var(--border); height: 7px; }
+.sp-lines { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.sp-lines > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* El nombre de la playlist y sus datos pueden ocupar dos líneas; las canciones, una. */
+.sp-head .sp-lines > span { white-space: normal; text-wrap: balance; }
+.sp-title { font: 700 var(--fs-m)/1.2 var(--font-display); letter-spacing: -.01em; color: var(--text); }
+.sp-song { font: 600 var(--fs-s)/1.25 var(--font-body); color: var(--text); }
+.sp-meta { font: 400 var(--fs-xs)/1.3 var(--font-body); color: var(--muted); }
 .sp-go {
   flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--r-pill);
   background: var(--lime); color: var(--on-lime); border: 1.5px solid var(--on-lime);
@@ -463,8 +483,10 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
 .setup-links .setup-link {
   display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; border-radius: var(--r-1); background: none;
   color: var(--link); font: 600 var(--fs-s)/1.3 var(--font-body); text-decoration: underline; text-decoration-thickness: 1px;
-  text-underline-offset: .25em; cursor: pointer;
+  text-underline-offset: .2em; cursor: pointer;
 }
+/* «Si algo falla ›»: el subrayado va en su texto (.sum-text), no en la flecha. */
+.setup-links summary.setup-link { text-decoration: none; }
 @media (hover: hover) { .setup-links .setup-link:hover { background: none; text-decoration-thickness: 2px; } }
 .setup-links summary.setup-link::before { content: none; }
 .setup-links summary.setup-link::after { content: "›"; display: inline-block; margin-left: var(--s-1); font-size: 1.2rem; line-height: 1; transition: rotate .15s ease; }
@@ -488,6 +510,9 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
 .wizard-steps .done .ws-state::before { content: "✓ "; color: var(--accent); }
 .wizard-steps .current .wizard-step { border-top-color: var(--text); }
 .wizard-steps .current .ws-state { color: var(--text); font-weight: 600; }
+/* Saltado («Ya tengo mi Client ID»): ni hecho ni pendiente, opcional; la barra, discontinua. */
+.wizard-steps .skipped .wizard-step { border-top-style: dashed; }
+.setup-device { margin: 0 0 var(--s-2); font-weight: 600; }
 @media (hover: hover) { .wizard-step:hover .ws-name { text-decoration: underline; text-underline-offset: .15em; } }
 .step-panel { padding: var(--s-5) var(--s-4); background: var(--surface); border: var(--card-bw) solid var(--line); border-radius: var(--r-3); }
 .step-title {
@@ -659,8 +684,16 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
 }
 .card.list-row .card-icon { width: 32px; height: 32px; background: transparent; border-color: transparent; }
 .card.list-row .card-title { font: 600 var(--fs-m)/1.3 var(--font-body); letter-spacing: 0; }
-.card-chevron { flex: none; margin-left: auto; display: grid; color: var(--muted); }
+.card-chevron { flex: none; margin-left: auto; display: grid; align-self: center; color: var(--muted); }
 .card-chevron svg { width: 20px; height: 20px; }
+/* Toda tarjeta abre otra pantalla: la flecha lo dice. En la baldosa va en la línea del nombre. */
+/* En la baldosa del móvil la flecha va abajo, junto a la explicación: el nombre conserva todo el ancho (sin partir
+   «Duplicados» a mitad de palabra). */
+.card.tile { grid-template-columns: auto minmax(0, 1fr) auto; }
+.card.tile .card-title { grid-column: 2 / -1; }
+.card.tile .card-sub { grid-column: 1 / 3; }
+.card.tile .card-chevron { grid-column: 3; grid-row: 2; align-self: end; margin-right: calc(-1 * var(--s-1)); }
+.proof-mini + .card-chevron { margin-left: 0; }
 .card.list-row:focus-visible { outline-offset: -3px; border-radius: var(--r-2); }
 .card.list-row:active { scale: 1; background: var(--surface-2); }
 @media (hover: hover) { .card.list-row:hover { background: var(--surface-2); box-shadow: none; } }
@@ -751,25 +784,28 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
 .empty-card.back { fill: var(--surface); }
 .empty-note { fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* ---------- Resumen ----------
-   Periodo → tarjeta → Compartir (con el formato al lado). Si la tarjeta es de otro periodo, se atenúa, Compartir se
-   desactiva y el aviso dice cuál es; «Actualizar resumen» pasa a ser la acción principal. */
+/* ---------- Tu top ----------
+   Periodo → formato y «Compartir imagen» → la imagen. Si la imagen es de otro periodo, se atenúa, Compartir se
+   desactiva y el aviso dice cuál es; «Actualizar tu top» pasa a ser la acción principal. */
 .summary-controls .field-label { margin-top: var(--s-5); }
 .summary-controls .btn.big { margin-top: var(--s-4); }
 .summary-stale {
   margin: var(--s-4) 0 0; padding: var(--s-3) var(--s-4); font-weight: 500;
   background: var(--surface); border: var(--card-bw) solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--r-2);
 }
-.summary-card { margin-top: var(--s-5); }
+.summary-card { margin-top: var(--s-4); }
 .summary-heading { margin: 0 0 var(--s-3); font: 600 var(--fs-l)/1.3 var(--font-display); letter-spacing: -.01em; text-align: center; }
 .summary-heading:focus { outline: none; }
 .summary-heading:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; border-radius: var(--r-1); }
 .summary-preview { display: block; width: min(340px, 100%); height: auto; margin: 0 auto; border-radius: var(--r-3); border: 1px solid var(--border); box-shadow: var(--shadow); transition: opacity .2s; }
 .summary-out.is-stale .summary-preview { opacity: .35; }
-/* En el móvil, la tarjeta algo más pequeña para que Compartir quede cerca. */
-@media (width < 1024px) { .summary-preview { width: min(280px, 100%); } }
-/* Compartir: formato y botón principal juntos, justo debajo de la tarjeta. */
-.summary-share { margin-top: var(--s-4); padding: var(--s-4); background: var(--surface); border: var(--card-bw) solid var(--line); border-radius: var(--r-3); }
+@media (width < 1024px) { .summary-preview { width: min(300px, 100%); } }
+/* Compartir: formato y botón principal juntos, antes de la imagen. */
+.summary-share { position: relative; margin-top: var(--s-4); padding: var(--s-4); background: var(--surface); border: var(--card-bw) solid var(--line); border-radius: var(--r-3); }
+.summary-share .segmented { margin-top: var(--s-2); }
+/* Periodo en chips de una línea («✓ 4 semanas · 6 meses · Siempre»); solo por debajo de 375 px puede partirse. */
+#summary-range .seg > span { padding-inline: var(--s-1); }
+@media (min-width: 375px) { #summary-range .seg > span { white-space: nowrap; overflow-wrap: normal; } }
 .summary-share .field-label { margin-top: 0; }
 .summary-share .btn.big { margin-top: var(--s-4); }
 .summary-actions > .actions { margin-top: var(--s-4); }
@@ -792,6 +828,7 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
    columna y una rejilla tenue. La línea de lo justo (alto 0, borde de 2 px) se baja 1 px para que su centro caiga
    justo en el 10 %; su rótulo va en la leyenda, fuera de las barras. */
 .proof-lead { margin-bottom: var(--s-3); }
+h2.proof-question { margin: var(--s-4) 0 var(--s-1); }
 .proof-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--s-3); margin-top: var(--s-3); }
 .proof-chart { margin: 0; padding: var(--s-3) var(--s-4) var(--s-4); background: var(--surface); border: var(--card-bw) solid var(--line); border-radius: var(--r-3); display: flex; flex-direction: column; }
 /* La leyenda crece para que las barras de los dos gráficos queden a la misma altura cuando van en paralelo. */
@@ -836,6 +873,9 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
 
 /* ---------- Resultado ---------- */
 .result { position: relative; container-type: inline-size; }
+/* Con un resultado a la vista que trae su propio «‹ Volver…», la cabecera de la pantalla sobra: un solo título (el de la
+   playlist) y un solo «atrás» (Novedades, Más de tus álbumes, Olvidadas, Guardar tu top…). */
+.panel:has(> .result:not([hidden]) #result-back) > :is(.back-link, .tool-title, .lead) { display: none; }
 .result-grid { display: grid; min-width: 0; }
 .result-side, .result-body { min-width: 0; }
 .confetti { position: relative; height: 0; pointer-events: none; z-index: 2; }
@@ -856,25 +896,42 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
 .result-kicker::before { content: "✓ "; }
 .result-head .result-title { margin: var(--s-1) 0 var(--s-1); overflow-wrap: anywhere; }
 .result-meta { margin: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
-/* Reproducir y Abrir: en paralelo si caben, una encima de otra si no (nunca se salen por la derecha). */
-.result-main { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-4); }
-.result-main .btn { flex: 1 1 auto; min-width: 0; padding-inline: var(--s-4); }
-.result-head .reshuffle, .result-head .find-more { width: 100%; margin: var(--s-3) 0 0; }
-.reshuffle svg, .find-more svg { width: 18px; height: 18px; }
-/* Acciones secundarias del resultado: juntas, pequeñas y con icono, debajo de las principales. */
-.result-tools { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-3); }
-.result-tools .btn svg { width: 18px; height: 18px; }
-.note .inline-action { min-height: 44px; padding-inline: var(--s-2); margin-left: calc(-1 * var(--s-2)); }
+/* Las dos acciones principales en una fila al 50 %: «Reproducir ahora» (principal) y la de la pantalla («Barajar otra
+   vez», «Añadir más canciones»), del mismo alto. Sin la segunda, Reproducir a todo el ancho. */
+.result-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); margin-top: var(--s-4); }
+.result-main.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.result-main .btn { min-width: 0; margin: 0; padding-inline: var(--s-2); text-wrap: balance; line-height: 1.15; }
+.result-main .btn.primary { margin-right: 3px; }
+.result-main .btn svg { width: 18px; height: 18px; }
+/* Acciones secundarias: una fila de botones iguales, el icono encima del texto. */
+.result-tools { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--s-2); margin-top: var(--s-3); }
+.result-tools .btn {
+  flex-direction: column; gap: var(--s-1); min-height: 64px; padding: var(--s-2) var(--s-1);
+  font: 600 var(--fs-xs)/1.2 var(--font-body); text-wrap: balance;
+}
+.result-tools .btn svg { width: 20px; height: 20px; }
+/* Demo: por qué no hay «Abrir en Spotify» y la salida a tu cuenta, discreta y junto al resultado. */
+.demo-invite {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2) var(--s-3);
+  margin-top: var(--s-3); padding: var(--s-2) var(--s-2) var(--s-2) var(--s-3); border: 1px solid var(--border); border-radius: var(--r-2);
+}
+.demo-invite p { flex: 1 1 12rem; margin: 0; font-size: var(--fs-s); color: var(--muted); }
+/* Aviso con su acción debajo (no un botón dentro de la frase, que rompe el interlineado). */
+.note-action { margin: var(--s-2) 0 0; font-size: var(--fs-s); color: var(--muted); }
+.note-action p { margin: 0; }
+.note-action .btn { margin: var(--s-1) 0 0 calc(-1 * var(--s-3)); }
 
 /* Cabecera de la lista: «Canciones» y, si se puede editar, «Editar canciones» a la vista. */
 .list-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin-top: var(--s-5); min-height: 44px; }
 .list-title { margin: 0; font: 500 .8125rem/1.4 var(--font-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--label); }
 .list-title::before { content: "// "; color: var(--slash); }
 .edit-toggle[aria-pressed="true"] { color: var(--text); background: var(--surface-2); }
-#swipe-hint, #edit-hint { margin: var(--s-2) 0 0; }
-/* Las ayudas de gestos táctiles solo donde hay dedo; «Editar canciones» solo con ratón (con el dedo, la × está siempre). */
-@media not (pointer: coarse) { #swipe-hint { display: none; } }
-@media (pointer: coarse) { .edit-toggle, #edit-hint { display: none; } }
+/* «Editar canciones», la misma entrada con ratón y con el dedo: fuera del modo, qué hace; dentro, cómo se quita. */
+.edit-hint, .editing-hint { margin: var(--s-2) 0 0; }
+.result.is-editing .edit-hint, .result:not(.is-editing) .editing-hint { display: none; }
+@media (pointer: coarse) { .hint-mouse { display: none; } }
+@media not (pointer: coarse) { .hint-touch { display: none; } }
+#list-status { margin-top: var(--s-2); }
 .show-all { width: 100%; margin-top: var(--s-2); }
 /* Canción quitada: «Deshacer» se queda a la vista (fija abajo) mientras recorres la lista. */
 .removed-bar {
@@ -902,7 +959,7 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
 .cover-slot .track-cover { position: absolute; inset: 0; width: 48px; height: 48px; object-fit: contain; background: var(--surface-2); }
 .cover-note { font-size: 1.1rem; line-height: 1; }
 
-/* Quitar canciones: deslizar a la izquierda o tocar ×. Con ratón, las × salen al entrar en «Editar canciones». */
+/* Quitar canciones: solo dentro de «Editar canciones» (tocar × o, con el dedo, deslizar a la izquierda). */
 .track.removable { position: relative; touch-action: pan-y; transition: transform .2s ease, opacity .2s ease; }
 .track.gone { transform: translateX(-110%) !important; opacity: 0; }
 .track-remove {
@@ -911,9 +968,7 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
 }
 .track-remove:active { background: var(--surface-2); color: var(--danger); }
 .track-remove:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-@media not (pointer: coarse) {
-  .tracks:not(.editing) .track-remove { visibility: hidden; }
-}
+.tracks:not(.editing) .track-remove { display: none; }
 @media (hover: hover) and (pointer: fine) {
   .track-remove:hover { color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
   .tracks.editing .track.removable:hover { background: var(--surface); }
@@ -931,6 +986,11 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
 .search-row .btn { flex: none; min-height: 48px; padding-inline: var(--s-3); }
 #panel-shuffle .picker { max-height: none; overflow: visible; }
 .picker-more { width: 100%; margin-top: var(--s-2); }
+/* Búsqueda sin resultados: el motivo junto al buscador y la salida («Borrar búsqueda») a un toque. */
+.picker-empty-msg { margin: var(--s-3) var(--s-1) 0; color: var(--text); overflow-wrap: anywhere; }
+.picker-empty .btn { margin: var(--s-1) 0 0 calc(var(--s-1) - var(--s-3)); }
+/* La región viva sigue en el árbol aunque esté vacía, para que se anuncie al llenarse. */
+.picker-empty-msg:empty { margin: 0; }
 .cta-summary { margin: 0; font-size: var(--fs-s); color: var(--muted); font-variant-numeric: tabular-nums; }
 #cta-mode { color: var(--text); font-weight: 600; }
 .cta-summary.nothing .cta-sep, .cta-summary.nothing #cta-mode { display: none; }
@@ -1094,17 +1154,22 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
   }
   main.setup-home > * { grid-column: 1; }
   main.setup-home > .setup-preview { grid-column: 2; grid-row: 1 / span 6; align-self: center; margin: 0; padding-left: 156px; }
+  /* En el asistente, una sola columna de lectura: la muestra ya no está. */
+  main.setup-home.in-wizard { grid-template-columns: minmax(0, 40rem); align-content: start; }
   .setup-home .sp-deck { top: var(--s-5); width: 168px; height: 168px; }
   .setup-home .sp-card { width: 136px; height: 136px; }
   .setup-home .sp-result { max-width: 26rem; padding: var(--s-5); }
   .setup-home .sp-head { gap: var(--s-4); padding-bottom: var(--s-3); }
   .setup-home .sp-cover { width: 56px; height: 56px; }
+  .setup-home .sp-title { font-size: var(--fs-l); }
   .setup-home .sp-tracks { gap: var(--s-3); margin-top: var(--s-3); }
   .setup-home .sp-thumb { width: 36px; height: 36px; }
   .setup-home .sp-go { width: 40px; height: 40px; }
   /* Un solo borde izquierdo en todas las pantallas: el de la cabecera. Las de una tarea usan una columna de lectura
      (--read) alineada a la izquierda, no centrada; Inicio, Barajar, Descubrir y Más usan todo el ancho. */
   .panel { max-width: var(--read); margin-inline: 0; }
+  /* Un resultado usa todo el ancho, como el de Barajar: acciones a la izquierda y la lista a la derecha. */
+  .panel:has(> .result:not([hidden])) { max-width: none; }
   #panel-home, #panel-shuffle, #panel-discover, #panel-more { max-width: none; }
   .back-link { margin-top: 0; }
 
@@ -1159,13 +1224,14 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
   /* Tu resumen: a todo el ancho; controles y acciones a la izquierda, la tarjeta (≥ 380 px) centrada a la derecha. */
   #panel-summary {
     max-width: none; display: grid; grid-template-columns: minmax(0, 28rem) minmax(0, 1fr); column-gap: var(--s-7);
-    grid-template-rows: auto auto auto auto 1fr; align-items: start;
+    grid-template-rows: auto auto auto auto auto 1fr; align-items: start;
   }
   #panel-summary > :not(.summary-controls, .summary-out) { grid-column: 1 / -1; }
   #panel-summary .summary-controls { grid-column: 1; grid-row: 4; }
   #panel-summary .summary-out { display: contents; }
-  #panel-summary .summary-card { grid-column: 2; grid-row: 4 / span 2; position: sticky; top: calc(var(--top-h) + var(--s-5)); }
-  #panel-summary .summary-actions { grid-column: 1; grid-row: 5; }
+  #panel-summary .summary-share { grid-column: 1; grid-row: 5; }
+  #panel-summary .summary-card { grid-column: 2; grid-row: 4 / span 3; margin-top: var(--s-5); position: sticky; top: calc(var(--top-h) + var(--s-5)); }
+  #panel-summary .summary-actions { grid-column: 1; grid-row: 6; }
   #panel-summary > .tool-title, #panel-summary > .lead { max-width: var(--read); }
   .summary-preview { width: min(400px, 100%); }
   /* ¿Es aleatorio de verdad?: los dos gráficos al 50 % del ancho completo; el texto, en columna de lectura. */
@@ -1174,7 +1240,6 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
   #panel-proof .proof-charts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); }
   .proof-chart .axis, .proof-chart .bars { height: 150px; }
 
-  .result-head .reshuffle { margin-top: var(--s-3); }
 }
 /* Escritorio ancho: el aviso de demo cabe en la misma línea, como pastilla. */
 @media (min-width: 1280px) {

@@ -333,7 +333,10 @@ test('si no hay artistas distintos suficientes lo explica en vez de rellenar con
   await openPanel(page, 'new');
   await page.locator('#new-go').click();
   await expect(resultMeta(page)).toContainText('9 canciones');
-  await expect(page.locator('#panel-new .note')).toContainText('con un máximo de 3 por artista');
+  // Aviso breve (dos líneas como mucho) junto a la acción de añadir: cuántas y el máximo, y cómo cambiarlo.
+  const note = page.locator('#panel-new #new-short-note');
+  await expect(note).toContainText('9 canciones · máximo 3 por artista');
+  await expect(note.getByRole('button', { name: 'Cambiar el máximo por artista' })).toBeVisible();
   await idle(page);
   expect(Math.max(...perArtistCounts(byName('Novedades · Shuffl')[0]))).toBe(3);
   await back(page, 'new');
@@ -391,7 +394,12 @@ for (const [path, lang, other, cta] of [['guia/', 'es', 'guide/', 'Abrir Shuffl'
     for (const field of ['App name', 'App description', 'Website', 'Redirect URIs', 'Which API/SDKs are you planning to use?', 'Web API', 'Settings']) {
       await expect(page.locator('.guide-steps')).toContainText(field);
     }
-    await expect(page.locator('#redirect-uri')).toHaveValue('https://juandelmazovazquez.github.io/shuffl/');
+    await expect(page.locator('#redirect-uri')).toHaveText('https://juandelmazovazquez.github.io/shuffl/');
+    // En el móvil la dirección se parte por sus barras y puntos, nunca a mitad de palabra.
+    expect(await page.locator('#redirect-uri').evaluate((el) => [...el.childNodes].filter((n) => n.nodeType === 3).every((n) => {
+      const r = document.createRange(); r.selectNodeContents(n);
+      return new Set([...r.getClientRects()].map((b) => Math.round(b.top))).size === 1;
+    }))).toBe(true);
     for (const a of await page.locator('a[href^="http"]').all()) {
       await expect(a).toHaveAttribute('target', '_blank');
       await expect(a).toHaveAttribute('rel', 'noopener noreferrer');

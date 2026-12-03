@@ -165,7 +165,7 @@ test.describe('con la hoja ya aceptada', () => {
     expect(byName('Chill · Shuffl')[0].tracks).toHaveLength(80);
   });
 
-  test('«Volver a barajar» no escribe en una playlist que ya no está (otra pestaña la quitó): lo explica', async ({ page }) => {
+  test('«Barajar otra vez» no escribe en una playlist que ya no está (otra pestaña la quitó): lo explica', async ({ page }) => {
     await login(page);
     await openPanel(page, 'forgotten');
     await page.locator('#forgotten-go').click();
@@ -175,7 +175,7 @@ test.describe('con la hoja ya aceptada', () => {
     state.lists.delete(list.id);
     const writes = state.writes.length;
     await page.locator('#forgotten-again').click();
-    await expect(page.locator('#panel-forgotten .error')).toContainText('ya no está en tu biblioteca');
+    await expect(page.locator('#panel-forgotten .error:visible')).toContainText('ya no está en tu biblioteca');
     expect(state.writes.length).toBe(writes);
   });
 
@@ -197,7 +197,7 @@ test.describe('con la hoja ya aceptada', () => {
     expect(state.lists.has('old')).toBe(true);
   });
 
-  test('«Volver a barajar» reordena la misma playlist: no crea ni borra', async ({ page }) => {
+  test('«Barajar otra vez» reordena la misma playlist: no crea ni borra', async ({ page }) => {
     await login(page);
     await pick(page, 'shuffle', 'Rock');
     await page.locator('#shuffle-go').click();

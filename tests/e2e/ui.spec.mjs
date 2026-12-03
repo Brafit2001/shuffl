@@ -36,7 +36,7 @@ test('Inicio: tarjetas de atajo, y «volver a barajar mi última mezcla» aparec
   await idle(page);
 
   await page.locator('#tab-home').click();
-  await expect(page.locator('#card-last-mix')).toContainText('Volver a barajar');
+  await expect(page.locator('#card-last-mix')).toContainText('Barajar otra vez');
   await expect(page.locator('#again-name')).toHaveText('Rock + Chill');
   await shot(page, 'docs/capturas/08-inicio.png');
   const before = state.writes.length;
@@ -152,4 +152,37 @@ test('tirar hacia abajo desde arriba refresca las playlists', async ({ page }) =
   await expect(page.locator('#ptr')).toHaveText('Playlists actualizadas');
   expect(loads).toBeGreaterThan(0);
   await expect(page.locator('#panel-shuffle label.row', { hasText: 'Recién llegada' })).toBeVisible();
+});
+
+test('búsqueda sin resultados: lo dice junto al buscador y «Borrar búsqueda» devuelve la lista', async ({ page }) => {
+  await login(page);
+  await page.locator('#tab-shuffle').click();
+  const panel = page.locator('#panel-shuffle');
+  const search = panel.locator('input[type=search]');
+  const rows = panel.locator('.picker li:not(.picker-group):visible');
+  const total = await rows.count();
+  expect(total).toBeGreaterThan(1);
+  const empty = panel.locator('.picker-empty-msg');
+  await expect(empty).toHaveAttribute('role', 'status');
+  await expect(empty).toBeEmpty();
+  await search.fill('zyzyzy');
+  await expect(rows).toHaveCount(0);
+  await expect(empty).toHaveText('No hay playlists que coincidan con «zyzyzy».');
+  // El aviso va justo debajo del buscador, antes que la lista (no abajo en el resumen).
+  const s = await search.boundingBox();
+  const e = await empty.boundingBox();
+  expect(e.y).toBeGreaterThan(s.y + s.height - 1);
+  expect(e.y - (s.y + s.height)).toBeLessThan(40);
+  const clear = panel.getByRole('button', { name: 'Borrar búsqueda' });
+  await expect(clear).toBeVisible();
+  await clear.click();
+  await expect(search).toHaveValue('');
+  await expect(search).toBeFocused();
+  await expect(rows).toHaveCount(total);
+  await expect(empty).toBeEmpty();
+  await expect(clear).toBeHidden();
+  // Con coincidencias no hay aviso.
+  await search.fill('chill');
+  await expect(rows.first()).toBeVisible();
+  await expect(empty).toBeEmpty();
 });

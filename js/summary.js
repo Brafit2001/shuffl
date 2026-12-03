@@ -1,4 +1,4 @@
-// «Tu resumen»: tarjeta para compartir (vertical 1080×1920 para historias y cuadrada 1080×1080).
+// «Tu top»: tarjeta para compartir (vertical 1080×1920 para historias y cuadrada 1080×1080).
 // Normas de marca de Spotify: las carátulas se dibujan enteras (sin recortar ni deformar) y sin nada encima,
 // junto al logo oficial de Spotify sin modificar. El texto va siempre al lado, nunca sobre una imagen.
 import { fitText } from './cover.js';
@@ -38,10 +38,10 @@ export function summaryLayout(format, counts = { artists: 5, tracks: 5 }) {
       w, h, pad,
       brand: { x: pad, y: 64, s: 110 },
       title: { x: pad, y: 290, w: w - pad * 2, size: 96 },
-      range: { x: pad, y: 350, size: 36 },
+      range: { x: pad, y: 350, size: 40 },
       heads, rows,
       logo: { x: w - pad - logoW, y: h - 72 - logoW / SPOTIFY_LOGO_RATIO, w: logoW, h: logoW / SPOTIFY_LOGO_RATIO },
-      footer: { x: pad, y: h - 72 - logoW / SPOTIFY_LOGO_RATIO / 2, size: 30 },
+      footer: { x: pad, y: h - 72 - logoW / SPOTIFY_LOGO_RATIO / 2, size: 34 },
     };
   }
   const img = 92;
@@ -61,10 +61,10 @@ export function summaryLayout(format, counts = { artists: 5, tracks: 5 }) {
     w, h, pad,
     brand: { x: pad, y: 64, s: 80 },
     title: { x: pad + 100, y: 120, w: w - pad * 2 - 100, size: 64 },
-    range: { x: pad + 100, y: 180, size: 30 },
+    range: { x: pad + 100, y: 180, size: 32 },
     heads, rows,
     logo: { x: w - pad - logoW, y: h - 56 - logoW / SPOTIFY_LOGO_RATIO, w: logoW, h: logoW / SPOTIFY_LOGO_RATIO },
-    footer: { x: pad, y: h - 56 - logoW / SPOTIFY_LOGO_RATIO / 2, size: 26 },
+    footer: { x: pad, y: h - 56 - logoW / SPOTIFY_LOGO_RATIO / 2, size: 28 },
   };
 }
 
@@ -142,7 +142,8 @@ export async function renderSummary(data, format) {
       ctx.fillRect(r.img.x, r.img.y, r.img.s, r.img.s);
     }
     const nameSize = format === 'story' ? 44 : 30;
-    const subSize = format === 'story' ? 32 : 22;
+    // El texto pequeño (artistas de cada canción) también se tiene que leer en la vista previa reducida.
+    const subSize = format === 'story' ? 36 : 26;
     const name = fitText(measure(body), `${r.i + 1}. ${item.name}`, r.text.w, { start: nameSize, min: Math.round(nameSize * 0.7) });
     ctx.font = body(name.size);
     ctx.fillStyle = SUMMARY_COLORS.text;
@@ -151,7 +152,7 @@ export async function renderSummary(data, format) {
       const sub = fitText(measure((s) => `400 ${s}px ${BODY}`), item.sub, r.text.w, { start: subSize, min: Math.round(subSize * 0.8) });
       ctx.font = `400 ${sub.size}px ${BODY}`;
       ctx.fillStyle = SUMMARY_COLORS.muted;
-      ctx.fillText(sub.text, r.text.x, r.text.y + r.text.h / 2 + sub.size + 4);
+      ctx.fillText(sub.text, r.text.x, r.text.y + r.text.h / 2 + sub.size + 2);
     }
   });
 

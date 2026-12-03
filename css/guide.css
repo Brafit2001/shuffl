@@ -1,8 +1,16 @@
 /* Guía de instalación (guia/, guide/): usa la paleta y los componentes de styles.css; aquí solo su maquetación. */
+/* La cabecera, alineada con la columna de lectura (el mismo borde izquierdo que el texto), como en la app. */
+.guide-page .top { padding-inline: max(var(--s-4), calc((100% - var(--read)) / 2 + var(--s-4))); }
 .guide-page main.guide { max-width: var(--read); padding: var(--s-6) var(--s-4) var(--s-8); }
 .guide-brand { display: flex; align-items: center; gap: var(--s-2); color: var(--text); text-decoration: none; font: 700 var(--fs-xl)/1 var(--font-display); letter-spacing: -.02em; }
 .guide-brand img { border-radius: 22%; }
-.guide-lang { margin-left: auto; font-weight: 600; font-size: var(--fs-s); min-height: 44px; display: inline-flex; align-items: center; }
+/* El idioma, como un botón pequeño (no un enlace suelto): la misma forma que los controles de la app. */
+.guide-lang {
+  margin-left: auto; display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--s-3);
+  border: 1.5px solid var(--control); border-radius: var(--r-pill); color: var(--text); text-decoration: none;
+  font: 600 var(--fs-s)/1 var(--font-body);
+}
+@media (hover: hover) { .guide-lang:hover { border-color: var(--text); } }
 .guide-title { margin: 0 0 var(--s-3); }
 .guide .lead { margin-bottom: var(--s-3); }
 /* Antes de empezar: los requisitos, a la vista y antes que los pasos. */
@@ -21,4 +29,7 @@
 .guide .copybox { display: flex; margin-top: var(--s-2); }
 .guide-cta { margin: var(--s-6) 0 var(--s-4); }
 .guide-cta .btn { display: flex; width: 100%; }
-@media (min-width: 1024px) { .guide-page main.guide { padding-inline: var(--s-6); } }
+@media (min-width: 1024px) {
+  .guide-page main.guide { padding-inline: var(--s-6); }
+  .guide-page .top { padding-inline: max(var(--s-6), calc((100% - var(--read)) / 2 + var(--s-6))); }
+}

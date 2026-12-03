@@ -41,7 +41,7 @@ test('Más en tres grupos por uso, con la prueba destacada, y Descubrir dice qu�
   await expect(page.locator('#card-proof .proof-mini span')).toHaveCount(10);
   await page.locator('#tab-discover').click();
   for (const key of ['new', 'explore', 'forgotten']) await expect(page.locator(`#card-${key} .card-sub`)).toContainText('Crea una playlist');
-  await expect(page.locator('#card-summary .card-sub')).toContainText('Crea una tarjeta');
+  await expect(page.locator('#card-summary .card-sub')).toContainText('Crea una imagen');
 });
 
 test('el cambio de pestaña es inmediato, sin View Transitions ni saltos de layout (CLS ≈ 0)', async ({ page }) => {
@@ -85,7 +85,7 @@ test('cada pestaña conserva su posición de scroll', async ({ page }) => {
   expect(await page.evaluate(() => window.scrollY)).toBe(y);
 });
 
-test('Inicio tras barajar: tarjeta con carátula, nombre, fecha, «Volver a barajar» y «Elegir otras playlists»', async ({ page }) => {
+test('Inicio tras barajar: tarjeta con carátula, nombre, fecha, «Barajar otra vez» y «Elegir otras playlists»', async ({ page }) => {
   await login(page);
   await pick(page, 'shuffle', 'Rock');
   await page.locator('#shuffle-go').click();

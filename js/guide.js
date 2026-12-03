@@ -1,4 +1,5 @@
-// Guía de instalación (guia/, guide/): botón para copiar la Redirect URI. Sin módulos ni dependencias.
+// Guía de instalación (guia/, guide/): botón para copiar la Redirect URI (el texto del <code>, sin los <wbr>). Sin
+// módulos ni dependencias.
 const LABELS = document.documentElement.lang === 'en' ? { copied: 'Copied', selected: 'Selected' } : { copied: 'Copiada', selected: 'Seleccionada' };
 
 for (const btn of document.querySelectorAll('button[data-copy]')) {
@@ -11,10 +12,10 @@ for (const btn of document.querySelectorAll('button[data-copy]')) {
   let timer = null;
   btn.addEventListener('click', async () => {
     try {
-      await navigator.clipboard.writeText(field.value);
+      await navigator.clipboard.writeText(field.textContent);
       btn.textContent = LABELS.copied;
     } catch {
-      field.select();
+      getSelection().selectAllChildren(field);
       btn.textContent = LABELS.selected;
     }
     note.textContent = btn.textContent;
