@@ -126,15 +126,20 @@ Tres niveles de rótulo, cada uno para lo suyo:
 - Móvil: una columna de 40rem como máximo, la cabecera opaca arriba (nada se lee a través de ella) y la barra de
   pestañas abajo, opaca, en `surface`.
 - En el móvil, las barras de acción fijas van pegadas encima de las pestañas: un solo bloque fijo con la misma
-  superficie y una sola línea arriba. Hay tres y como mucho se ve una: la de Barajar (una línea de 13 px con el destino
-  y «Cambiar destino» al lado, y el botón de 48 px, a 8 px de las pestañas; como mucho 112 px), la de «Editar
-  canciones» del resultado («Terminar», 48 px) y «Compartir imagen» de Tu top. La app publica la altura real de la que
+  superficie y una sola línea arriba. Hay tres y como mucho se ve una: la de Barajar (el destino en 13 px, en una línea o dos si no cabe, nunca
+  cortado, con «Cambiar destino» al lado, y el botón de 48 px, a 8 px de las pestañas; como mucho 112 px), la de «Editar
+  canciones» del resultado (lo quitado, «Editando · 2 quitadas», con «Deshacer» y «Terminar» de 44 px) y «Compartir
+  imagen» de Tu top. La app publica la altura real de la que
   se ve en `--cta-h`; `--dock` (pestañas + área segura + barra) es lo que reservan el contenido, el scroll del foco y
   los avisos flotantes. `tests/e2e/dock.spec.mjs` comprueba que no se solapa a 390 × 844 y 320 × 667.
 - Los avisos que confirman algo (reproducción, enlace copiado) flotan encima de ese bloque, con el borde izquierdo en
   `accent`, sin mover el contenido, y se cierran con ×. Los que piden una decisión van en línea, junto a su acción.
 - La franja de la demo, en el móvil, se recoge al bajar y vuelve al subir; recogida, la cabecera lleva la etiqueta
   «Demo» junto a la marca. Si la etiqueta no cabe sin tocar «Conectar mi Spotify», la franja no se recoge.
+- Ningún botón corta su texto con «…»: si no cabe en una línea, pasa a dos o a una fila propia (`flex-wrap` con
+  `min-width: fit-content`). Lo comprueba `tests/e2e/usabilidad.spec.mjs` a 320, 390 y 1440 px.
+- Los ejemplos por tiempo, en el móvil, van en una sola fila que se desliza (`.presets`, 48 px de alto, sin barra de
+  scroll en táctil) y sangran hasta el borde de la pantalla; el elegido se desplaza hasta verse entero.
 - Descubrir y Más tienen tres pesos: la entrada destacada (`.card.feature`), baldosas compactas en rejilla (`.tile`,
   dos por fila en el móvil y tres en el escritorio de Más; `.tile.wide` a lo ancho) y, para la cuenta y la app, filas
   de lista sin tarjeta (`.list-row`: icono, texto y flecha, con una línea entre filas). Toda tarjeta que abre otra
@@ -142,7 +147,9 @@ Tres niveles de rótulo, cada uno para lo suyo:
 - Las baldosas de una misma rejilla miden lo mismo (la más alta manda) y llevan la flecha en el mismo sitio: abajo a
   la derecha en el móvil; en el escritorio, a la altura del centro del icono (en Descubrir, con textos de una línea,
   todo centrado en vertical). Las anchas y la destacada, con la flecha centrada.
-- Una tarjeta destacada (`.card.feature`) ocupa toda la fila de su rejilla; como mucho una por pantalla.
+- Una tarjeta destacada (`.card.feature`) ocupa toda la fila de su rejilla; como mucho una por pantalla. En Más, la
+  prueba de aleatoriedad va después de las herramientas como fila destacada (`.card.promo`, de 56 a 72 px, borde
+  `--feature-line` y sombra `--lift`) con un gráfico en miniatura en lugar del icono.
 - Escritorio (≥ 1024 px): pestañas en la cabecera (la activa, una pastilla `--sel-*`), área de trabajo de `--work`
   (70rem) y **un solo borde izquierdo**: el del logo de la cabecera. Todos los títulos y contenidos empiezan ahí.
   Inicio en rejilla 7/5 (la última baraja con carátula de 200 px y la parte de la derecha para título y acciones; las
@@ -151,7 +158,8 @@ Tres niveles de rótulo, cada uno para lo suyo:
   con la biblioteca a la izquierda y las opciones fijas a la derecha, Descubrir con sus dos grupos lado a lado en filas
   de la misma altura, Más con las herramientas en tres columnas, y el resultado ancho con su cabecera fija al lado de
   la lista, que no pasa de 45rem. Las pantallas de una sola tarea usan una columna de lectura (`--read`, 44rem)
-  alineada a la izquierda; solo el asistente de alta va centrado; Tu top en una imagen (controles y Compartir a la izquierda y la imagen de 400 px centrada a la derecha) y «¿Es aleatorio
+  alineada a la izquierda; solo el asistente de alta va centrado; Tu top en una imagen (controles y Compartir a la izquierda y la imagen de 400 px centrada a la derecha; en el móvil, la
+  imagen mide como mucho 360 px de alto y «Ampliar» la abre en un diálogo) y «¿Es aleatorio
   de verdad?» (los dos gráficos al 50 % y el texto en `--read`) usan todo el ancho. El alta usa el mismo ancho, centrada
   en vertical: texto y elección a la izquierda y la muestra a la derecha.
 
@@ -184,16 +192,20 @@ juego; el emoji solo aparece si lo escribe el usuario en un nombre.
   vista (`--sel-*`; al pasar, lima). Atajo de Siri, editar y borrar van en «⋯»: un popover con botones, anclado a su
   botón con anclaje CSS (o una hoja abajo si el navegador no lo tiene), que se cierra con Esc o tocando fuera.
 - «Activar agitar para barajar» es un botón pequeño con su icono, alineado con las tarjetas.
+- En el móvil, bajo la última baraja y antes de las mezclas, una fila de dos baldosas mini (`.home-quick-mini`: «Por
+  tiempo» y «¿Es aleatorio?») con el mismo componente que los Atajos del escritorio, que allí no se ve.
 
 ## Resultado
 
-- Lo mismo en Barajar, Novedades, Más de tus álbumes y Olvidadas: título, datos y dos filas de acciones. Arriba,
-  «Reproducir ahora» (principal) y la acción de repetir («Barajar otra vez» o «Añadir más canciones») al 50 %;
-  debajo, las secundarias a partes iguales con el icono encima del texto (`.result-tools`).
+- Lo mismo en Barajar, Novedades, Más de tus álbumes y Olvidadas: título, datos y acciones. «Reproducir ahora»
+  (principal) a todo el ancho y, debajo, las demás a partes iguales con icono y texto (`.result-tools`); si una no
+  cabe entera, baja a una fila propia.
 - Cada canción lleva su número de orden en mono (`label`, con ceros: 01, 02…; las quitadas no cuentan) a la izquierda
   y, si ya se conoce, su duración (m:ss, mono) a la derecha. El número es decorativo para lectores de pantalla.
 - Quitar canciones solo dentro del modo «Editar canciones», igual en el móvil y en el escritorio; el aviso de guardado
-  y «Deshacer» van junto a la lista.
+  y «Deshacer» van junto a la lista (en el móvil, en la barra fija de la edición). La × (`.track-remove`) es un círculo
+  de 32 px con borde dentro de una zona de 44 × 44, separada de la duración; al pasar o pulsar se tiñe de `danger`.
+  «Terminar» (el mismo botón pulsado) lleva contorno y no subrayado.
 
 ## Alta
 
