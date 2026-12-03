@@ -2626,7 +2626,7 @@ function proofPanel() {
     // La desviación en palabras: la canción que más se aleja del 10 % y cuántos puntos.
     const expected = PROOF_RUNS / PROOF_SONGS;
     const worst = (c) => c.reduce((w, x) => (Math.abs(x - expected) > Math.abs(w - expected) ? x : w), c[0]);
-    const points = (c) => (Math.abs(c - expected) / PROOF_RUNS * 100).toLocaleString(getLang(), { maximumFractionDigits: 1 });
+    const points = (c) => (Math.abs(c - expected) / PROOF_RUNS * 100).toLocaleString(getLang(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
     summary.textContent = t('proofSummary', { fair: pct(worst(fair)), biased: pct(worst(biased)) });
     deviation.textContent = t('proofDeviation', { fpp: points(worst(fair)), bpp: points(worst(biased)), n: fmt(PROOF_RUNS) });
     setKids(tableBox, h('summary', {}, t('proofTable')),

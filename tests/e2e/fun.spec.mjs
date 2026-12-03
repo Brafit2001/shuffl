@@ -33,7 +33,7 @@ test('«¿Es aleatorio de verdad?»: Shuffl sale plano, el sesgado no, con tabla
   expect(spread(await heights(page, 'proof-fair'))).toBeLessThan(0.1);
   expect(spread(await heights(page, 'proof-biased'))).toBeGreaterThan(0.15);
   await expect(page.locator('#proof-summary')).toContainText('con Shuffl');
-  await expect(page.locator('#proof-deviation')).toContainText(/Con Shuffl son [\d,]+ puntos de diferencia con el 10 %/);
+  await expect(page.locator('#proof-deviation')).toContainText(/Con Shuffl son \d+,\d puntos de diferencia con el 10 %/);
   // Escala común: las mismas marcas cada 5 % en los dos, la línea de lo justo centrada en el 10 % y los rótulos
   // en su columna, sin pisar las barras.
   const axis = (id) => page.locator(`#${id} .axis span`).allTextContents();
