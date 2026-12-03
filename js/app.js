@@ -696,8 +696,9 @@ function createPicker({ multi, disabledReason, onChange }) {
   const group = `pick-${++pickerSeq}`;
   const selected = new Set();
   const list = h('ul', { class: 'picker' });
+  const searchId = `${group}-search`;
   const search = h('input', {
-    type: 'search', class: 'search', placeholder: t('search'), 'aria-label': t('search'),
+    type: 'search', class: 'search', id: searchId, placeholder: t('search'),
     oninput: () => {
       const q = search.value.trim().toLowerCase();
       list.querySelectorAll('li').forEach((li) => { li.hidden = q !== '' && !(li.dataset.name ?? '').includes(q); });
@@ -732,7 +733,7 @@ function createPicker({ multi, disabledReason, onChange }) {
   }
 
   const picker = {
-    el: h('div', { class: 'picker-wrap' }, search, list, spotifyAttribution()),
+    el: h('div', { class: 'picker-wrap' }, h('label', { class: 'search-label', for: searchId }, t('searchLabel')), search, list, spotifyAttribution()),
     getSelected: () => S.playlists.filter((p) => selected.has(p.id)),
     /** Sustituye la selección por las playlists de `ids` que se puedan elegir. Devuelve cuántas quedaron. */
     setSelected(ids) {
@@ -1033,7 +1034,7 @@ function renderResult(container, status, o) {
     return li;
   });
 
-  setKids(container,
+  setKids(container, h('div', { class: 'result-grid' }, h('div', { class: 'result-side' },
     h('header', { class: 'result-head' },
       h('p', { class: 'result-kicker' }, o.kicker ?? o.title ?? t('resultDone')),
       h('h2', { class: 'result-title', id: 'result-playlist' }, name),
@@ -1043,7 +1044,8 @@ function renderResult(container, status, o) {
         h('a', { class: 'btn', href: spotifyUrl(o.playlistId), target: '_blank', rel: 'noopener noreferrer', id: 'open-spotify' }, t('openInSpotify'))),
       o.headExtra ?? null,
       info),
-    ...o.notes.map((n) => h('p', { class: 'note' }, n)),
+    ...o.notes.map((n) => h('p', { class: 'note' }, n))),
+  h('div', { class: 'result-body' },
     o.editable ? h('p', { class: 'muted small', id: 'swipe-hint' }, t(o.reshuffle ? 'swipeHintPull' : 'swipeHint')) : null,
     h('ol', { class: 'tracks', 'aria-label': t('preview') }, rows),
     moreNote,
@@ -1052,7 +1054,7 @@ function renderResult(container, status, o) {
       h('button', { class: 'btn', type: 'button', id: 'share-link', onclick: () => shareLink(o.playlistId, info) }, t('share')),
       ...(o.extra ?? []),
       undoBtn,
-      h('button', { class: 'btn', type: 'button', onclick: () => back() }, t('back'))),
+      h('button', { class: 'btn', type: 'button', onclick: () => back() }, t('back'))))),
   );
   container.playNow = () => playNow(o.playlistId, info, status);
   // Tirar hacia abajo en el resultado rebaraja (si la pantalla lo permite); fuera del resultado, refresca las playlists.
@@ -1394,7 +1396,9 @@ function shufflePanel() {
   const form = h('div', {},
     h('h2', { class: 'tool-title' }, t('tabShuffle')),
     h('p', { class: 'lead' }, t('shuffleLead')),
-    sourceBox, kindBox, h('div', { class: 'dest-wrap' }, h('h2', {}, t('shuffleWhere')), destBox), go, moreBox);
+    h('div', { class: 'shuffle-grid' },
+      h('div', { class: 'shuffle-pick' }, sourceBox),
+      h('div', { class: 'shuffle-opts' }, kindBox, h('div', { class: 'dest-wrap' }, h('h2', {}, t('shuffleWhere')), destBox), go, moreBox)));
   const rouletteCard = h('button', { class: 'card compact', type: 'button', id: 'card-roulette', onclick: () => S.show('roulette') },
     h('span', { class: 'card-icon' }, icon(...ICONS.roulette)),
     h('span', {}, h('span', { class: 'card-title' }, t('rouletteTitle')), h('span', { class: 'card-sub' }, t('cardRouletteSub'))));
@@ -2436,7 +2440,7 @@ function diagPanel() {
     h('h2', {}, t('diagRun')), h('p', { class: 'muted' }, t('diagLead')), diagBtn, diagList,
     h('h2', {}, t('errorsTitle')), errList,
     h('div', { class: 'actions' },
-      h('button', { class: 'btn primary', type: 'button', id: 'copy-report', onclick: () => copyReport() }, t('copyReport')),
+      h('button', { class: 'btn', type: 'button', id: 'copy-report', onclick: () => copyReport() }, t('copyReport')),
       h('button', { class: 'btn', type: 'button', id: 'clear-errors', onclick: () => { clearErrors(); syncErrors(); } }, t('clearErrors'))),
     copyMsg, copyArea);
   panel.refresh = () => { syncCounts(); syncErrors(); };
@@ -2529,8 +2533,9 @@ function proofPanel() {
       style: `--h:${(c / scale) * 100}%;--i:${i}`,
     }, h('span', { class: 'bar-fill' })));
     return h('figure', { class: 'proof-chart', id },
-      h('figcaption', {}, h('strong', {}, title), h('span', { class: 'muted small' }, note)),
-      h('div', { class: 'bars', style: `--ref:${(expected / scale) * 100}%` }, bars, h('span', { class: 'ref', 'aria-hidden': 'true' }, t('proofFairLine'))),
+      h('figcaption', {}, h('strong', {}, title), h('span', { class: 'muted small' }, note),
+        h('span', { class: 'ref-key', 'aria-hidden': 'true' }, t('proofFairLine'))),
+      h('div', { class: 'bars', style: `--ref:${(expected / scale) * 100}%` }, bars, h('span', { class: 'ref', 'aria-hidden': 'true' })),
       h('div', { class: 'bar-labels', 'aria-hidden': 'true' }, counts.map((_, i) => h('span', {}, String(i + 1)))));
   }
 
@@ -3228,8 +3233,8 @@ function homePanel() {
       h('span', {}, h('span', { class: 'card-title' }, mix.name), h('span', { class: 'card-sub' }, mixSummary(mix)))),
     // En la demo el atajo apuntaría a una mezcla que solo existe en esta pestaña.
     S.demo ? null : h('button', { class: 'icon-btn', type: 'button', 'data-shortcut': mix.id, 'aria-label': t('shortcutBtn', { name: mix.name }), onclick: () => showShortcutSheet(mix) }, icon(...ICONS.mic)),
-    h('button', { class: 'icon-btn', type: 'button', 'aria-label': t('editMix', { name: mix.name }), onclick: () => S.editMix(mix) }, icon(...ICONS.edit)),
-    h('button', { class: 'icon-btn', type: 'button', 'aria-label': t('deleteMix', { name: mix.name }), onclick: () => {
+    h('button', { class: 'icon-btn mix-edit', type: 'button', 'aria-label': t('editMix', { name: mix.name }), onclick: () => S.editMix(mix) }, icon(...ICONS.edit)),
+    h('button', { class: 'icon-btn mix-delete', type: 'button', 'aria-label': t('deleteMix', { name: mix.name }), onclick: () => {
       if (!confirm(t('confirmDeleteMix', { name: mix.name }))) return;
       setMixes(removeMix(getMixes(), mix.id));
       panel.refresh();
@@ -3268,13 +3273,15 @@ function homePanel() {
         h('p', { class: 'muted' }, t('welcomeText')),
         h('button', { class: 'btn primary again-go', type: 'button', id: 'hero-start', onclick: () => S.show('shuffle') }, t('startBtn')));
     setKids(slot,
-      top,
-      shakeHint,
-      recent.length ? h('h2', {}, t('recentTitle')) : null,
-      recent.length ? h('div', { class: 'chips' }, recent.map((key) => h('button', { class: 'chip', type: 'button', 'data-recent': key, onclick: () => S.show(key) },
-        icon(...ICONS[PANEL_ICON[key]]), h('span', {}, t(PANEL_LABEL[key]))))) : null,
-      h('h2', {}, t('savedMixes')),
-      mixes.length ? mixes.map(mixRow) : h('p', { class: 'muted', id: 'mixes-empty' }, t('mixesEmpty')));
+      h('div', { class: 'home-main' },
+        top,
+        shakeHint,
+        recent.length ? h('h2', {}, t('recentTitle')) : null,
+        recent.length ? h('div', { class: 'chips' }, recent.map((key) => h('button', { class: 'chip', type: 'button', 'data-recent': key, onclick: () => S.show(key) },
+          icon(...ICONS[PANEL_ICON[key]]), h('span', {}, t(PANEL_LABEL[key]))))) : null),
+      h('div', { class: 'home-side' },
+        h('h2', {}, t('savedMixes')),
+        mixes.length ? mixes.map(mixRow) : h('p', { class: 'muted', id: 'mixes-empty' }, t('mixesEmpty'))));
   };
   return panel;
 }
@@ -3335,13 +3342,14 @@ function mountApp() {
     return b;
   }));
   setKids(root,
-    h('header', { class: S.demo ? 'top has-demo' : 'top' }, h('h1', {}, h('img', { src: 'icons/icon.svg', alt: '', width: '28', height: '28' }), APP_NAME),
+    // La navegación va en la cabecera: en el móvil se fija abajo y en escritorio queda en línea con la marca.
+    h('header', { class: S.demo ? 'top has-demo' : 'top' }, h('h1', {}, h('img', { src: 'icons/icon.svg', alt: '', width: '32', height: '32' }), APP_NAME),
+      nav,
       S.demo ? [
-        h('button', { class: 'btn small primary', type: 'button', id: 'demo-connect', onclick: exitDemo }, t('demoConnect')),
+        h('button', { class: 'btn small', type: 'button', id: 'demo-connect', onclick: exitDemo }, t('demoConnect')),
         h('p', { class: 'demo-strip', id: 'demo-bar', role: 'status' }, t('demoBar')),
       ] : null),
-    h('main', {}, Object.values(panels)),
-    nav);
+    h('main', {}, Object.values(panels)));
   S.tab = S.tab in panels ? S.tab : 'home';
   const first = S.tab;
   S.tab = null;

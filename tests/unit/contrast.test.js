@@ -27,6 +27,15 @@ for (const [name, t] of Object.entries(themes)) {
   });
 }
 
+// v1.6: bordes de campos y controles (WCAG 1.4.11, contraste no textual de 3:1) sobre cualquier fondo de la app.
+for (const [name, t] of Object.entries(themes)) {
+  test(`el borde de los controles llega a 3:1 en el tema ${name}`, () => {
+    for (const bgName of ['bg', 'surface', 'surface-2']) {
+      assert.ok(ratio(t.control, t[bgName]) >= 3, `--control sobre --${bgName}: ${ratio(t.control, t[bgName]).toFixed(2)}`);
+    }
+  });
+}
+
 test('las paletas usan los colores de la marca Shuffl', () => {
   const o = themes.oscuro;
   assert.deepEqual([o.bg, o.surface, o['surface-2'], o.accent, o.text, o.muted].map((c) => c.toLowerCase()),

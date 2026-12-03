@@ -4,7 +4,7 @@ export const LANGS = [['es', 'Español'], ['en', 'English']];
 
 const es = {
   liked: 'Tus me gusta',
-  search: 'Buscar playlist…',
+  search: 'Buscar playlist…', searchLabel: 'Buscar en tus playlists',
   songs: '{n} canción|{n} canciones',
   notReadable: 'Spotify solo permite leer playlists tuyas o colaborativas',
   likedUnavailable: 'Spotify no ha dado acceso a Tus me gusta',
@@ -279,7 +279,7 @@ const es = {
 
 const en = {
   liked: 'Liked Songs',
-  search: 'Search playlists…',
+  search: 'Search playlists…', searchLabel: 'Search your playlists',
   songs: '{n} song|{n} songs',
   notReadable: 'Spotify only lets apps read your own or collaborative playlists',
   likedUnavailable: 'Spotify did not grant access to Liked Songs',

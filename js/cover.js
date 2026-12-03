@@ -1,9 +1,9 @@
 // Portada de las playlists «· Shuffl»: icono de Shuffl, nombre del origen y fecha sobre negro, en JPEG de 640x640.
-import { DARK } from './brand.js';
+import { DARK, FONTS, loadFonts } from './brand.js';
 
 const SIZE = 640;
 export const COVER_COLORS = { bg: DARK.bg, title: DARK.lime, label: DARK.muted };
-const FONT = '"Arial Black", "Helvetica Neue", system-ui, -apple-system, "Segoe UI", sans-serif';
+const FONT = FONTS.display;
 /** Spotify admite un JPEG de hasta 256 KB (en base64). */
 export const MAX_IMAGE_B64 = 256 * 1024;
 
@@ -34,6 +34,7 @@ export async function makeCover({ title, label, iconUrl = 'icons/icon.svg' }) {
   canvas.width = SIZE;
   canvas.height = SIZE;
   const ctx = canvas.getContext('2d');
+  await loadFonts([`800 64px ${FONT}`, `500 30px ${FONTS.mono}`]);
   ctx.fillStyle = COVER_COLORS.bg;
   ctx.fillRect(0, 0, SIZE, SIZE);
 
@@ -43,15 +44,15 @@ export async function makeCover({ title, label, iconUrl = 'icons/icon.svg' }) {
   const logo = 320;
   ctx.drawImage(img, (SIZE - logo) / 2, 48, logo, logo);
 
-  const measure = (text, size) => { ctx.font = `900 ${size}px ${FONT}`; return ctx.measureText(text).width; };
+  const measure = (text, size) => { ctx.font = `800 ${size}px ${FONT}`; return ctx.measureText(text).width; };
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   const fitted = fitText(measure, title, SIZE - 80);
-  ctx.font = `900 ${fitted.size}px ${FONT}`;
+  ctx.font = `800 ${fitted.size}px ${FONT}`;
   ctx.fillStyle = COVER_COLORS.title;
   ctx.fillText(fitted.text, SIZE / 2, 450);
 
-  ctx.font = `700 30px ui-monospace, "SF Mono", Menlo, Consolas, monospace`;
+  ctx.font = `500 30px ${FONTS.mono}`;
   ctx.fillStyle = COVER_COLORS.label;
   ctx.fillText(label, SIZE / 2, 545);
 

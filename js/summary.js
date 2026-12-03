@@ -2,13 +2,13 @@
 // Normas de marca de Spotify: las carátulas se dibujan enteras (sin recortar ni deformar) y sin nada encima,
 // junto al logo oficial de Spotify sin modificar. El texto va siempre al lado, nunca sobre una imagen.
 import { fitText } from './cover.js';
-import { DARK } from './brand.js';
+import { DARK, FONTS, loadFonts } from './brand.js';
 
 export const FORMATS = { story: { w: 1080, h: 1920 }, square: { w: 1080, h: 1080 } };
 export const SUMMARY_COLORS = { bg: DARK.bg, title: DARK.lime, text: DARK.text, muted: DARK.muted, slot: DARK.surface2 };
-const FONT = '"Arial Black", "Helvetica Neue", system-ui, -apple-system, "Segoe UI", sans-serif';
-const BODY = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
-const MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
+const FONT = FONTS.display;
+const BODY = FONTS.body;
+const MONO = FONTS.mono;
 /** Proporción del logo completo de Spotify (viewBox del SVG oficial). */
 export const SPOTIFY_LOGO_RATIO = 88 / 24;
 
@@ -98,6 +98,7 @@ export async function renderSummary(data, format) {
   canvas.width = L.w;
   canvas.height = L.h;
   const ctx = canvas.getContext('2d');
+  await loadFonts([`800 96px ${FONT}`, `600 32px ${BODY}`, `500 28px ${MONO}`]);
   ctx.fillStyle = SUMMARY_COLORS.bg;
   ctx.fillRect(0, 0, L.w, L.h);
 
@@ -108,19 +109,19 @@ export async function renderSummary(data, format) {
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'left';
   const measure = (font) => (text, size) => { ctx.font = font(size); return ctx.measureText(text).width; };
-  const display = (size) => `900 ${size}px ${FONT}`;
-  const body = (size) => `700 ${size}px ${BODY}`;
+  const display = (size) => `800 ${size}px ${FONT}`;
+  const body = (size) => `600 ${size}px ${BODY}`;
 
   const title = fitText(measure(display), data.title, L.title.w, { start: L.title.size, min: 40 });
   ctx.font = display(title.size);
   ctx.fillStyle = SUMMARY_COLORS.title;
   ctx.fillText(title.text, L.title.x, L.title.y);
-  ctx.font = `700 ${L.range.size}px ${MONO}`;
+  ctx.font = `500 ${L.range.size}px ${MONO}`;
   ctx.fillStyle = SUMMARY_COLORS.muted;
   ctx.fillText(`// ${data.range}`.toUpperCase(), L.range.x, L.range.y);
 
   for (const head of L.heads) {
-    ctx.font = `700 ${head.size}px ${MONO}`;
+    ctx.font = `500 ${head.size}px ${MONO}`;
     ctx.fillStyle = SUMMARY_COLORS.muted;
     ctx.fillText((head.kind === 'artists' ? data.artistsLabel : data.tracksLabel).toUpperCase(), head.x, head.y + head.size);
   }
@@ -155,7 +156,7 @@ export async function renderSummary(data, format) {
   });
 
   ctx.drawImage(logo, L.logo.x, L.logo.y, L.logo.w, L.logo.h);
-  ctx.font = `700 ${L.footer.size}px ${MONO}`;
+  ctx.font = `500 ${L.footer.size}px ${MONO}`;
   ctx.fillStyle = SUMMARY_COLORS.muted;
   ctx.textBaseline = 'middle';
   ctx.fillText(data.footer, L.footer.x, L.footer.y);
