@@ -20,7 +20,7 @@
 /* Índice: salta a cada paso. */
 .guide-toc { margin-top: var(--s-5); }
 .guide-toc ol { margin: 0; padding-left: 1.4rem; display: grid; gap: var(--s-1); }
-.guide-toc li::marker { font: 500 var(--fs-s)/1 var(--font-mono); color: var(--accent); }
+.guide-toc li::marker { font: 500 var(--fs-s)/1 var(--font-mono); color: var(--label); }
 .guide-toc a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
 .guide-steps { margin-top: var(--s-6); }
 .guide-steps { gap: var(--s-4); }
@@ -28,7 +28,6 @@
 /* Cada paso, como el panel del asistente: «PASO 2 DE 3» en rótulo mono y el título del paso debajo. */
 .step-kicker { margin: 0 0 var(--s-2); font: 500 var(--fs-label)/1.4 var(--font-mono); text-transform: uppercase; letter-spacing: var(--track-label); color: var(--label); }
 .guide-steps .step-title { margin-bottom: var(--s-3); }
-.guide-steps .setup-req { margin: 0; }
 .guide h2[id="si-algo-falla"], .guide h2[id="if-something-fails"] { scroll-margin-top: calc(var(--top-h) + var(--s-3)); }
 .guide .copybox { display: flex; }
 .guide-cta { margin: var(--s-6) 0 var(--s-4); }

@@ -81,7 +81,7 @@ The guide explains each field of the Spotify form, with a button to copy the Red
 
 Spotify sets rules for apps like this one, and it is better to know them up front:
 
-- **Spotify Premium** on the account that owns the Client ID (Spotify's rule for apps in Development Mode). "Play now" also needs Premium.
+- **Spotify Premium** on the account that owns the Client ID (Spotify's rule for personal-use apps, which it calls “Development Mode”). "Play now" also needs Premium.
 - **5 users per Client ID** at most, added by hand in User Management. That is why there is no shared Client ID: each person or family creates their own.
 - **Spotify quota**: it limits how many requests each app makes. Shuffl keeps what it reads on the device and no normal action goes over about 40 requests; if the quota runs out, it says so and keeps what it got.
 - **Only your playlists or collaborative ones**: Spotify does not let apps read playlists owned by other people or by Spotify itself (editorial ones).
@@ -126,7 +126,7 @@ sequenceDiagram
 
 <details><summary><b>Why do I need my own Client ID?</b></summary>
 
-Spotify limits each app in Development Mode to 5 users that the owner adds by hand. A shared app would be full with 5 people. With your own Client ID you decide who uses it, and Shuffl needs no server.
+Spotify limits each personal-use app to 5 users that the owner adds by hand. A shared app would be full with 5 people. With your own Client ID you decide who uses it, and Shuffl needs no server.
 </details>
 
 <details><summary><b>Does it delete my playlists?</b></summary>
@@ -141,7 +141,7 @@ The code is open and can be reviewed in full. There is no server storing anythin
 
 <details><summary><b>Does it work without Premium?</b></summary>
 
-The account that creates the Client ID needs Premium: that is Spotify's rule for apps in Development Mode. "Play now" needs it too. If you just want to see what it is like, the demo needs nothing.
+The account that creates the Client ID needs Premium: that is Spotify's rule for personal-use apps. "Play now" needs it too. If you just want to see what it is like, the demo needs nothing.
 </details>
 
 <details><summary><b>How is it different from Spotify's shuffle?</b></summary>

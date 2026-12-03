@@ -81,7 +81,7 @@ La guía explica cada campo del formulario de Spotify, con un botón para copiar
 
 Spotify pone reglas a las apps como esta, y es mejor saberlas antes:
 
-- **Spotify Premium** en la cuenta dueña del Client ID (regla de Spotify para apps en Development Mode). «Reproducir ahora» también necesita Premium.
+- **Spotify Premium** en la cuenta dueña del Client ID (regla de Spotify para las apps de uso personal, las que llama «Development Mode»). «Reproducir ahora» también necesita Premium.
 - **5 usuarios por Client ID** como máximo, añadidos a mano en User Management. Por eso no hay un Client ID común: cada persona o familia crea el suyo.
 - **Cuota de Spotify**: limita cuántas peticiones hace cada app. Shuffl guarda lo leído en el dispositivo y ninguna acción normal pasa de unas 40 peticiones; si se agota, lo explica y conserva lo conseguido.
 - **Solo tus playlists o las colaborativas**: Spotify no deja leer el contenido de playlists de otras personas ni las suyas propias (las editoriales).
@@ -126,7 +126,7 @@ sequenceDiagram
 
 <details><summary><b>¿Por qué necesito mi propio Client ID?</b></summary>
 
-Spotify limita cada app en Development Mode a 5 usuarios que el dueño añade a mano. Una app compartida se llenaría con 5 personas. Con tu propio Client ID, tú controlas quién la usa, y Shuffl no necesita servidor.
+Spotify limita cada app de uso personal a 5 usuarios que el dueño añade a mano. Una app compartida se llenaría con 5 personas. Con tu propio Client ID, tú controlas quién la usa, y Shuffl no necesita servidor.
 </details>
 
 <details><summary><b>¿Borra mis playlists?</b></summary>
@@ -141,7 +141,7 @@ El código es abierto y se puede revisar entero. No hay servidor que guarde nada
 
 <details><summary><b>¿Funciona sin Premium?</b></summary>
 
-La cuenta que crea el Client ID necesita Premium: es una regla de Spotify para las apps en Development Mode. «Reproducir ahora» también lo necesita. Si solo quieres ver cómo es, la demo no necesita nada.
+La cuenta que crea el Client ID necesita Premium: es una regla de Spotify para las apps de uso personal. «Reproducir ahora» también lo necesita. Si solo quieres ver cómo es, la demo no necesita nada.
 </details>
 
 <details><summary><b>¿En qué se diferencia del aleatorio de Spotify?</b></summary>
