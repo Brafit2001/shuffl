@@ -139,7 +139,6 @@ const es = {
   proofTitle: '¿Es aleatorio de verdad?', cardProofSub: 'Compruébalo con miles de barajas',
   proofSource: 'El anuncio de Spotify',
   proofWhy: 'Mucha gente nota que el aleatorio de Spotify le pone siempre las mismas canciones. Según Spotify, su aleatorio por defecto tiene en cuenta lo que has escuchado hace poco. Shuffl no mira tu historial; los gráficos de arriba comprueban una parte de eso: qué canción suena primero.',
-  proofLead: 'Simulamos {n} barajas de {songs} canciones y contamos cuántas veces sale primera cada una. Lo esperado es un 10 % para cada canción.',
   proofFairNote: 'Cada canción sale primera cerca del 10 %', proofBiased: 'Barajado sesgado',
   proofBiasedNote: 'Unas salen primeras mucho más que otras: un error clásico al programar un barajado',
   proofFairLine: '10 % esperado', proofBarTip: 'Canción {n}: suena primero el {p} de las veces',
@@ -413,7 +412,6 @@ const en = {
   proofTitle: 'Is it really random?', cardProofSub: 'Check it with thousands of shuffles',
   proofSource: 'Spotify’s announcement',
   proofWhy: 'Lots of people notice that Spotify’s shuffle keeps playing them the same songs. According to Spotify, its default shuffle takes your recent listening into account. Shuffl does not look at your history; the charts above check one part of that: which song plays first.',
-  proofLead: 'We simulate {n} shuffles of {songs} songs and count how often each one comes first. The expected share is 10% for every song.',
   proofFairNote: 'Every song comes first close to 10%', proofBiased: 'Biased shuffle',
   proofBiasedNote: 'Some come first far more often than others: a classic mistake when coding a shuffle',
   proofFairLine: '10% expected', proofBarTip: 'Song {n}: plays first {p} of the time',
@@ -959,7 +957,6 @@ Object.assign(es, {
   setupCreateHere: 'Crea tu app en Spotify for Developers',
   setupInstallDesktopTitle: 'En el ordenador, sigue aquí',
   setupSampleSongs: 'Luces lentas;Olas de cristal;Tardes de neón;Postales doradas',
-  proofQuestion: '¿Con qué frecuencia sale primera cada canción?',
 });
 Object.assign(en, {
   undoShort: 'Undo',
@@ -978,7 +975,6 @@ Object.assign(en, {
   setupCreateHere: 'Create your app in Spotify for Developers',
   setupInstallDesktopTitle: 'On a computer, carry on here',
   setupSampleSongs: 'Slow Lights;Glass Waves;Neon Afternoons;Golden Postcards',
-  proofQuestion: 'How often does each song come first?',
 });
 
 // v1.6, ronda 4: usabilidad de Barajar, del resultado, de Tu top y de la prueba.
@@ -1075,6 +1071,32 @@ Object.assign(en, {
   setupDesktopPlan3: 'Paste the Client ID and connect. Spotify asks for permission once.',
   setupDesktopTime: 'About 5 minutes, one time only.',
   homeQuick: 'Shortcuts', quickTime: 'Shuffle by time', quickTimeSub: 'For the gym, a commute or a trip',
+});
+
+// v1.6, ronda 5: usabilidad (por tiempo en una fila, búsqueda vacía con lo elegido, edición, Inicio, Tu top, prueba y Más).
+Object.assign(es, {
+  pickerKeptOne: 'Sigue elegida:', pickerKeptMany: 'Siguen elegidas {n}', pickerKeptShow: 'Ver', pickerKeptShowLabel: 'Ver las {n} elegidas',
+  editingCount: 'Editando · {n} quitada|Editando · {n} quitadas', undoRemoveNamed: 'Deshacer: vuelve «{name}»',
+  summaryZoom: 'Ampliar', summaryMakePlaylist: 'Crear playlist con mi top',
+  proofHeadline: 'Con Shuffl, todas salen primeras casi igual',
+  proofCompare: 'Comparamos cuántas veces sale primera cada una de {songs} canciones en {n} barajas.',
+  proofBiased: 'Ejemplo simulado con sesgo',
+  proofDeviation: 'Con Shuffl la diferencia es de {fpp} puntos: lo normal por puro azar en {n} barajas. En el ejemplo con sesgo, de {bpp} puntos.',
+  moreWhy: 'Sobre Shuffl',
+  quickTimeShort: 'Por tiempo', quickProofShort: '¿Es aleatorio?',
+  demoRealLine: 'Conecta tu Spotify para reproducir y compartir de verdad.',
+});
+Object.assign(en, {
+  pickerKeptOne: 'Still selected:', pickerKeptMany: '{n} still selected', pickerKeptShow: 'Show', pickerKeptShowLabel: 'Show the {n} selected',
+  editingCount: 'Editing · {n} removed', undoRemoveNamed: 'Undo: bring back “{name}”',
+  summaryZoom: 'Enlarge', summaryMakePlaylist: 'Create a playlist from my top',
+  proofHeadline: 'With Shuffl, every song comes first almost equally often',
+  proofCompare: 'We compare how often each of {songs} songs comes first over {n} shuffles.',
+  proofBiased: 'Simulated biased example',
+  proofDeviation: 'With Shuffl the gap is {fpp} points: normal for pure chance over {n} shuffles. In the biased example, {bpp} points.',
+  moreWhy: 'About Shuffl',
+  quickTimeShort: 'By time', quickProofShort: 'Is it random?',
+  demoRealLine: 'Connect your Spotify to really play and share.',
 });
 
 const DICT = { es, en };

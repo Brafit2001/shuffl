@@ -116,6 +116,7 @@ const ICONS = {
   custom: ['M4 21v-7', 'M4 10V3', 'M12 21v-9', 'M12 8V3', 'M20 21v-5', 'M20 12V3', 'M1 14h6', 'M9 8h6', 'M17 16h6'],
   shake: ['M9 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z', 'M11.5 17.5h1', 'M3.5 9v6', 'M20.5 9v6'],
   dots: ['M5 12h.01', 'M12 12h.01', 'M19 12h.01'],
+  expand: ['M15 3h6v6', 'M9 21H3v-6', 'M21 3l-7 7', 'M3 21l7-7'],
 };
 
 /**
@@ -751,7 +752,7 @@ function showNotice(id, text, once = null) {
  * Selector de playlists con buscador. Con `compact` (v1.6, Barajar) enseña solo las primeras `compact` filas (más las
  * marcadas) y «Ver todas (N)» debajo: sin scroll dentro del scroll. Al buscar se ve todo lo que coincide.
  */
-function createPicker({ multi, disabledReason, onChange, compact = 0 }) {
+function createPicker({ multi, disabledReason, onChange, compact = 0, onShowSelected = null }) {
   const group = `pick-${++pickerSeq}`;
   const selected = new Set();
   const list = h('ul', { class: compact ? 'picker compact' : 'picker', id: `${group}-list` });
@@ -782,6 +783,13 @@ function createPicker({ multi, disabledReason, onChange, compact = 0 }) {
     const none = q !== '' && rows.length > 0 && n === 0;
     emptyMsg.textContent = none ? t('pickerNoMatch', { q: search.value.trim() }) : '';
     clearBtn.hidden = !none;
+    // Lo elegido sigue valiendo aunque la búsqueda lo esconda: se dice junto a «Borrar búsqueda» (con «Ver» si son varias).
+    const sel = none ? picker.getSelected() : [];
+    keptBox.hidden = !sel.length;
+    setKids(keptBox, sel.length === 1
+      ? [t('pickerKeptOne'), ' ', h('strong', {}, sel[0].isLiked ? t('liked') : sel[0].name)]
+      : sel.length ? [t('pickerKeptMany', { n: fmt(sel.length) }), ...(onShowSelected ? [h('span', { 'aria-hidden': 'true' }, '·'),
+        h('button', { class: 'btn small ghost', type: 'button', id: `${group}-kept-show`, 'aria-label': t('pickerKeptShowLabel', { n: fmt(sel.length) }), onclick: () => onShowSelected() }, t('pickerKeptShow'))] : [])] : []);
     if (more) {
       const total = rows.length;
       more.hidden = q !== '' || total <= compact;
@@ -796,7 +804,8 @@ function createPicker({ multi, disabledReason, onChange, compact = 0 }) {
     filter();
     search.focus();
   } }, t('pickerClear'));
-  const empty = h('div', { class: 'picker-empty' }, emptyMsg, clearBtn);
+  const keptBox = h('p', { class: 'picker-kept', id: `${group}-kept`, hidden: true });
+  const empty = h('div', { class: 'picker-empty' }, emptyMsg, keptBox, clearBtn);
 
   function followedRow(pl) {
     const cover = isImageUrl(pl.image) ? h('img', { class: 'cover', src: pl.image, alt: '', loading: 'lazy' }) : h('span', { class: 'cover', 'aria-hidden': 'true' }, '♪');
@@ -1101,6 +1110,24 @@ function makeRemovable(li, tr, onRemove) {
   }, { passive: true });
 }
 
+/**
+ * Si un elemento se ve entero entre la cabecera (con la franja de la demo) y lo fijo de abajo (pestañas y barras de
+ * acción del móvil). Para llevar el foco a algo visible sin mover la página.
+ */
+function onScreen(el) {
+  if (!el?.isConnected || !el.getClientRects().length) return false;
+  const top = document.querySelector('.top');
+  const strip = top?.querySelector('.demo-strip');
+  const head = !top || getComputedStyle(top).position === 'static' ? 0 : Math.max(top.getBoundingClientRect().bottom,
+    strip && getComputedStyle(strip).visibility !== 'hidden' ? strip.getBoundingClientRect().bottom : 0);
+  const floors = [...document.querySelectorAll('nav.tabs, .shuffle-cta, .edit-dock, .summary-share')]
+    .filter((x) => x.getClientRects().length && getComputedStyle(x).position === 'fixed' && x.getBoundingClientRect().top > innerHeight / 2)
+    .map((x) => x.getBoundingClientRect().top);
+  const floor = Math.min(innerHeight, ...floors);
+  const r = el.getBoundingClientRect();
+  return r.top >= head - 0.5 && r.bottom <= floor + 0.5;
+}
+
 /** Aviso del resultado que remite a una acción (va junto a la fila principal, no debajo de todo). */
 const isActionNote = (n) => n instanceof Node && n.classList.contains('note-action');
 let resultSeq = 0;
@@ -1189,20 +1216,28 @@ function renderResult(container, status, o) {
   const undoRemove = h('button', { class: 'btn small', type: 'button', id: 'undo-remove', onclick: () => restore() }, icon(...ICONS.undo), h('span', {}, t('undoRemove')));
   const removedMsg = h('p', { class: 'removed-msg', id: 'removed-msg' });
   const removedBar = h('div', { class: 'removed-bar', id: 'removed-bar', hidden: true }, removedMsg, undoRemove);
+  // En la barra fija de la edición (móvil): «Editando · 2 quitadas» y Deshacer, junto a «Terminar».
+  const dockText = h('p', { class: 'edit-dock-text', id: 'edit-dock-text' });
+  const dockUndo = h('button', { class: 'btn small', type: 'button', id: 'edit-dock-undo', hidden: true, onclick: () => restore() }, icon(...ICONS.undo), h('span', {}, t('undoShort')));
   const syncRemoved = () => {
     const last = removedStack.at(-1);
     removedBar.hidden = !last;
     if (last) removedMsg.textContent = t('removedOne', { name: last.tr.name });
+    dockText.textContent = removedStack.length ? t('editingCount', { n: fmt(removedStack.length) }) : t('editingNow');
+    dockUndo.hidden = !last;
+    if (last) dockUndo.setAttribute('aria-label', t('undoRemoveNamed', { name: last.tr.name }));
   };
+  const rowOf = new WeakMap();
   const rowFor = (tr, i) => {
     const li = trackRow(tr, i);
     if (o.editable) makeRemovable(li, tr, onRemove);
+    rowOf.set(tr, li);
     return li;
   };
   const onRemove = (tr, li) => {
     const index = tracks.indexOf(tr);
     tracks = tracks.filter((x) => x !== tr);
-    removedStack.push({ tr, index, next: li.nextElementSibling });
+    removedStack.push({ tr, index });
     o.onTracks?.(tracks, tr);
     syncMeta();
     syncRows();
@@ -1212,12 +1247,15 @@ function renderResult(container, status, o) {
   };
   function restore() {
     if (S.busy) return;
+    const fromDock = dockUndo.contains(document.activeElement);
     const item = removedStack.pop();
     if (!item) return;
     tracks.splice(Math.min(item.index, tracks.length), 0, item.tr);
     const li = rowFor(item.tr, 0);
     li.style.animation = 'none';
-    const anchor = item.next?.isConnected && !item.next.classList.contains('gone') ? item.next : null;
+    // Delante de la primera canción que la sigue en la lista y sigue pintada (la de al lado puede haberse ido también).
+    const anchor = tracks.slice(tracks.indexOf(item.tr) + 1).map((x) => rowOf.get(x))
+      .find((r) => r?.isConnected && !r.classList.contains('gone')) ?? null;
     rowsEl.insertBefore(li, anchor);
     o.onTracks?.(tracks, item.tr, true);
     syncMeta();
@@ -1225,6 +1263,8 @@ function renderResult(container, status, o) {
     syncRemoved();
     announce(t('restoredOne', { name: item.tr.name }));
     if (undoRemove.contains(document.activeElement) && !removedStack.length) li.querySelector('.track-remove')?.focus();
+    // Desde la barra fija, si ya no queda nada que deshacer, el foco pasa a «Terminar» (a la vista, al lado).
+    if (fromDock && dockUndo.hidden) editDock?.querySelector('#edit-done')?.focus();
     scheduleSave();
   }
 
@@ -1277,9 +1317,21 @@ function renderResult(container, status, o) {
   // Mientras editas, en el móvil «Terminar» queda fijo encima de las pestañas (con su sitio reservado al final de la
   // página): no hay que volver arriba para salir. Va fuera del resultado, junto a él, y solo se ve en modo edición.
   container.nextElementSibling?.classList.contains('edit-dock') && container.nextElementSibling.remove();
+  /**
+   * «Terminar» desde la barra fija: la página no se mueve y el foco va a algo que se ve. «Editar canciones» si está en
+   * pantalla; si no, la primera canción a la vista (o el nombre de la playlist). Nunca a un botón 800 px más arriba.
+   */
+  const finishEditing = () => {
+    setEditing(false);
+    const target = [editBtn, ...rowsEl.querySelectorAll('.track:not(.gone)'), title].find((el) => onScreen(el));
+    if (target && target !== editBtn && !target.hasAttribute('tabindex')) target.tabIndex = -1;
+    (target ?? editBtn).focus({ preventScroll: true });
+  };
   const editDock = o.editable ? h('div', { class: 'edit-dock', id: 'edit-dock' },
-    h('p', { class: 'edit-dock-text', id: 'edit-dock-text' }, t('editingNow')),
-    h('button', { class: 'btn', type: 'button', id: 'edit-done', onclick: () => { setEditing(false); editBtn.focus({ preventScroll: true }); } }, icon(...ICONS.check), h('span', {}, t('editDone')))) : null;
+    dockText,
+    h('div', { class: 'edit-dock-actions' }, dockUndo,
+      h('button', { class: 'btn', type: 'button', id: 'edit-done', onclick: () => finishEditing() }, icon(...ICONS.check), h('span', {}, t('editDone'))))) : null;
+  syncRemoved();
   if (editDock) { container.after(editDock); dockCta(editDock); }
 
   const title = h('h2', { class: 'result-title', id: 'result-playlist', tabindex: '-1' }, name);
@@ -1323,7 +1375,9 @@ function renderResult(container, status, o) {
   });
   const tools = [o.headExtra ?? null, undoBtn, menuItems.length ? moreBtn : null, menuItems.length ? menu : null];
   // Demo: una línea discreta bajo el nombre (la salida a tu cuenta ya está en la cabecera).
-  const demoNote = S.demo ? h('p', { class: 'demo-note', id: 'demo-note' }, t('demoResultLine')) : null;
+  // Y, en la misma línea, lo que daría conectar tu cuenta (sin tarjeta ni otra fila que baje la lista).
+  const demoNote = S.demo ? h('p', { class: 'demo-note', id: 'demo-note' }, t('demoResultLine'), ' ',
+    h('span', { class: 'demo-real', id: 'demo-real' }, t('demoRealLine'))) : null;
   setKids(container, h('div', { class: 'result-grid' }, h('div', { class: 'result-side' },
     o.onBack ? h('button', { class: 'back-link', type: 'button', id: 'result-back', onclick: () => back() },
       h('span', { 'aria-hidden': 'true' }, '‹ '), h('span', {}, o.backLabel ?? t('backToPick'))) : null,
@@ -1552,20 +1606,33 @@ function shufflePanel() {
   const slider = h('input', { type: 'range', id: 'sh-slider', min: String(MIN_MINUTES), max: String(SLIDER_MAX), step: '5', value: '45', 'aria-label': t('timeCustomLabel'), oninput: () => syncTime() });
   const sliderOut = h('output', { id: 'sh-slider-out', for: 'sh-slider' });
   const customBox = h('label', { class: 'slider-box', id: 'sh-custom', hidden: true }, h('span', { class: 'slider-head' }, t('timeCustomLabel'), sliderOut), slider);
-  const timeBox = h('div', { id: 'time-box', hidden: true },
-    h('div', { class: 'presets', role: 'group', 'aria-label': t('presetsLabel') },
-      TIME_PRESETS.map((p) => presetBtn(p.key, t(`preset_${p.key}`), t('minutesShort', { n: p.minutes }))),
-      presetBtn('custom', t('timeCustom'), '')),
-    customBox,
-    h('p', { class: 'muted small time-hint' }, t('timeHint')));
+  // En el móvil, los ejemplos van en una sola fila que se desliza (ronda 5): la lista de playlists queda a la vista.
+  const presetsEl = h('div', { class: 'presets', id: 'sh-presets', role: 'group', 'aria-label': t('presetsLabel') },
+    TIME_PRESETS.map((p) => presetBtn(p.key, t(`preset_${p.key}`), t('minutesShort', { n: p.minutes }))),
+    presetBtn('custom', t('timeCustom'), ''));
+  // La tolerancia («±2 min») va en la línea de «¿Cuánto?»: no ocupa una fila más encima de la lista.
+  const timeHint = h('p', { class: 'muted small time-hint', id: 'time-hint', hidden: true }, t('timeHint'));
+  const timeBox = h('div', { id: 'time-box', hidden: true }, presetsEl, customBox);
   const isTime = () => kindSel.value === 'time';
   const readPreset = () => (isTime() && preset !== 'custom' && presetByKey(preset) ? preset : null);
   const readMinutes = () => (!isTime() ? null : readPreset() ? presetByKey(preset).minutes : sanitizeMinutes(Number(slider.value)));
+  /** El ejemplo elegido, entero a la vista dentro de la fila (sin mover la página). */
+  function revealPreset() {
+    const b = presetBtns.get(preset);
+    if (!b || timeBox.hidden || presetsEl.scrollWidth <= presetsEl.clientWidth) return;
+    const box = presetsEl.getBoundingClientRect();
+    const r = b.getBoundingClientRect();
+    const pad = parseFloat(getComputedStyle(presetsEl).scrollPaddingLeft) || 0;
+    const dx = r.left < box.left + pad ? r.left - box.left - pad : r.right > box.right - pad ? r.right - box.right + pad : 0;
+    if (dx) presetsEl.scrollBy({ left: dx, behavior: prefersReducedMotion() ? 'instant' : 'smooth' });
+  }
   function syncTime() {
     timeBox.hidden = !isTime();
+    timeHint.hidden = !isTime();
     for (const [key, b] of presetBtns) b.setAttribute('aria-pressed', String(key === preset));
     customBox.hidden = preset !== 'custom';
     sliderOut.textContent = t('minutesShort', { n: slider.value });
+    revealPreset();
     syncDestination();
   }
 
@@ -1681,7 +1748,6 @@ function shufflePanel() {
     const inSelf = radios.self.checked && !!one;
     destSummary.textContent = inSelf ? t('destSummarySelf', { name: one.name })
       : planned ? t('destSummaryNew', { name: planned }) : t('pickHint');
-    destSummary.title = destSummary.textContent;
     // El botón dice lo que va a pasar: en la original solo cambia el orden.
     go.textContent = inSelf ? t('shuffleSelfBtn') : isTime() && readMinutes() ? t('shuffleTimeBtn', { n: readMinutes() }) : t('shuffleBtn');
     if (!sel.length) {
@@ -1720,6 +1786,8 @@ function shufflePanel() {
     multi: true,
     compact: 8,
     disabledReason: baseReason,
+    // «Siguen elegidas 3 · Ver» (con la búsqueda sin resultados): abre la lista de lo elegido, con sus ×.
+    onShowSelected() { togglePicked(true); pickedBtn.focus(); },
     onChange(sel) {
       if (!programmatic) libraryMode = false;
       syncSelection(sel);
@@ -1803,7 +1871,7 @@ function shufflePanel() {
     go);
   dockCta(ctaBar);
   // El modo va arriba, antes de la lista: se ve antes de elegir.
-  const kindBox = h('div', { class: 'kind-box' }, h('h2', { class: 'q-title' }, t('kindTitle')), kindSel.el, timeBox);
+  const kindBox = h('div', { class: 'kind-box' }, h('div', { class: 'kind-head' }, h('h2', { class: 'q-title' }, t('kindTitle')), timeHint), kindSel.el, timeBox);
   const moreBox = h('details', { class: 'more', id: 'shuffle-more' },
     h('summary', {}, h('span', { class: 'sum-text' }, t('moreOptions'))),
     h('label', { class: 'check' }, dedupe, h('span', {}, t('dedupeOpt'))),
@@ -3040,14 +3108,16 @@ function proofPanel() {
     }
   }
 
-  // v1.6: primero la conclusión con datos, después cómo se ha medido, los dos gráficos (con la leyenda común y su
-  // desviación máxima) y, junto a ellos, las acciones; luego el porqué y la explicación técnica, plegada.
+  // Ronda 5: primero el resultado en una frase («Con Shuffl, todas salen primeras casi igual») y los datos que lo dicen;
+  // justo antes de los gráficos, qué se compara; los dos gráficos (con la leyenda común y su desviación máxima; el gris,
+  // un ejemplo simulado con sesgo, no datos de nadie) y, junto a ellos, las acciones; luego el porqué y la explicación
+  // técnica, plegada.
   const panel = h('section', { class: 'panel', id: 'panel-proof', hidden: true },
     backBar(), h('h2', { class: 'tool-title' }, t('proofTitle')),
+    h('p', { class: 'proof-headline', id: 'proof-headline' }, t('proofHeadline')),
     summary,
-    h('p', { class: 'proof-lead muted' }, t('proofLead', { n: fmt(PROOF_RUNS), songs: PROOF_SONGS })),
-    // Lo que mide el gráfico, como pregunta: no promete más de lo que se ve en él.
-    h('h2', { class: 'q-title proof-question', id: 'proof-question' }, t('proofQuestion')),
+    // Lo que mide el gráfico: no promete más de lo que se ve en él.
+    h('p', { class: 'proof-compare', id: 'proof-compare' }, t('proofCompare', { n: fmt(PROOF_RUNS), songs: PROOF_SONGS })),
     h('p', { class: 'ref-key', 'aria-hidden': 'true' }, t('proofFairLine')),
     charts,
     h('div', { class: 'proof-actions' },
@@ -3696,14 +3766,18 @@ function summaryPanel() {
     // chip y en la imagen.
     const shareBar = h('div', { class: 'summary-share', id: 'summary-share-box' },
       h('button', { class: 'btn primary big', type: 'button', id: 'summary-share', onclick: () => files[format]() }, icon(...ICONS.share), h('span', {}, t('summaryShare'))));
+    // En el móvil la vista previa se limita a unos 360 px de alto (entera, más pequeña); «Ampliar» la abre a pantalla
+    // completa. La otra salida, «Crear playlist con mi top», va justo después de Compartir y con su mismo ancho.
+    const zoom = h('button', { class: 'btn small summary-zoom', type: 'button', id: 'summary-zoom', 'aria-haspopup': 'dialog', onclick: () => openZoom(preview, zoom) },
+      icon(...ICONS.expand), h('span', {}, t('summaryZoom')));
     setKids(out,
       h('div', { class: 'summary-card' },
         h('h3', { class: 'visually-hidden summary-heading', id: 'summary-heading', tabindex: '-1' }, t('summaryReady', { range: rangeLabel(r) })),
         d.missingImages ? h('p', { class: 'note' }, t('summaryNoImages')) : null,
-        preview),
+        h('div', { class: 'summary-frame' }, preview, zoom)),
       shareBar,
       h('div', { class: 'summary-actions' },
-        d.topTracks.length ? h('div', { class: 'actions' }, h('button', { class: 'btn', type: 'button', id: 'summary-playlist', onclick: () => makeTopPlaylist(r) }, t('summaryMakePlaylist'))) : null,
+        d.topTracks.length ? h('button', { class: 'btn summary-make', type: 'button', id: 'summary-playlist', onclick: () => makeTopPlaylist(r) }, icon(...ICONS.plus), h('span', {}, t('summaryMakePlaylist'))) : null,
         // Lo mismo que la tarjeta, en texto: plegado.
         h('details', { class: 'more', id: 'summary-lists' }, h('summary', {}, h('span', { class: 'sum-text' }, t('summaryLists'))),
           h('h2', {}, t('summaryArtists')), h('ol', { class: 'tracks summary-list', id: 'summary-artists' }, d.artists.map((a, i) => trackRow({ name: a.name ?? '', sub: '', thumb: pickThumb(a.images) }, i))),
@@ -3712,6 +3786,19 @@ function summaryPanel() {
         result));
     dockCta(shareBar);
     out.hidden = false;
+  }
+
+  /** La tarjeta a pantalla completa, en un <dialog> modal: Esc, «Cerrar» o tocar fuera la cierran y el foco vuelve a «Ampliar». */
+  function openZoom(preview, opener) {
+    document.getElementById('summary-zoom-dialog')?.remove();
+    const close = () => dialog.close();
+    const dialog = h('dialog', { class: 'zoom-dialog', id: 'summary-zoom-dialog', 'aria-label': preview.alt },
+      h('button', { class: 'btn small zoom-close', type: 'button', id: 'summary-zoom-close', onclick: close }, t('close')),
+      h('img', { class: 'zoom-img', src: preview.src, alt: preview.alt }));
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) close(); });
+    dialog.addEventListener('close', () => { dialog.remove(); if (opener.isConnected) opener.focus(); });
+    document.body.append(dialog);
+    dialog.showModal();
   }
 
   function makeTopPlaylist(r) {
@@ -3800,17 +3887,15 @@ function proofMini() {
 }
 
 /**
- * Más (v1.6): tres grupos ordenados por uso. Primero lo que distingue a Shuffl (la prueba de que es aleatorio de
- * verdad, destacada), después las herramientas para tus playlists y al final la cuenta y la app.
+ * Más (ronda 5): quien entra suele buscar una herramienta. Primero las herramientas para tus playlists (baldosas en
+ * rejilla); después «Sobre Shuffl», con la prueba de que es aleatorio de verdad en una fila destacada y compacta (su
+ * minigráfico hace de icono), y al final la cuenta y la app, como lista.
  */
 function morePanel() {
-  const proof = navCard('proof', t('proofTitle'), t('cardProofSub'), 'feature');
-  proof.lastElementChild.before(proofMini());
+  const proof = navCard('proof', t('proofTitle'), t('cardProofSub'), 'promo');
+  proof.firstElementChild.replaceWith(proofMini());
   return h('section', { class: 'panel', id: 'panel-more', hidden: true },
     h('h2', { class: 'tool-title' }, t('tabMore')),
-    h('h2', {}, t('moreWhy')),
-    h('div', { class: 'cards' }, proof),
-    // Las herramientas, baldosas compactas en rejilla; la cuenta y la app, filas de lista sin tarjeta.
     h('h2', {}, t('moreTools')),
     h('div', { class: 'cards tiles' },
       navCard('sort', t('tabSort'), t('cardSortSub'), 'tile'),
@@ -3819,6 +3904,8 @@ function morePanel() {
       navCard('snap', t('snapTitle'), t('cardSnapSub'), 'tile'),
       navCard('orphans', t('orphansTitle'), t('cardOrphansSub'), 'tile'),
       navCard('backup', t('tabBackup'), t('cardBackupSub'), 'tile')),
+    h('h2', {}, t('moreWhy')),
+    h('div', { class: 'cards' }, proof),
     h('h2', {}, t('moreAccount')),
     h('div', { class: 'cards rows' },
       navCard('pin', t('pinTitle'), t('cardPinSub'), 'list-row'),
@@ -3915,6 +4002,7 @@ function homePanel() {
       h('div', { class: 'home-main' },
         top,
         shakeHint,
+        quickMini,
         recent.length ? h('h2', {}, t('recentTitle')) : null,
         recent.length ? h('div', { class: 'chips' }, recent.map((key) => h('button', { class: 'chip', type: 'button', 'data-recent': key, onclick: () => S.show(key) },
           icon(...ICONS[PANEL_ICON[key]]), h('span', {}, t(PANEL_LABEL[key]))))) : null),
@@ -3939,6 +4027,13 @@ function homePanel() {
       navCard('new', t('newTitle'), t('cardNewSub'), 'tile', { id: 'quick-new' }),
       navCard('summary', t('summaryTitle'), t('cardSummarySub'), 'tile', { id: 'quick-summary' }),
       navCard('proof', t('proofTitle'), t('cardProofSub'), 'tile', { id: 'quick-proof' })));
+  /**
+   * En el móvil, dos de esos atajos en una fila compacta, bajo la última baraja y antes de las mezclas (las mismas
+   * baldosas, sin la explicación). En escritorio se ven los cuatro de arriba y esta fila no sale.
+   */
+  const quickMini = h('div', { class: 'cards tiles home-quick-mini', role: 'group', 'aria-label': t('homeQuick') },
+    navCard('time', t('quickTimeShort'), '', 'tile mini', { id: 'quick-time-mini', iconKey: 'clock', onclick: timeMode }),
+    navCard('proof', t('quickProofShort'), '', 'tile mini', { id: 'quick-proof-mini' }));
   return panel;
 }
 
