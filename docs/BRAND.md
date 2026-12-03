@@ -115,11 +115,16 @@ Tres niveles de rótulo, cada uno para lo suyo:
 - Todo lo que lleva sombra dura de 3 px deja 3 px de margen a la derecha para no salirse del margen lateral.
 - Móvil: una columna de 40rem como máximo, la cabecera opaca arriba (nada se lee a través de ella) y la barra de
   pestañas abajo, opaca, en `surface`.
-- Barajar, en el móvil, fija su barra de acción pegada encima de las pestañas: un solo bloque fijo con la misma
-  superficie y una sola línea arriba. Mide como mucho 112 px: dos líneas cortas (lo elegido y el modo; el destino) con
-  «Cambiar» al lado y el botón de 48 px, a 8 px de las pestañas. La app publica su altura real en `--cta-h`; `--dock`
-  (pestañas + área segura + barra) es lo que reservan el contenido, el scroll del foco y los avisos flotantes.
-  `tests/e2e/dock.spec.mjs` comprueba que no se solapa a 390 × 844 y 320 × 667.
+- En el móvil, las barras de acción fijas van pegadas encima de las pestañas: un solo bloque fijo con la misma
+  superficie y una sola línea arriba. Hay tres y como mucho se ve una: la de Barajar (una línea de 13 px con el destino
+  y «Cambiar destino» al lado, y el botón de 48 px, a 8 px de las pestañas; como mucho 112 px), la de «Editar
+  canciones» del resultado («Terminar», 48 px) y «Compartir imagen» de Tu top. La app publica la altura real de la que
+  se ve en `--cta-h`; `--dock` (pestañas + área segura + barra) es lo que reservan el contenido, el scroll del foco y
+  los avisos flotantes. `tests/e2e/dock.spec.mjs` comprueba que no se solapa a 390 × 844 y 320 × 667.
+- Los avisos que confirman algo (reproducción, enlace copiado) flotan encima de ese bloque, con el borde izquierdo en
+  `accent`, sin mover el contenido, y se cierran con ×. Los que piden una decisión van en línea, junto a su acción.
+- La franja de la demo, en el móvil, se recoge al bajar y vuelve al subir; recogida, la cabecera lleva la etiqueta
+  «Demo» junto a la marca. Si la etiqueta no cabe sin tocar «Conectar mi Spotify», la franja no se recoge.
 - Descubrir y Más tienen tres pesos: la entrada destacada (`.card.feature`), baldosas compactas en rejilla (`.tile`,
   dos por fila en el móvil y tres en el escritorio de Más; `.tile.wide` a lo ancho) y, para la cuenta y la app, filas
   de lista sin tarjeta (`.list-row`: icono, texto y flecha, con una línea entre filas). Toda tarjeta que abre otra
@@ -131,7 +136,7 @@ Tres niveles de rótulo, cada uno para lo suyo:
   con la biblioteca a la izquierda y las opciones fijas a la derecha, Descubrir con sus dos grupos lado a lado en filas
   de la misma altura, Más con las herramientas en tres columnas, y el resultado ancho con su cabecera fija al lado de
   la lista. Las pantallas de una sola tarea usan una columna de lectura (`--read`, 44rem) alineada a la izquierda,
-  nunca centrada; Tu top (controles a la izquierda y la imagen de 400 px centrada a la derecha) y «¿Es aleatorio
+  nunca centrada; Tu top en una imagen (controles y Compartir a la izquierda y la imagen de 400 px centrada a la derecha) y «¿Es aleatorio
   de verdad?» (los dos gráficos al 50 % y el texto en `--read`) usan todo el ancho. El alta usa el mismo ancho, centrada
   en vertical: texto y elección a la izquierda y la muestra a la derecha.
 

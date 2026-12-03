@@ -43,13 +43,13 @@ Así nació Shuffl: **un aleatorio de verdad, en el que todas las canciones tien
     <td align="center" width="25%"><img src="docs/media/screens/es-dark/04-result.png" alt="Resultado de barajar" width="180"><br><b>Barajar de verdad</b><br>Una o varias playlists y Tus me gusta, con filtros y sin repetidas.</td>
     <td align="center" width="25%"><img src="docs/media/screens/es-light/05-time.png" alt="Barajar por tiempo" width="180"><br><b>Por tiempo</b><br>Gym 45 min, Trayecto 20 o a medida de 5 a 180 min.</td>
     <td align="center" width="25%"><img src="docs/media/screens/es-dark/06-new.png" alt="Novedades" width="180"><br><b>Novedades y Más de tus álbumes</b><br>Lanzamientos de tus artistas y canciones que aún no tienes.</td>
-    <td align="center" width="25%"><img src="docs/media/screens/es-light/07-summary.png" alt="Tu top" width="180"><br><b>Tu top</b><br>Tu top en una imagen para compartir.</td>
+    <td align="center" width="25%"><img src="docs/media/screens/es-light/07-summary.png" alt="Tu top en una imagen" width="180"><br><b>Tu top en una imagen</b><br>Tus artistas y canciones favoritos, listos para compartir.</td>
   </tr>
   <tr>
     <td align="center"><img src="docs/media/screens/es-dark/01-home.png" alt="Inicio" width="180"><br><b>Un toque</b><br>Barajar otra vez, mezclas guardadas, atajos de Siri y agitar el móvil.</td>
     <td align="center"><img src="docs/media/screens/es-light/02-pick.png" alt="Elegir playlist" width="180"><br><b>Reproducir ahora</b><br>La pone en tu Spotify con el aleatorio apagado y comprueba que suena.</td>
     <td align="center"><img src="docs/media/screens/es-dark/08-proof.png" alt="¿Es aleatorio de verdad?" width="180"><br><b>¿Es aleatorio?</b><br>10.000 barajas simuladas en tu móvil, con gráfico y tabla.</td>
-    <td align="center"><img src="docs/media/screens/es-dark/09-more.png" alt="Más herramientas" width="180"><br><b>Y más herramientas</b><br>Ordenar, duplicados, copia de seguridad, dividir, guardar tu top y Deshacer.</td>
+    <td align="center"><img src="docs/media/screens/es-dark/09-more.png" alt="Más herramientas" width="180"><br><b>Y más herramientas</b><br>Ordenar, duplicados, copia de seguridad, dividir, tu top en una playlist y Deshacer.</td>
   </tr>
 </table>
 
@@ -151,7 +151,7 @@ Depende de lo que busques. Según Spotify, su aleatorio por defecto [tiene en cu
 
 <details><summary><b>¿Qué ve Shuffl de mi cuenta?</b></summary>
 
-Lo justo para cada función: tus playlists, Tus me gusta, artistas que sigues, tu top y tus últimas escuchas (para Descubrir y Tu top), y el reproductor para «Reproducir ahora». Nada sale de tu dispositivo salvo las peticiones a Spotify.
+Lo justo para cada función: tus playlists, Tus me gusta, artistas que sigues, tu top y tus últimas escuchas (para Descubrir y tu top), y el reproductor para «Reproducir ahora». Nada sale de tu dispositivo salvo las peticiones a Spotify.
 </details>
 
 <details><summary><b>¿Funciona en el iPhone?</b></summary>

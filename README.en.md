@@ -43,13 +43,13 @@ That is how Shuffl started: **a truly random shuffle, where every song has the s
     <td align="center" width="25%"><img src="docs/media/screens/en-dark/04-result.png" alt="Shuffle result" width="180"><br><b>Real shuffle</b><br>One or more playlists and Liked Songs, with filters and no duplicates.</td>
     <td align="center" width="25%"><img src="docs/media/screens/en-light/05-time.png" alt="Shuffle by time" width="180"><br><b>By time</b><br>Gym 45 min, Commute 20 or custom from 5 to 180 min.</td>
     <td align="center" width="25%"><img src="docs/media/screens/en-dark/06-new.png" alt="New releases" width="180"><br><b>New releases and More from your albums</b><br>Releases from your artists and songs you do not have yet.</td>
-    <td align="center" width="25%"><img src="docs/media/screens/en-light/07-summary.png" alt="Your top" width="180"><br><b>Your top</b><br>Your top on an image to share.</td>
+    <td align="center" width="25%"><img src="docs/media/screens/en-light/07-summary.png" alt="Your top as an image" width="180"><br><b>Your top as an image</b><br>Your favourite artists and songs, ready to share.</td>
   </tr>
   <tr>
     <td align="center"><img src="docs/media/screens/en-dark/01-home.png" alt="Home" width="180"><br><b>One tap</b><br>Shuffle again, saved mixes, Siri shortcuts and shake to shuffle.</td>
     <td align="center"><img src="docs/media/screens/en-light/02-pick.png" alt="Pick a playlist" width="180"><br><b>Play now</b><br>Starts it on your Spotify with shuffle off and checks it is playing.</td>
     <td align="center"><img src="docs/media/screens/en-dark/08-proof.png" alt="Is it really random?" width="180"><br><b>Is it random?</b><br>10,000 shuffles simulated on your phone, with a chart and a table.</td>
-    <td align="center"><img src="docs/media/screens/en-dark/09-more.png" alt="More tools" width="180"><br><b>And more tools</b><br>Sort, duplicates, backup, split, save your top and Undo.</td>
+    <td align="center"><img src="docs/media/screens/en-dark/09-more.png" alt="More tools" width="180"><br><b>And more tools</b><br>Sort, duplicates, backup, split, your top as a playlist and Undo.</td>
   </tr>
 </table>
 
@@ -151,7 +151,7 @@ It depends on what you want. According to Spotify, its default shuffle [takes yo
 
 <details><summary><b>What does Shuffl see in my account?</b></summary>
 
-Just what each feature needs: your playlists, Liked Songs, followed artists, your top and your recent plays (for Discover and Your top), and the player for "Play now". Nothing leaves your device except the requests to Spotify.
+Just what each feature needs: your playlists, Liked Songs, followed artists, your top and your recent plays (for Discover and your top), and the player for "Play now". Nothing leaves your device except the requests to Spotify.
 </details>
 
 <details><summary><b>Does it work on iPhone?</b></summary>
