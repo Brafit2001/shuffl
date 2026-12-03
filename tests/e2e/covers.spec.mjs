@@ -76,6 +76,7 @@ test('todas las pantallas con canciones muestran la carátula de cada fila', asy
   await page.locator('#summary-go').click();
   await expect(page.locator('#summary-out')).toBeVisible();
   await idle(page);
+  await page.locator('#summary-lists > summary').click();
   await expectCovers(page, '#summary-artists', 'Tu resumen: artistas');
   await expectCovers(page, '#summary-tracks', 'Tu resumen: canciones');
   await page.locator('#summary-playlist').click();
@@ -121,6 +122,8 @@ test('sin imagen, o si la imagen falla, queda el hueco de 48 px con ♪ (nada sa
   await idle(page);
   const slots = page.locator('#panel-shuffle .result .cover-slot');
   await expect(slots).toHaveCount(30);
+  // Se ven las 12 primeras; se despliegan todas para que carguen (y fallen) sus carátulas.
+  await page.locator('#panel-shuffle #show-all-tracks').click();
   await expect(page.locator('#panel-shuffle .result img.track-cover')).toHaveCount(0);
   const sizes = await slots.evaluateAll((list) => [...new Set(list.map((s) => `${s.offsetWidth}x${s.offsetHeight}`))]);
   expect(sizes).toEqual(['48x48']);

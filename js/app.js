@@ -100,7 +100,32 @@ const ICONS = {
   pin: ['M12 17v5', 'M9 4h6l-1 6 3 3H7l3-3Z'],
   diag: ['M3 12h4l3-8 4 16 3-8h4'],
   settings: ['M4 21v-7', 'M4 10V3', 'M12 21v-9', 'M12 8V3', 'M20 21v-5', 'M20 12V3', 'M1 14h6', 'M9 8h6', 'M17 16h6'],
+  share: ['M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7', 'm16 6-4-4-4 4', 'M12 2v13'],
+  undo: ['M9 14 4 9l5-5', 'M4 9h10.5a5.5 5.5 0 0 1 0 11H11'],
+  plus: ['M12 5v14', 'M5 12h14'],
+  check: ['M20 6 9 17l-5-5'],
 };
+
+/**
+ * Un solo aviso para lectores de pantalla en toda la app (polite): lo que cambia sin mover el foco ni la vista, como
+ * «Lista: 42 canciones, 2 h 24 min». Se vacía y se rellena un instante después para que se lea aunque repita el texto.
+ */
+let announcer = null;
+function announce(text) {
+  if (!announcer?.isConnected) {
+    announcer = h('div', { class: 'visually-hidden', id: 'sr-announce', 'aria-live': 'polite', 'aria-atomic': 'true' });
+    document.body.append(announcer);
+  }
+  announcer.textContent = '';
+  setTimeout(() => { announcer.textContent = text; }, 120);
+}
+
+/** Lleva el foco a un título (tabindex=-1) sin mover la vista: el lector lo lee y el siguiente Tab sigue desde ahí. */
+function focusHeading(el, { scroll = false } = {}) {
+  if (!el?.isConnected) return;
+  el.setAttribute('tabindex', '-1');
+  el.focus({ preventScroll: !scroll });
+}
 
 /** Ilustración de los estados vacíos: tres naipes abiertos en abanico con una nota (SVG, sin imágenes externas). */
 function emptyArt() {
@@ -710,18 +735,45 @@ function showNotice(id, text, once = null) {
 
 // ---------- Selector de playlists ----------
 
-function createPicker({ multi, disabledReason, onChange }) {
+/**
+ * Selector de playlists con buscador. Con `compact` (v1.6, Barajar) enseña solo las primeras `compact` filas (más las
+ * marcadas) y «Ver todas (N)» debajo: sin scroll dentro del scroll. Al buscar se ve todo lo que coincide.
+ */
+function createPicker({ multi, disabledReason, onChange, compact = 0 }) {
   const group = `pick-${++pickerSeq}`;
   const selected = new Set();
-  const list = h('ul', { class: 'picker' });
+  const list = h('ul', { class: compact ? 'picker compact' : 'picker', id: `${group}-list` });
   const searchId = `${group}-search`;
-  const search = h('input', {
-    type: 'search', class: 'search', id: searchId, placeholder: t('search'),
-    oninput: () => {
-      const q = search.value.trim().toLowerCase();
-      list.querySelectorAll('li').forEach((li) => { li.hidden = q !== '' && !(li.dataset.name ?? '').includes(q); });
-    },
-  });
+  let expanded = !compact;
+  const more = compact ? h('button', { class: 'btn small picker-more', type: 'button', id: `${group}-more`, hidden: true, 'aria-controls': `${group}-list`, 'aria-expanded': 'false', onclick: () => {
+    expanded = !expanded;
+    filter();
+  } }) : null;
+  function filter() {
+    const q = search.value.trim().toLowerCase();
+    const rows = [...list.querySelectorAll('li:not(.picker-group)')];
+    let n = 0;
+    for (const li of rows) {
+      const match = q === '' || (li.dataset.name ?? '').includes(q);
+      const within = expanded || q !== '' || n < compact || li.querySelector('input:checked');
+      li.hidden = !match || !within;
+      if (match) n++;
+    }
+    // El rótulo de «Playlists que sigues» solo si se ve alguna de ellas.
+    for (const head of list.querySelectorAll('.picker-group')) {
+      let x = head.nextElementSibling;
+      let any = false;
+      while (x && !x.classList.contains('picker-group')) { if (!x.hidden) any = true; x = x.nextElementSibling; }
+      head.hidden = !any;
+    }
+    if (more) {
+      const total = rows.length;
+      more.hidden = q !== '' || total <= compact;
+      more.setAttribute('aria-expanded', String(expanded));
+      more.textContent = expanded ? t('pickerLess') : t('pickerAll', { n: fmt(total) });
+    }
+  }
+  const search = h('input', { type: 'search', class: 'search', id: searchId, placeholder: t('search'), oninput: () => filter() });
 
   function followedRow(pl) {
     const cover = isImageUrl(pl.image) ? h('img', { class: 'cover', src: pl.image, alt: '', loading: 'lazy' }) : h('span', { class: 'cover', 'aria-hidden': 'true' }, '♪');
@@ -751,7 +803,9 @@ function createPicker({ multi, disabledReason, onChange }) {
   }
 
   const picker = {
-    el: h('div', { class: 'picker-wrap' }, h('label', { class: 'search-label', for: searchId }, t('searchLabel')), search, list, spotifyAttribution()),
+    el: h('div', { class: 'picker-wrap' }, h('label', { class: 'search-label', for: searchId }, t('searchLabel')), search, list, more, spotifyAttribution()),
+    /** Hueco para una acción pequeña al lado del buscador (Barajar: «Elige por mí»). */
+    addBeside(el) { const row = h('div', { class: 'search-row' }); search.replaceWith(row); row.append(search, el); },
     getSelected: () => S.playlists.filter((p) => selected.has(p.id)),
     /** Sustituye la selección por las playlists de `ids` que se puedan elegir. Devuelve cuántas quedaron. */
     setSelected(ids) {
@@ -775,7 +829,7 @@ function createPicker({ multi, disabledReason, onChange }) {
         if (followed) headed = true;
         return [...head, row(pl)];
       }));
-      search.dispatchEvent(new Event('input'));
+      filter();
       if (!silent) onChange?.(picker.getSelected());
     },
   };
@@ -945,9 +999,11 @@ function trackRow(tr, i = 0, { extra = null } = {}) {
 }
 
 const RESULT_ROWS = 30;
+/** Filas que se ven al terminar; «Ver N más» enseña el resto de las RESULT_ROWS (lo demás, en Spotify). */
+const RESULT_PREVIEW = 12;
 
 /**
- * Deslizar una fila hacia la izquierda (o tocar su ×) la quita de la lista. `onRemove(tr)` hace el resto.
+ * Deslizar una fila hacia la izquierda (o tocar su ×) la quita de la lista. `onRemove(tr, li)` hace el resto.
  * Solo se mueve la propia fila con transform (sin tocar el layout hasta que se va): fluido en el iPhone.
  */
 function makeRemovable(li, tr, onRemove) {
@@ -960,8 +1016,13 @@ function makeRemovable(li, tr, onRemove) {
   const go = () => {
     if (li.classList.contains('gone')) return;
     if (S.busy) { li.style.transform = ''; return; }
+    // Con teclado, el foco pasa a la × de la fila siguiente (o la anterior): no cae en la página al irse esta.
+    if (li.contains(document.activeElement)) {
+      const next = [li.nextElementSibling, li.previousElementSibling].find((x) => x && !x.hidden && !x.classList.contains('gone'));
+      next?.querySelector('.track-remove')?.focus();
+    }
     li.classList.add('gone');
-    onRemove(tr);
+    onRemove(tr, li);
     if (prefersReducedMotion()) li.remove(); else setTimeout(() => li.remove(), 220);
   };
   li.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; li.style.transition = 'none'; }, { passive: true });
@@ -981,13 +1042,16 @@ function makeRemovable(li, tr, onRemove) {
 }
 
 /**
- * Resultado común: arriba el nombre de la playlist, canciones y duración, «▶ Reproducir ahora» y «Abrir en Spotify»;
- * después avisos, la lista con carátulas y el resto de acciones. `kicker`: línea corta encima del nombre («Listo»).
+ * Resultado común (v1.6). A un lado (fija en escritorio) todo lo que se hace con la playlist: «‹ Volver a…» arriba,
+ * el nombre, canciones y duración, «▶ Reproducir ahora» y «Abrir en Spotify», la acción propia de la pantalla
+ * (`headExtra`) y las secundarias (Compartir, `extra`, Deshacer). Al otro, la lista: las primeras filas y «Ver N más».
+ * Si se puede editar, «Editar canciones» lo dice a la vista y cada canción quitada se puede recuperar con «Deshacer».
+ * Al terminar, el foco va al nombre y se anuncia lo creado. `kicker`: línea corta encima del nombre («Listo»).
  */
 function renderResult(container, status, o) {
-  const undoBtn = h('button', { class: 'btn', type: 'button', hidden: true, onclick: () => task(status, async () => {
+  const undoBtn = h('button', { class: 'btn small', type: 'button', id: 'result-undo', hidden: true, onclick: () => task(status, async () => {
     if (await applyUndo(status, o.playlistId)) { status.say(t('undone')); undoBtn.hidden = true; }
-  }) }, t('undo'));
+  }) }, icon(...ICONS.undo), h('span', {}, t('undo')));
   const sync = () => { const u = getItem(KEYS.undo); undoBtn.hidden = !(u && u.playlistId === o.playlistId); };
   sync();
   const info = h('div', { class: 'play-info', role: 'status' });
@@ -995,12 +1059,14 @@ function renderResult(container, status, o) {
   let tracks = [...o.tracks];
   const meta = h('p', { class: 'result-meta', id: 'result-meta' });
   const moreNote = h('p', { class: 'muted small', id: 'more-tracks' });
+  const totalLabel = () => t('resultMeta', { n: fmt(tracks.length), dur: formatDuration(tracks.reduce((n, tr) => n + (tr.durationMs || 0), 0)) });
   const syncMeta = () => {
-    meta.textContent = t('resultMeta', { n: fmt(tracks.length), dur: formatDuration(tracks.reduce((n, tr) => n + (tr.durationMs || 0), 0)) });
-    moreNote.textContent = tracks.length > RESULT_ROWS ? t('moreTracks', { n: fmt(tracks.length - RESULT_ROWS) }) : '';
-    moreNote.hidden = tracks.length <= RESULT_ROWS;
+    meta.textContent = totalLabel();
+    const shown = rowsEl ? rowsEl.querySelectorAll('.track:not(.gone)').length : Math.min(tracks.length, RESULT_ROWS);
+    moreNote.textContent = tracks.length > shown ? t('moreTracks', { n: fmt(tracks.length - shown) }) : '';
+    moreNote.hidden = tracks.length <= shown;
   };
-  syncMeta();
+  let rowsEl = null;
 
   // Quitar canciones (solo en playlists de Shuffl): se guarda en Spotify un momento después del último gesto, de una vez.
   container.cancelPending?.();
@@ -1031,60 +1097,148 @@ function renderResult(container, status, o) {
     if (S.busy) { saveTimer = setTimeout(saveRemovals, 800); return; }
     task(status, async () => { await writeRemovals(); status.say(t('removedSaved')); }, 'remove');
   };
-  const back = () => {
-    if (!pending) { o.onBack?.(); return; }
-    if (S.busy) return;
-    clearTimeout(saveTimer);
-    task(status, writeRemovals, 'remove').then(() => { if (!pending) o.onBack?.(); });
-  };
-  const onRemove = (tr) => {
-    tracks = tracks.filter((x) => x !== tr);
-    o.onTracks?.(tracks, tr);
-    syncMeta();
+  const scheduleSave = () => {
     pending = true;
     rev++;
     clearTimeout(saveTimer);
     saveTimer = setTimeout(saveRemovals, 1200);
   };
-  const rows = o.tracks.slice(0, RESULT_ROWS).map((tr, i) => {
+  /** Al volver, el foco va al título de la pantalla (el resultado desaparece: no se queda en la página). */
+  const leave = () => {
+    o.onBack?.();
+    const panel = container.closest('.panel');
+    const head = [...(panel?.querySelectorAll('.tool-title') ?? [])].find((x) => x.checkVisibility?.() ?? x.offsetParent);
+    if (head) { window.scrollTo(0, 0); focusHeading(head); }
+  };
+  const back = () => {
+    if (!pending) { leave(); return; }
+    if (S.busy) return;
+    clearTimeout(saveTimer);
+    task(status, writeRemovals, 'remove').then(() => { if (!pending) leave(); });
+  };
+
+  // Deshacer lo quitado: la última canción vuelve a su sitio, en la lista y (con el mismo guardado) en la playlist.
+  const removedStack = [];
+  const undoRemove = h('button', { class: 'btn small', type: 'button', id: 'undo-remove', onclick: () => restore() }, icon(...ICONS.undo), h('span', {}, t('undoRemove')));
+  const removedMsg = h('p', { class: 'removed-msg', id: 'removed-msg' });
+  const removedBar = h('div', { class: 'removed-bar', id: 'removed-bar', hidden: true }, removedMsg, undoRemove);
+  const syncRemoved = () => {
+    const last = removedStack.at(-1);
+    removedBar.hidden = !last;
+    if (last) removedMsg.textContent = t('removedOne', { name: last.tr.name });
+  };
+  const rowFor = (tr, i) => {
     const li = trackRow(tr, i);
     if (o.editable) makeRemovable(li, tr, onRemove);
     return li;
-  });
+  };
+  const onRemove = (tr, li) => {
+    const index = tracks.indexOf(tr);
+    tracks = tracks.filter((x) => x !== tr);
+    removedStack.push({ tr, index, next: li.nextElementSibling });
+    o.onTracks?.(tracks, tr);
+    syncMeta();
+    syncRows();
+    syncRemoved();
+    announce(t('removedOne', { name: tr.name }));
+    scheduleSave();
+  };
+  function restore() {
+    if (S.busy) return;
+    const item = removedStack.pop();
+    if (!item) return;
+    tracks.splice(Math.min(item.index, tracks.length), 0, item.tr);
+    const li = rowFor(item.tr, 0);
+    li.style.animation = 'none';
+    const anchor = item.next?.isConnected && !item.next.classList.contains('gone') ? item.next : null;
+    rowsEl.insertBefore(li, anchor);
+    o.onTracks?.(tracks, item.tr, true);
+    syncMeta();
+    syncRows();
+    syncRemoved();
+    announce(t('restoredOne', { name: item.tr.name }));
+    if (undoRemove.contains(document.activeElement) && !removedStack.length) li.querySelector('.track-remove')?.focus();
+    scheduleSave();
+  }
 
+  // Lista: primero unas pocas; «Ver N más» enseña el resto de las que se pintan.
+  let expanded = o.tracks.length <= RESULT_PREVIEW + 3;
+  const showAll = h('button', { class: 'btn small show-all', type: 'button', id: 'show-all-tracks', onclick: () => {
+    expanded = true;
+    const firstHidden = rowsEl.querySelector('.track[hidden]');
+    syncRows();
+    // El botón desaparece: el foco pasa a la primera canción que acaba de salir.
+    if (firstHidden) { firstHidden.tabIndex = -1; firstHidden.focus(); }
+  } });
+  function syncRows() {
+    if (!rowsEl) return;
+    const live = [...rowsEl.querySelectorAll('.track:not(.gone)')];
+    live.forEach((li, i) => { li.hidden = !expanded && i >= RESULT_PREVIEW; });
+    const hiddenCount = live.filter((li) => li.hidden).length;
+    showAll.hidden = !hiddenCount;
+    showAll.textContent = t('showMoreTracks', { n: fmt(hiddenCount) });
+  }
+  rowsEl = h('ol', { class: 'tracks', id: 'result-tracks', 'aria-label': t('preview') }, o.tracks.slice(0, RESULT_ROWS).map(rowFor));
+  syncMeta();
+  syncRows();
+
+  // Editar: con ratón, las × se ven al entrar en «Editar canciones»; con el dedo están siempre (y se puede deslizar).
+  const editHint = [
+    h('p', { class: 'muted small', id: 'swipe-hint' }, t(o.reshuffle ? 'swipeHintPull' : 'swipeHint')),
+    h('p', { class: 'muted small', id: 'edit-hint' }, t('editHint')),
+  ];
+  const editBtn = h('button', { class: 'btn small ghost edit-toggle', type: 'button', id: 'edit-tracks', 'aria-pressed': 'false', 'aria-controls': 'result-tracks', onclick: () => {
+    const on = editBtn.getAttribute('aria-pressed') !== 'true';
+    editBtn.setAttribute('aria-pressed', String(on));
+    rowsEl.classList.toggle('editing', on);
+    setKids(editBtn, icon(...ICONS[on ? 'check' : 'edit']), h('span', {}, t(on ? 'editDone' : 'editTracks')));
+  } }, icon(...ICONS.edit), h('span', {}, t('editTracks')));
+
+  const title = h('h2', { class: 'result-title', id: 'result-playlist', tabindex: '-1' }, name);
+  const tools = [
+    h('button', { class: 'btn small', type: 'button', id: 'share-link', onclick: () => shareLink(o.playlistId, info) }, icon(...ICONS.share), h('span', {}, t('share'))),
+    ...(o.extra ?? []),
+    undoBtn,
+  ];
   setKids(container, h('div', { class: 'result-grid' }, h('div', { class: 'result-side' },
+    o.onBack ? h('button', { class: 'back-link', type: 'button', id: 'result-back', onclick: () => back() },
+      h('span', { 'aria-hidden': 'true' }, '‹ '), h('span', {}, o.backLabel ?? t('backToPick'))) : null,
     h('header', { class: 'result-head' },
       h('p', { class: 'result-kicker' }, o.kicker ?? o.title ?? t('resultDone')),
-      h('h2', { class: 'result-title', id: 'result-playlist' }, name),
+      title,
       meta,
       h('div', { class: 'result-main' },
         h('button', { class: 'btn primary', type: 'button', id: 'play-now', onclick: () => playNow(o.playlistId, info, status) }, t('playNow')),
         h('a', { class: 'btn', href: spotifyUrl(o.playlistId), target: '_blank', rel: 'noopener noreferrer', id: 'open-spotify' }, t('openInSpotify'))),
       o.headExtra ?? null,
+      h('div', { class: 'result-tools', role: 'group', 'aria-label': t('moreActions') }, tools),
       info),
     ...o.notes.map((n) => h('p', { class: 'note' }, n))),
   h('div', { class: 'result-body' },
-    o.editable ? h('p', { class: 'muted small', id: 'swipe-hint' }, t(o.reshuffle ? 'swipeHintPull' : 'swipeHint')) : null,
-    h('ol', { class: 'tracks', 'aria-label': t('preview') }, rows),
+    h('div', { class: 'list-head' },
+      h('h3', { class: 'list-title' }, t('resultSongs')),
+      o.editable ? editBtn : null),
+    o.editable ? editHint : null,
+    rowsEl,
+    o.editable ? removedBar : null,
+    showAll,
     moreNote,
-    spotifyAttribution(spotifyUrl(o.playlistId)),
-    h('div', { class: 'actions' },
-      h('button', { class: 'btn', type: 'button', id: 'share-link', onclick: () => shareLink(o.playlistId, info) }, t('share')),
-      ...(o.extra ?? []),
-      undoBtn,
-      h('button', { class: 'btn', type: 'button', onclick: () => back() }, t('back'))))),
+    spotifyAttribution(spotifyUrl(o.playlistId)))),
   );
   container.playNow = () => playNow(o.playlistId, info, status);
   // Tirar hacia abajo en el resultado rebaraja (si la pantalla lo permite); fuera del resultado, refresca las playlists.
   container.pullAction = o.reshuffle ?? null;
   container.lastOptions = o;
   container.cancelPending = () => { clearTimeout(saveTimer); pending = false; };
-  /** Para usar dentro de otra tarea (p. ej. «Buscar más») antes de escribir en la misma playlist. */
+  /** Para usar dentro de otra tarea (p. ej. «Añadir más canciones») antes de escribir en la misma playlist. */
   container.flushPending = writeRemovals;
   container.hidden = false;
-  window.scrollTo(0, 0);
+  if (o.scrollTop !== false) window.scrollTo(0, 0);
   if (o.tint !== false) tintFrom(o.tintUrl ?? tracks.find((x) => x.thumb)?.thumb);
   celebrate(container);
+  // El foco va al nombre (no se queda en la página) y se anuncia qué se ha creado.
+  focusHeading(title, { scroll: o.scrollTop === false });
+  announce(t('resultAnnounce', { name, total: totalLabel() }));
   return sync;
 }
 
@@ -1208,6 +1362,7 @@ function shufflePanel() {
     const input = h('input', { type: 'radio', name: 'sh-dest', value, id: `sh-dest-${value}`, onchange: () => {
       preferred = value;
       setItem(KEYS.dest, value);
+      explainDestination();
     } });
     radios[value] = input;
     destText[value] = { label: h('strong', { id: `dest-${value}-label` }, label), hint: h('small', { id: `dest-${value}-hint` }, hint) };
@@ -1218,6 +1373,20 @@ function shufflePanel() {
   radios.self.setAttribute('aria-describedby', 'dest-self-why');
   radios.reuse.checked = true;
   const go = h('button', { class: 'btn primary big', type: 'button', id: 'shuffle-go', disabled: true, onclick: () => run() }, t('shuffleBtn'));
+  // v1.6: el destino, resumido en una línea junto a la acción («Se creará «Rock · Shuffl»» · Cambiar); «Cambiar» abre
+  // las dos opciones. Si la original no se puede y era la preferida, el motivo sale también en el resumen.
+  const destSummary = h('span', { id: 'dest-summary' });
+  const destNote = h('small', { class: 'dest-note', id: 'dest-note', hidden: true });
+  const destWrap = h('div', { class: 'dest-wrap', id: 'dest-wrap', hidden: true }, h('h2', {}, t('shuffleWhere')), destBox);
+  const destChange = h('button', { class: 'btn small ghost', type: 'button', id: 'dest-change', 'aria-expanded': 'false', 'aria-controls': 'dest-wrap', onclick: () => toggleDest() }, t('destChange'));
+  function toggleDest(open = destWrap.hidden) {
+    destWrap.hidden = !open;
+    destChange.setAttribute('aria-expanded', String(open));
+    destChange.textContent = t(open ? 'destClose' : 'destChange');
+    // Las opciones se abren encima de la barra: el foco va a la elegida (y la vista con él).
+    if (open) destBox.querySelector('input:checked')?.focus();
+  }
+  const ctaMode = h('span', { id: 'cta-mode' });
 
   // Toda la playlist o por tiempo (v1.3.2: a la vista, junto al botón). Por tiempo: accesos rápidos o personalizado.
   const kindSel = segmented('sh-kind', t('kindLabel'), [['songs', t('kindAll')], ['time', t('kindTime')]], () => syncTime());
@@ -1247,6 +1416,9 @@ function shufflePanel() {
     customBox.hidden = preset !== 'custom';
     sliderOut.textContent = t('minutesShort', { n: slider.value });
     go.textContent = isTime() && readMinutes() ? t('shuffleTimeBtn', { n: readMinutes() }) : t('shuffleBtn');
+    const presetKey = readPreset();
+    ctaMode.textContent = !isTime() ? t('kindAll') : readMinutes()
+      ? (presetKey ? `${t(`preset_${presetKey}`)} · ${t('minutesShort', { n: readMinutes() })}` : t('minutesShort', { n: readMinutes() })) : t('kindTime');
     syncDestination();
   }
 
@@ -1278,8 +1450,8 @@ function shufflePanel() {
   let libraryMode = false;
   let programmatic = false;
   const libraryIds = () => S.playlists.filter((p) => !baseReason(p)).map((p) => p.id);
-  const selInfo = h('p', { class: 'muted', id: 'selection-info', role: 'status' });
-  const libBtn = h('button', { class: 'btn shortcut', type: 'button', id: 'select-library', onclick: () => {
+  const selInfo = h('span', { id: 'selection-info', role: 'status' });
+  const libBtn = h('button', { class: 'btn small', type: 'button', id: 'select-library', onclick: () => {
     libraryMode = true;
     programmatic = true;
     picker.setSelected(libraryIds());
@@ -1321,6 +1493,8 @@ function shufflePanel() {
     selfWhy.hidden = !why;
     // La preferencia se recuerda aunque ahora no se pueda: vuelve en cuanto se pueda otra vez.
     (why ? radios.reuse : radios[preferred]).checked = true;
+    destNote.textContent = why && preferred === 'self' ? t('destSelfOff', { why: t(why).replace(/[.\s]+$/, '') }) : '';
+    destNote.hidden = !destNote.textContent;
     explainDestination();
   }
   /**
@@ -1334,12 +1508,15 @@ function shufflePanel() {
     const sel = picker.getSelected();
     const one = sel.length === 1 && !libraryMode ? sel[0] : null;
     destText.self.hint.textContent = one && !one.isLiked ? t('destSelfHintNamed', { name: one.name }) : t('destSelfHint');
+    const planned = sel.length ? plannedName(sel, readMinutes(), readPreset(), { library: libraryMode }) : '';
+    destSummary.textContent = radios.self.checked && one ? t('destSummarySelf', { name: one.name })
+      : planned ? t('destSummaryNew', { name: planned }) : t('destSummaryNone');
     if (!sel.length) {
       destText.reuse.label.textContent = t('destReuse');
       destText.reuse.hint.textContent = t('destReuseHintNone');
       return;
     }
-    destText.reuse.label.textContent = t('destReuseNamed', { name: plannedName(sel, readMinutes(), readPreset(), { library: libraryMode }) });
+    destText.reuse.label.textContent = t('destReuseNamed', { name: planned });
     if (!purgeEnabled()) { destText.reuse.hint.textContent = t('destKeepsOld'); return; }
     const old = await previousShuffles(sel.map((p) => p.id));
     if (token !== explainToken) return;
@@ -1349,6 +1526,7 @@ function shufflePanel() {
   }
   function syncSelection(sel) {
     go.disabled = sel.length === 0;
+    ctaMode.parentElement?.classList.toggle('nothing', sel.length === 0);
     saveMixBtn.disabled = sel.length === 0;
     const songs = sel.reduce((n, p) => n + (p.total ?? 0), 0);
     const unreadable = S.playlists.filter((p) => !p.isLiked && !p.readable).length;
@@ -1360,6 +1538,7 @@ function shufflePanel() {
 
   const picker = createPicker({
     multi: true,
+    compact: 8,
     disabledReason: baseReason,
     onChange(sel) {
       if (!programmatic) libraryMode = false;
@@ -1430,9 +1609,18 @@ function shufflePanel() {
     h('summary', {}, t('linkTitle')), h('p', { class: 'muted small' }, t('linkLead')), linkIn,
     h('button', { class: 'btn', type: 'button', id: 'link-check', onclick: () => checkLink() }, t('linkCheck')), linkMsg);
 
-  const sourceBox = h('div', {}, h('h2', {}, t('source')), libBtn, picker.el);
-  // Barra de acción: en el móvil se queda fija encima de las pestañas mientras eliges; en escritorio, en la columna de opciones.
-  const ctaBar = h('div', { class: 'shuffle-cta', id: 'shuffle-cta' }, selInfo, go);
+  // «Elige por mí» (la ruleta), pequeño y junto al buscador: no compite con Barajar.
+  const rouletteBtn = h('button', { class: 'btn small roulette-btn', type: 'button', id: 'card-roulette', onclick: () => S.show('roulette') },
+    icon(...ICONS.roulette), h('span', {}, t('rouletteTitle')));
+  picker.addBeside(rouletteBtn);
+  const sourceBox = h('div', {}, h('div', { class: 'source-head' }, h('h2', {}, t('source')), libBtn), picker.el);
+  // Barra de acción con lo elegido (cantidad, modo y destino) y el botón. En el móvil se queda fija encima de las
+  // pestañas mientras eliges; en escritorio, en la columna de opciones.
+  const ctaBar = h('div', { class: 'shuffle-cta', id: 'shuffle-cta' },
+    h('p', { class: 'cta-summary' }, selInfo, h('span', { class: 'cta-sep', 'aria-hidden': 'true' }, ' · '), ctaMode),
+    h('div', { class: 'dest-line' }, h('p', {}, destSummary, destNote), destChange),
+    go);
+  // El modo va arriba, antes de la lista: se ve antes de elegir.
   const kindBox = h('div', { class: 'kind-box' }, h('h2', {}, t('kindTitle')), kindSel.el, timeBox);
   const moreBox = h('details', { class: 'more', id: 'shuffle-more' },
     h('summary', {}, t('moreOptions')),
@@ -1443,15 +1631,13 @@ function shufflePanel() {
   const form = h('div', {},
     h('h2', { class: 'tool-title' }, t('shuffleTitle')),
     h('p', { class: 'lead' }, t('shuffleLead')),
+    kindBox,
     h('div', { class: 'shuffle-grid' },
       h('div', { class: 'shuffle-pick' }, sourceBox),
-      h('div', { class: 'shuffle-opts' }, kindBox, h('div', { class: 'dest-wrap' }, h('h2', {}, t('shuffleWhere')), destBox), ctaBar, moreBox)));
-  const rouletteCard = h('button', { class: 'card compact', type: 'button', id: 'card-roulette', onclick: () => S.show('roulette') },
-    h('span', { class: 'card-icon' }, icon(...ICONS.roulette)),
-    h('span', {}, h('span', { class: 'card-title' }, t('rouletteTitle')), h('span', { class: 'card-sub' }, t('cardRouletteSub'))));
+      h('div', { class: 'shuffle-opts' }, destWrap, ctaBar, moreBox)));
   // Mientras se baraja, el formulario se oculta y queda la pantalla «Barajando…» con los naipes y el paso real.
-  const working = h('h2', { class: 'tool-title', id: 'shuffle-working', hidden: true }, t('working'));
-  const showForm = () => { result.hidden = true; working.hidden = true; form.hidden = false; rouletteCard.hidden = false; explainDestination(); };
+  const working = h('h2', { class: 'tool-title', id: 'shuffle-working', tabindex: '-1', hidden: true }, t('working'));
+  const showForm = () => { result.hidden = true; working.hidden = true; form.hidden = false; explainDestination(); };
   const back = h('button', { class: 'btn', type: 'button', id: 'working-back', hidden: true, onclick: () => { status.clear(); back.hidden = true; showForm(); } }, t('back'));
 
   let last = null;
@@ -1550,24 +1736,27 @@ function shufflePanel() {
     form.hidden = true;
     working.hidden = true;
     back.hidden = true;
-    rouletteCard.hidden = false;
     last = info;
     const notes = [...(info.purgeNotes ?? []), ...skipNotes(info.skipped), ...(info.kindNotes ?? []), ...(info.coverNotes ?? [])];
     if (info.dedupRemoved) notes.push(t('dedupRemoved', { n: fmt(info.dedupRemoved) }));
     if (info.filteredOut) notes.push(t('filteredOut', { n: fmt(info.filteredOut) }));
     if (info.truncated) notes.push(t('truncated', { n: fmt(info.truncated) }));
     const app = info.mode !== 'self';
+    // `info` suele ser `last`: se guarda aquí el orden pintado, porque `last.order` cambia al quitar canciones.
+    const painted = info.order;
     renderResult(result, status, {
       name: info.name, notes, tracks: info.order, playlistId: info.playlistId,
       kicker: info.minutes ? t('timeKicker', { n: info.minutes }) : null,
       headExtra: h('button', { class: 'btn reshuffle', type: 'button', id: 'reshuffle', onclick: () => reshuffle() },
         icon(...ICONS.shuffle), h('span', {}, t('reshuffle'))),
-      extra: [h('button', { class: 'btn', type: 'button', id: 'open-pin-result', onclick: () => S.show('pin') }, t('pinTitle'))],
+      extra: [h('button', { class: 'btn small', type: 'button', id: 'open-pin-result', onclick: () => S.show('pin') }, icon(...ICONS.pin), h('span', {}, t('pinTitle')))],
       // Quitar canciones deslizando solo en la playlist de Shuffl, nunca en tu propia playlist.
       editable: app,
+      // Lo quitado se cuenta desde el orden de este resultado (lo de rebarajes anteriores ya no está en `base`): así
+      // una canción recuperada con «Deshacer» vuelve a contar.
       onTracks: (list) => {
         const keep = new Set(list);
-        last.removed = new Set([...(last.removed ?? []), ...info.order.filter((x) => !keep.has(x)).map((x) => x.uri)]);
+        last.removed = new Set(painted.filter((x) => !keep.has(x)).map((x) => x.uri));
         last.order = list;
       },
       reshuffle: () => reshuffle(),
@@ -1581,14 +1770,16 @@ function shufflePanel() {
     let written = null;
     if (S.busy) return Promise.resolve(null);
     // Respuesta inmediata: la pantalla de trabajo sale antes de la primera petición.
+    // El foco sigue al trabajo: el título «Barajando…» (el botón desaparece y no se queda en la página).
+    const hadFocus = form.contains(document.activeElement) || result.contains(document.activeElement);
     form.hidden = true;
     result.hidden = true;
-    rouletteCard.hidden = true;
     back.hidden = true;
     working.textContent = t('working');
     working.hidden = false;
     status.phase('reading');
     window.scrollTo(0, 0);
+    if (hadFocus) focusHeading(working);
     return task(status, async () => {
       // Todo el formulario se lee antes de esperar a la red: si otra pantalla lo cambia a mitad, esta baraja no se ve afectada.
       const sel = picker.getSelected();
@@ -1685,7 +1876,7 @@ function shufflePanel() {
   }
 
   syncTime();
-  const panel = h('section', { class: 'panel', id: 'panel-shuffle' }, working, status.el, back, form, result, rouletteCard);
+  const panel = h('section', { class: 'panel', id: 'panel-shuffle' }, working, status.el, back, form, result);
   // Al volver a la pestaña, el destino se explica con la biblioteca de ahora (otra baraja puede haber cambiado cuál sustituye).
   panel.refresh = () => explainDestination();
   return panel;
@@ -1955,6 +2146,7 @@ function snapPanel() {
         renderResult(result, status, {
           name, notes: w.notes, tracks: order, playlistId: w.id, editable: true,
           onBack: () => { result.hidden = true; form.hidden = false; status.clear(); },
+          backLabel: t('backToOptions'),
         });
       });
     });
@@ -2008,6 +2200,7 @@ function orphansPanel() {
       renderResult(result, status, {
         title: t('orphansDone', { n: fmt(tracks.length) }), notes: truncated ? [t('truncated', { n: fmt(truncated) })] : [], tracks, playlistId: id,
         onBack: () => { result.hidden = true; form.hidden = false; status.clear(); },
+        backLabel: t('backToOptions'),
       });
     });
   }
@@ -2596,23 +2789,28 @@ function proofPanel() {
    * Un gráfico con escala común en porcentaje (`axisMax`, múltiplo de 5): marcas cada 5 %, rejilla tenue y la línea de lo
    * justo justo en el 10 %. Los rótulos van en su columna, nunca encima de las barras.
    */
+  /**
+   * Las barras son dibujo (aria-hidden, sin foco: no son 20 paradas de tabulación); los datos, en la tabla de «Ver
+   * como tabla» y la conclusión en texto. Con ratón, cada barra dice su valor al pasar (title).
+   */
   function chart(id, title, note, counts, axisMax) {
     const at = (p) => `${(p / axisMax) * 100}%`;
     const ticks = Array.from({ length: axisMax / 5 + 1 }, (_, i) => i * 5);
     const bars = counts.map((c, i) => h('div', {
-      class: 'bar', tabindex: '0', title: t('proofBarTip', { n: i + 1, p: pct(c) }), 'aria-label': t('proofBarTip', { n: i + 1, p: pct(c) }),
+      class: 'bar', title: t('proofBarTip', { n: i + 1, p: pct(c) }),
       style: `--h:${at((c / PROOF_RUNS) * 100)};--i:${i}`,
     }, h('span', { class: 'bar-fill' })));
-    return h('figure', { class: 'proof-chart', id },
-      h('figcaption', {}, h('strong', {}, title), h('span', { class: 'muted small' }, note),
-        h('span', { class: 'ref-key', 'aria-hidden': 'true' }, t('proofFairLine'))),
-      h('div', { class: 'plot' },
-        h('div', { class: 'axis', 'aria-hidden': 'true' }, ticks.map((v) => h('span', { style: `--at:${at(v)}` }, `${v} %`))),
+    return h('figure', { class: 'proof-chart', id, 'aria-describedby': 'proof-summary' },
+      h('figcaption', {}, h('strong', {}, title), h('span', { class: 'muted small' }, note)),
+      h('div', { class: 'plot', 'aria-hidden': 'true' },
+        h('span', { class: 'axis-title' }, t('proofAxisY')),
+        h('div', { class: 'axis' }, ticks.map((v) => h('span', { style: `--at:${at(v)}` }, `${v} %`))),
         h('div', { class: 'bars' },
-          ticks.slice(1).map((v) => h('span', { class: 'gridline', style: `--at:${at(v)}`, 'aria-hidden': 'true' })),
+          ticks.slice(1).map((v) => h('span', { class: 'gridline', style: `--at:${at(v)}` })),
           bars,
-          h('span', { class: 'ref', style: `--at:${at(100 / PROOF_SONGS)}`, 'aria-hidden': 'true' })),
-        h('div', { class: 'bar-labels', 'aria-hidden': 'true' }, counts.map((_, i) => h('span', {}, String(i + 1))))));
+          h('span', { class: 'ref', style: `--at:${at(100 / PROOF_SONGS)}` })),
+        h('div', { class: 'bar-labels' }, counts.map((_, i) => h('span', {}, String(i + 1)))),
+        h('span', { class: 'axis-title x' }, t('proofAxisX'))));
   }
 
   function simulate() {
@@ -2631,6 +2829,7 @@ function proofPanel() {
     deviation.textContent = t('proofDeviation', { fpp: points(worst(fair)), bpp: points(worst(biased)), n: fmt(PROOF_RUNS) });
     setKids(tableBox, h('summary', {}, t('proofTable')),
       h('table', {},
+        h('caption', { class: 'visually-hidden' }, t('proofTableCaption', { n: fmt(PROOF_RUNS) })),
         h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, t('proofSong')), h('th', { scope: 'col' }, APP_NAME), h('th', { scope: 'col' }, t('proofBiased')))),
         h('tbody', {}, fair.map((c, i) => h('tr', {}, h('th', { scope: 'row' }, String(i + 1)), h('td', {}, pct(c)), h('td', {}, pct(biased[i])))))));
     if (!prefersReducedMotion()) {
@@ -2641,14 +2840,18 @@ function proofPanel() {
     }
   }
 
+  // v1.6: primero la frase llana y los dos gráficos (con la leyenda común), después la conclusión, las acciones y el
+  // porqué; la explicación técnica, plegada.
   const panel = h('section', { class: 'panel', id: 'panel-proof', hidden: true },
     backBar(), h('h2', { class: 'tool-title' }, t('proofTitle')),
-    h('p', { id: 'proof-why' }, t('proofWhy'), ' ', h('a', { href: SPOTIFY_SHUFFLE_NEWS, target: '_blank', rel: 'noopener noreferrer', id: 'proof-source' }, t('proofSource'))),
-    h('p', { class: 'lead' }, t('proofLead', { n: fmt(PROOF_RUNS), songs: PROOF_SONGS })),
+    h('p', { class: 'lead proof-lead' }, t('proofLead', { n: fmt(PROOF_RUNS), songs: PROOF_SONGS })),
+    h('p', { class: 'ref-key', 'aria-hidden': 'true' }, t('proofFairLine')),
     charts, summary, deviation,
-    h('button', { class: 'btn', type: 'button', id: 'proof-again', onclick: () => simulate() }, t('proofAgain')),
-    tableBox,
-    h('p', { class: 'muted small' }, t('proofExplain')));
+    h('div', { class: 'proof-actions' },
+      h('button', { class: 'btn', type: 'button', id: 'proof-again', onclick: () => simulate() }, t('proofAgain')),
+      tableBox),
+    h('p', { id: 'proof-why' }, t('proofWhy'), ' ', h('a', { href: SPOTIFY_SHUFFLE_NEWS, target: '_blank', rel: 'noopener noreferrer', id: 'proof-source' }, t('proofSource'))),
+    h('details', { class: 'more', id: 'proof-tech' }, h('summary', {}, t('proofTechTitle')), h('p', { class: 'muted small' }, t('proofExplain'))));
   panel.refresh = () => { if (!charts.firstChild) simulate(); };
   return panel;
 }
@@ -2829,11 +3032,12 @@ function discoverGenPanel(kind) {
     go.disabled = (style() === 'playlist' && !seed()) || (style() === 'genre' && !genreSel.value);
   }
 
+  let moreBox = null;
   const form = h('div', {},
     h('p', { class: 'lead' }, t(isNew ? 'newLead' : 'exploreLead')),
     styleSel.el, seedBox, genreBox,
     go, srcLine, empty,
-    h('details', { class: 'more', id: `${kind}-more` }, h('summary', {}, t('moreOptions')),
+    moreBox = h('details', { class: 'more', id: `${kind}-more` }, h('summary', {}, t('moreOptions')),
       h('label', { class: 'check' }, byTime, h('span', {}, t('byTimeToggle'))), amountBox, timeBox,
       isNew ? h('p', { class: 'field-label' }, t('newDaysLabel')) : null, days?.el,
       h('p', { class: 'field-label' }, t('perArtistLabel')), perArtist.el,
@@ -2960,7 +3164,14 @@ function discoverGenPanel(kind) {
   }
 
   /** Si salen menos de las pedidas y el máximo por artista ha dejado canciones fuera, se dice en vez de rellenar. */
-  const shortNote = (n) => (st.capped ? t('perArtistShort', { n: fmt(n), max: st.perArtist }) : t('fewerFound', { n: fmt(n) }));
+  const shortNote = (n) => (st.capped ? [t('perArtistShort', { n: fmt(n), max: st.perArtist }), ' ', perArtistLink()] : t('fewerFound', { n: fmt(n) }));
+  /** El aviso remite a un ajuste: el acceso, al lado. Vuelve a las opciones (guardando lo quitado) con el ajuste a la vista. */
+  const perArtistLink = () => h('button', { class: 'btn small ghost inline-action', type: 'button', id: `${kind}-per-artist-open`, onclick: () => {
+    result.querySelector('#result-back')?.click();
+    if (form.hidden) return;
+    moreBox.open = true;
+    perArtist.el.querySelector('input:checked')?.focus();
+  } }, t('perArtistChange'));
 
   const need = (a) => (a.minutes ? Math.ceil(a.minutes / 3) + 5 : a.count);
   const name = () => generatedName({ mixName: t(isNew ? 'newName' : 'exploreName') }, nameLabels());
@@ -2969,10 +3180,11 @@ function discoverGenPanel(kind) {
     form.hidden = true;
     renderResult(result, status, {
       name: st.name, notes, tracks: st.tracks, playlistId: st.playlistId,
-      headExtra: h('button', { class: 'btn find-more', type: 'button', id: `${kind}-more-songs`, onclick: () => more() }, t('findMore')),
+      headExtra: h('button', { class: 'btn find-more', type: 'button', id: `${kind}-more-songs`, onclick: () => more() }, icon(...ICONS.plus), h('span', {}, t('findMore'))),
       editable: true,
       onTracks: (list) => { st.tracks = list; },
       onBack: () => { result.hidden = true; form.hidden = false; status.clear(); },
+      backLabel: t('backToOptions'),
     });
   }
 
@@ -3137,9 +3349,10 @@ function forgottenPanel() {
           name, notes, tracks, playlistId: w.id,
           headExtra: h('button', { class: 'btn reshuffle', type: 'button', id: 'forgotten-again', onclick: () => again() }, icon(...ICONS.shuffle), h('span', {}, t('reshuffle'))),
           editable: true,
-          onTracks: (_left, tr) => { removed.add(tr.uri); },
+          onTracks: (_left, tr, restored) => { if (restored) removed.delete(tr.uri); else removed.add(tr.uri); },
           reshuffle: () => again(),
           onBack: () => { result.hidden = true; form.hidden = false; status.clear(); },
+          backLabel: t('backToOptions'),
         });
         /** Otras 100 al azar entre todas las olvidadas (nunca las que quitaste), en la misma playlist. */
         function again() {
@@ -3167,33 +3380,56 @@ function forgottenPanel() {
 
 const SUMMARY_RANGES = [['short_term', 'range_short'], ['medium_term', 'range_medium'], ['long_term', 'range_long']];
 
+/**
+ * Tu resumen (v1.6): periodo → tarjeta → Compartir, con el formato al lado. La tarjeta y lo que se comparte son siempre
+ * del periodo elegido: al cambiarlo, si ese periodo ya se dibujó en esta visita se enseña sin pedir nada; si no,
+ * Compartir y Crear playlist se desactivan y sale «Actualizar resumen» (leerlo son peticiones: nunca automático).
+ */
 function summaryPanel() {
   const status = createStatus();
-  const range = segmented('summary-range', t('summaryRange'), SUMMARY_RANGES.map(([k, label]) => [k, t(label)]));
-  const out = h('div', { id: 'summary-out', hidden: true });
+  const range = segmented('summary-range', t('summaryRange'), SUMMARY_RANGES.map(([k, label]) => [k, t(label)]), () => syncRange());
+  const out = h('div', { class: 'summary-out', id: 'summary-out', hidden: true });
   const empty = h('div', { class: 'empty', id: 'summary-empty', hidden: true, role: 'status' });
   const go = h('button', { class: 'btn primary big', type: 'button', id: 'summary-go', onclick: () => run() }, t('summaryBtn'));
-  let topTracks = [];
-  let previewUrls = [];
+  const stale = h('p', { class: 'summary-stale', id: 'summary-stale', role: 'status', hidden: true });
+  const result = h('div', { class: 'result', hidden: true });
+  /** Lo dibujado en esta visita, por periodo (imágenes en memoria; nada se guarda). */
+  const drawn = new Map();
+  let shownRange = null;
+  let format = 'story';
+  const rangeLabel = (r) => t(SUMMARY_RANGES.find(([k]) => k === r)[1]);
 
+  /** El periodo elegido manda: se enseña el suyo, o se avisa de que la tarjeta es de otro y se ofrece actualizar. */
+  function syncRange() {
+    const r = range.value;
+    if (drawn.has(r)) { show(r); return; }
+    if (!shownRange) return;
+    stale.textContent = t('summaryStale', { old: rangeLabel(shownRange), now: rangeLabel(r) });
+    stale.hidden = false;
+    out.classList.add('is-stale');
+    out.querySelectorAll('#summary-share, #summary-playlist').forEach((b) => { b.disabled = true; });
+    go.textContent = t('summaryUpdate');
+    go.className = 'btn primary big';
+    go.hidden = false;
+  }
 
   function run() {
     task(status, async () => {
       empty.hidden = true;
-      out.hidden = true;
       const r = range.value;
       status.say(t('summaryReading'));
       const artists = (await S.api.getTopArtists(r, 5)).slice(0, 5);
       const rawTop = await S.api.getTopTracks(r);
-      topTracks = normalizeEntries(rawTop.map((track) => ({ track }))).tracks;
+      const topTracks = normalizeEntries(rawTop.map((track) => ({ track }))).tracks;
       if (!artists.length && !topTracks.length) {
         status.clear();
+        out.hidden = true;
         setKids(empty, emptyArt(), h('p', { class: 'empty-title' }, t('summaryEmptyTitle')), h('p', { class: 'muted' }, t('summaryEmpty')));
         empty.hidden = false;
         return;
       }
       const data = {
-        title: t('summaryCardTitle'), range: t(SUMMARY_RANGES.find(([k]) => k === r)[1]),
+        title: t('summaryCardTitle'), range: rangeLabel(r),
         artistsLabel: t('summaryArtists'), tracksLabel: t('summaryTracks'),
         artists: artists.map((a) => ({ name: a.name ?? '', image: pickImage(a.images) })),
         tracks: rawTop.filter((x) => x?.uri).slice(0, 5).map((x) => ({ name: x.name ?? '', sub: (x.artists ?? []).map((a) => a.name).join(', '), image: pickImage(x.album?.images) })),
@@ -3203,60 +3439,84 @@ function summaryPanel() {
       const [story, square] = await Promise.all([renderSummary(data, 'story'), renderSummary(data, 'square')])
         .catch((e) => { throw e?.message === 'spotifyLogo' ? new UserError(t('summaryNoLogo'), 'summaryNoLogo') : e; });
       status.clear();
-      const stamp = new Date().toISOString().slice(0, 10);
-      previewUrls.forEach((u) => URL.revokeObjectURL(u));
-      const urls = { story: URL.createObjectURL(story.blob), square: URL.createObjectURL(square.blob) };
-      previewUrls = Object.values(urls);
-      const preview = h('img', { class: 'summary-preview', id: 'summary-preview', src: urls.story, alt: t('summaryAlt', { range: data.range }), width: '270', height: '480' });
-      // Ya creado: el principal es Compartir, con el formato elegido y la vista previa de ese formato; crear pasa a
-      // «Actualizar resumen», secundario.
-      const files = {
-        story: () => saveFile(story.blob, `shuffl-resumen-${stamp}.png`, status),
-        square: () => saveFile(square.blob, `shuffl-resumen-cuadrado-${stamp}.png`, status),
-      };
-      const format = segmented('summary-format', t('summaryFormat'), [['story', t('summaryStory')], ['square', t('summarySquare')]], (v) => {
-        preview.src = urls[v];
-        preview.setAttribute('width', v === 'square' ? '340' : '270');
-        preview.setAttribute('height', v === 'square' ? '340' : '480');
+      const old = drawn.get(r);
+      if (old) Object.values(old.urls).forEach((u) => URL.revokeObjectURL(u));
+      drawn.set(r, {
+        artists, topTracks, missingImages: story.missingImages, stamp: new Date().toISOString().slice(0, 10),
+        blobs: { story: story.blob, square: square.blob },
+        urls: { story: URL.createObjectURL(story.blob), square: URL.createObjectURL(square.blob) },
       });
-      go.className = 'btn big';
-      go.textContent = t('summaryUpdate');
-      setKids(out,
-        story.missingImages ? h('p', { class: 'note' }, t('summaryNoImages')) : null,
-        h('div', { class: 'summary-share', id: 'summary-share-box' },
-          h('p', { class: 'field-label' }, t('summaryFormat')), format.el,
-          h('button', { class: 'btn primary big', type: 'button', id: 'summary-share', onclick: () => files[format.value]() }, t('summaryShare'))),
-        preview,
-        h('h2', {}, t('summaryArtists')), h('ol', { class: 'tracks summary-list', id: 'summary-artists' }, artists.map((a, i) => trackRow({ name: a.name ?? '', sub: '', thumb: pickThumb(a.images) }, i))),
-        h('h2', {}, t('summaryTracks')), h('ol', { class: 'tracks summary-list', id: 'summary-tracks' }, topTracks.slice(0, 5).map((tr, i) => trackRow(tr, i))),
-        spotifyAttribution(),
-        topTracks.length ? h('div', { class: 'actions' }, h('button', { class: 'btn', type: 'button', id: 'summary-playlist', onclick: () => makeTopPlaylist() }, t('summaryMakePlaylist'))) : null,
-        result);
-      out.hidden = false;
       rememberRecent('summary');
+      // Solo si sigue elegido el mismo periodo (se puede cambiar mientras se lee): si no, queda guardado para luego.
+      if (range.value === r) {
+        show(r);
+        focusHeading(out.querySelector('#summary-heading'), { scroll: true });
+        announce(t('summaryAnnounce', { range: rangeLabel(r) }));
+      } else {
+        syncRange();
+      }
     });
   }
 
-  const result = h('div', { class: 'result', hidden: true });
-  function makeTopPlaylist() {
+  /** Pinta la tarjeta de `r` (ya dibujada) con Compartir al lado y las listas plegadas. */
+  function show(r) {
+    const d = drawn.get(r);
+    shownRange = r;
+    stale.hidden = true;
+    out.classList.remove('is-stale');
+    go.hidden = true;
+    const preview = h('img', { class: 'summary-preview', id: 'summary-preview', src: d.urls[format], alt: t('summaryAlt', { range: rangeLabel(r) }),
+      width: format === 'square' ? '340' : '270', height: format === 'square' ? '340' : '480' });
+    const files = {
+      story: () => saveFile(d.blobs.story, `shuffl-resumen-${d.stamp}.png`, status),
+      square: () => saveFile(d.blobs.square, `shuffl-resumen-cuadrado-${d.stamp}.png`, status),
+    };
+    const formatSel = segmented('summary-format', t('summaryFormat'), [['story', t('summaryStory')], ['square', t('summarySquare')]], (v) => {
+      format = v;
+      preview.src = d.urls[v];
+      preview.setAttribute('width', v === 'square' ? '340' : '270');
+      preview.setAttribute('height', v === 'square' ? '340' : '480');
+    });
+    formatSel.set(format);
+    result.hidden = true;
+    setKids(out,
+      h('div', { class: 'summary-card' },
+        h('h3', { class: 'summary-heading', id: 'summary-heading' }, t('summaryReady', { range: rangeLabel(r) })),
+        d.missingImages ? h('p', { class: 'note' }, t('summaryNoImages')) : null,
+        preview),
+      h('div', { class: 'summary-actions' },
+        h('div', { class: 'summary-share', id: 'summary-share-box' },
+          h('p', { class: 'field-label' }, t('summaryFormat')), formatSel.el,
+          h('button', { class: 'btn primary big', type: 'button', id: 'summary-share', onclick: () => files[format]() }, icon(...ICONS.share), h('span', {}, t('summaryShare')))),
+        d.topTracks.length ? h('div', { class: 'actions' }, h('button', { class: 'btn', type: 'button', id: 'summary-playlist', onclick: () => makeTopPlaylist(r) }, t('summaryMakePlaylist'))) : null,
+        // Lo mismo que la tarjeta, en texto: plegado.
+        h('details', { class: 'more', id: 'summary-lists' }, h('summary', {}, t('summaryLists')),
+          h('h2', {}, t('summaryArtists')), h('ol', { class: 'tracks summary-list', id: 'summary-artists' }, d.artists.map((a, i) => trackRow({ name: a.name ?? '', sub: '', thumb: pickThumb(a.images) }, i))),
+          h('h2', {}, t('summaryTracks')), h('ol', { class: 'tracks summary-list', id: 'summary-tracks' }, d.topTracks.slice(0, 5).map((tr, i) => trackRow(tr, i)))),
+        spotifyAttribution(),
+        result));
+    out.hidden = false;
+  }
+
+  function makeTopPlaylist(r) {
+    const d = drawn.get(r);
+    if (!d || r !== range.value) return;
     task(status, async () => {
-      const order = shuffle(uniqueByUri(topTracks));
+      const order = shuffle(uniqueByUri(d.topTracks));
       const name = generatedName({ mixName: t('topName') }, nameLabels());
-      const description = genDescription('topDesc', { range: t(SUMMARY_RANGES.find(([k]) => k === range.value)[1]) });
+      const description = genDescription('topDesc', { range: rangeLabel(r) });
       await commitApp({ key: 'top', category: 'snap', name, description, uris: order.map((x) => x.uri) }, status, async (w) => {
         const notes = [...w.notes, ...await uploadCover(w.id, t('topName'))];
         status.clear();
-        renderResult(result, status, {
-          name, notes, tracks: order, playlistId: w.id, editable: true,
-          onBack: () => { result.hidden = true; },
-        });
+        renderResult(result, status, { name, notes, tracks: order, playlistId: w.id, editable: true, scrollTop: false });
       });
     });
   }
 
   return h('section', { class: 'panel', id: 'panel-summary', hidden: true },
     backBar(), h('h2', { class: 'tool-title' }, t('summaryTitle')), h('p', { class: 'lead' }, t('summaryLead')),
-    range.el, go, status.el, empty, out);
+    h('div', { class: 'summary-controls' }, h('p', { class: 'field-label' }, t('summaryRange')), range.el, stale, go, status.el, empty),
+    out);
 }
 
 const pickImage = (images) => {

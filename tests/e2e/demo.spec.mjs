@@ -77,6 +77,7 @@ test('Descubrir, Tu resumen y la prueba de aleatoriedad tienen datos en la demo'
   await page.locator('#summary-go').click();
   await expect(page.locator('#summary-out')).toBeVisible();
   await idle(page);
+  await page.locator('#summary-lists > summary').click();
   await expect(page.locator('#summary-artists .track').first()).toBeVisible();
 
   await openPanel(page, 'proof');

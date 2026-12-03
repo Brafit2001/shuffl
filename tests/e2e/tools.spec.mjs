@@ -23,7 +23,7 @@ test('instantáneas: Top 4 semanas pide limit 50, crea «📸 Top 4 semanas» y 
   expect(state.writes.find((w) => w.op === 'create' && w.name === '📸 Top 4 semanas').public).toBe(false);
 
   state.top.short_term = state.top.short_term.slice(0, 10);
-  await page.getByRole('button', { name: 'Volver', exact: true }).first().click();
+  await page.getByRole('button', { name: /^Volver a (la selección|las opciones)$/ }).first().click();
   await page.locator('#snap-go').click();
   await expect(page.locator('#result-meta:visible')).toContainText('10 canciones');
   await expect(page.locator('#result-playlist:visible')).toHaveText('📸 Top 4 semanas');
@@ -42,7 +42,7 @@ test('actualizar una instantánea no pisa el Deshacer de otra playlist', async (
   await expect(page.locator('#result-playlist:visible')).toHaveText('📸 Top 4 semanas');
   await idle(page);
   await page.evaluate(() => localStorage.setItem('shuffl.undo', JSON.stringify({ playlistId: 'pl_rock', name: 'Rock', uris: ['spotify:track:x'], pending: false, after: 1, date: new Date().toISOString() })));
-  await page.getByRole('button', { name: 'Volver', exact: true }).first().click();
+  await page.getByRole('button', { name: /^Volver a (la selección|las opciones)$/ }).first().click();
   await page.locator('#snap-go').click();
   await expect(page.locator('#result-meta:visible')).toContainText('30 canciones');
   await expect(page.locator('#result-playlist:visible')).toHaveText('📸 Top 4 semanas');
@@ -60,13 +60,13 @@ test('instantáneas: 6 meses, siempre y últimas escuchas (sin repetidas) con op
   await expect(page.locator('#result-meta:visible')).toContainText('50 canciones');
   await expect(page.locator('#result-playlist:visible')).toHaveText('📸 Top 6 meses');
   await idle(page);
-  await page.getByRole('button', { name: 'Volver', exact: true }).first().click();
+  await page.getByRole('button', { name: /^Volver a (la selección|las opciones)$/ }).first().click();
   await page.locator('#snap-top_long').check();
   await page.locator('#snap-go').click();
   await expect(page.locator('#result-meta:visible')).toContainText('50 canciones');
   await expect(page.locator('#result-playlist:visible')).toHaveText('📸 Top siempre');
   await idle(page);
-  await page.getByRole('button', { name: 'Volver', exact: true }).first().click();
+  await page.getByRole('button', { name: /^Volver a (la selección|las opciones)$/ }).first().click();
   await page.locator('#snap-recent').check();
   await page.locator('#snap-shuffle').check();
   await page.locator('#snap-go').click();

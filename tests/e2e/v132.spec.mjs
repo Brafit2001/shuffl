@@ -31,7 +31,7 @@ async function shuffleOnce(page, name) {
   await expect(resultMeta(page)).toBeVisible();
   await idle(page);
 }
-const backToForm = (page) => page.locator('#panel-shuffle .result').getByRole('button', { name: 'Volver', exact: true }).click();
+const backToForm = (page) => page.locator('#panel-shuffle .result').getByRole('button', { name: /^Volver a (la selección|las opciones)$/ }).click();
 
 test.describe('caché y cuota', () => {
   test('una playlist que no ha cambiado no se vuelve a leer; si cambia (otro snapshot_id), sí', async ({ page }) => {

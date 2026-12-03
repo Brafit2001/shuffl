@@ -17,12 +17,12 @@ function addList(id, name, description, { owner = 'me', collaborative = false } 
 const resultMeta = (page) => page.locator('#result-meta:visible');
 async function shuffle(page, ...names) {
   await page.locator('#tab-shuffle').click();
-  if (await page.locator('#panel-shuffle .result:not([hidden])').count()) await page.locator('#panel-shuffle .result').getByRole('button', { name: /^(Volver|Back)$/ }).click();
+  if (await page.locator('#panel-shuffle .result:not([hidden])').count()) await page.locator('#panel-shuffle .result').getByRole('button', { name: /^(Volver a (la selección|las opciones)|Back to (your selection|the options))$/ }).click();
   for (const n of names) await pick(page, 'shuffle', n);
   await page.locator('#shuffle-go').click();
   await expect(resultMeta(page)).toBeVisible();
   await idle(page);
-  await page.locator('#panel-shuffle .result').getByRole('button', { name: /^(Volver|Back)$/ }).click();
+  await page.locator('#panel-shuffle .result').getByRole('button', { name: /^(Volver a (la selección|las opciones)|Back to (your selection|the options))$/ }).click();
   for (const n of names) await pick(page, 'shuffle', n);
 }
 
@@ -257,7 +257,7 @@ test.describe('con la hoja ya aceptada', () => {
     const ms = gym.tracks.reduce((n, t) => n + t.duration_ms, 0);
     expect(Math.abs(ms - 45 * 60000)).toBeLessThanOrEqual(2 * 60000);
     await expect(resultMeta(page)).toContainText(`${Math.round(ms / 60000)} min`);
-    await page.locator('#panel-shuffle .result').getByRole('button', { name: 'Volver', exact: true }).click();
+    await page.locator('#panel-shuffle .result').getByRole('button', { name: /^Volver a (la selección|las opciones)$/ }).click();
     await page.locator('#sh-preset-custom').click();
     await page.locator('#sh-slider').fill('25');
     await expect(page.locator('#sh-slider-out')).toHaveText('25 min');
@@ -285,7 +285,7 @@ test.describe('primera vez', () => {
     await expect(resultMeta(page)).toBeVisible();
     await idle(page);
     expect(await page.evaluate(() => localStorage.getItem('shuffl.purgeOk'))).toBe(JSON.stringify({ me: 'me' }));
-    await page.locator('#panel-shuffle .result').getByRole('button', { name: 'Volver', exact: true }).click();
+    await page.locator('#panel-shuffle .result').getByRole('button', { name: /^Volver a (la selección|las opciones)$/ }).click();
     await pick(page, 'shuffle', 'Rock');
     await pick(page, 'shuffle', 'Chill');
     await page.locator('#shuffle-go').click();

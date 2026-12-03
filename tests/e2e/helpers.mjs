@@ -49,6 +49,8 @@ const PARENT_TAB = {
 /** Abre una pantalla secundaria desde su pestaña (Más, Descubrir o Shuffle), como lo haría una persona. */
 export async function openPanel(page, key) {
   await page.locator(`#tab-${PARENT_TAB[key]}`).click();
+  // «Elige por mí» va junto al buscador de Barajar: con un resultado a la vista, primero se vuelve a la selección.
+  if (key === 'roulette' && await page.locator('#panel-shuffle #result-back').isVisible()) await page.locator('#panel-shuffle #result-back').click();
   await page.locator(`#card-${key}`).click();
   await expect(page.locator(`#panel-${key}`)).toBeVisible();
 }
@@ -70,3 +72,9 @@ export async function shot(page, path, opts = {}) {
   await page.screenshot({ path, ...opts });
 }
 export const names = (list) => list.tracks.map((t) => t.name);
+/** Despliega las opciones de destino de Barajar («Cambiar» junto a la línea del destino) si están plegadas. */
+export async function destOptions(page) {
+  const btn = page.locator('#dest-change');
+  if (await btn.getAttribute('aria-expanded') !== 'true') await btn.click();
+  await expect(page.locator('#dest-box')).toBeVisible();
+}

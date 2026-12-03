@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { installMock, login, idle, pick, shot, openPanel, moreOptions } from './helpers.mjs';
+import { installMock, login, idle, pick, shot, openPanel, moreOptions, destOptions } from './helpers.mjs';
 
 let state;
 
@@ -27,6 +27,7 @@ test('filtros: contador en vivo, barajado solo del subconjunto y la propia playl
   await moreOptions(page);
   await page.locator('#f-explicit').selectOption('none');
   await expect(page.locator('#filter-count')).toHaveText('64 de 120 canciones pasan los filtros.');
+  await destOptions(page);
   await expect(page.locator('#panel-shuffle label.choice', { hasText: 'Barajar mi playlist original' }).locator('input')).toBeDisabled();
   await shot(page, 'docs/capturas/10-filtros.png', { fullPage: true });
 
@@ -66,7 +67,7 @@ test('toda la biblioteca: resumen, salta las de otros y no se lee a sí misma', 
   expect(created().tracks).toHaveLength(unique.size);
   expect(requested.some((u) => u.includes('pl_top'))).toBe(false);
 
-  await page.getByRole('button', { name: 'Volver', exact: true }).click();
+  await page.getByRole('button', { name: /^Volver a (la selección|las opciones)$/ }).click();
   await page.locator('#select-library').click();
   await expect(page.locator('#selection-info')).toContainText('4 playlists');
 });

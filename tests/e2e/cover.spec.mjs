@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { installMock, login, idle, pick, openPanel, moreOptions } from './helpers.mjs';
+import { installMock, login, idle, pick, openPanel, moreOptions, destOptions } from './helpers.mjs';
 
 let state;
 
@@ -73,8 +73,9 @@ test('la portada se puede desactivar en Ajustes y no se sube al barajar la propi
   await openPanel(page, 'settings');
   await page.locator('#cover-toggle').check();
   await page.locator('#tab-shuffle').click();
-  await page.getByRole('button', { name: 'Volver', exact: true }).click();
+  await page.getByRole('button', { name: /^Volver a (la selección|las opciones)$/ }).click();
   await moreOptions(page);
+  await destOptions(page);
   await page.locator('#panel-shuffle label.choice', { hasText: 'Barajar mi playlist original' }).click();
   await page.locator('#panel-shuffle .btn.primary.big').click();
   await expect(page.locator('#result-meta:visible', { hasText: /^80 (canciones|songs) ·/ })).toBeVisible();

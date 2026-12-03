@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync, mkdirSync } from 'node:fs';
 import { CLIENT_ID } from './mock.mjs';
-import { installMock, login, idle, pick, names, shot, openPanel, moreOptions, BASE, toConnect } from './helpers.mjs';
+import { installMock, login, idle, pick, names, shot, openPanel, moreOptions, BASE, toConnect, destOptions } from './helpers.mjs';
 
 const SHOTS = 'docs/capturas';
 mkdirSync(SHOTS, { recursive: true });
@@ -78,7 +78,7 @@ test('barajar dos playlists combinadas en «Mix · Shuffl», volver a barajar y 
   await expect(page.getByText('Cambio deshecho.')).toBeVisible();
   expect(names(created).join()).toBe(first);
 
-  await page.getByRole('button', { name: 'Volver', exact: true }).click();
+  await page.getByRole('button', { name: /^Volver a (la selección|las opciones)$/ }).click();
   await page.locator('#panel-shuffle .btn.primary.big').click();
   await idle(page);
   await expect(page.locator('#result-meta:visible', { hasText: /^180 (canciones|songs) ·/ })).toBeVisible();
@@ -92,7 +92,7 @@ test('si la playlist «· Shuffl» desaparece se crea una nueva', async ({ page 
   await expect(page.locator('#result-meta:visible', { hasText: /^120 (canciones|songs) ·/ })).toBeVisible();
   const old = [...state.lists.values()].find((l) => l.name === 'Rock · Shuffl');
   state.lists.delete(old.id);
-  await page.getByRole('button', { name: 'Volver', exact: true }).click();
+  await page.getByRole('button', { name: /^Volver a (la selección|las opciones)$/ }).click();
   await page.locator('#panel-shuffle .btn.primary.big').click();
   await expect(page.locator('#result-meta:visible', { hasText: /^120 (canciones|songs) ·/ })).toBeVisible();
   const now = [...state.lists.values()].filter((l) => l.name === 'Rock · Shuffl');
@@ -105,6 +105,7 @@ test('barajar la propia playlist pide confirmación y se puede deshacer', async 
   await pick(page, 'shuffle', 'Rock');
   const before = names(state.lists.get('pl_rock')).join();
   await moreOptions(page);
+  await destOptions(page);
   await page.locator('#panel-shuffle label.choice', { hasText: 'Barajar mi playlist original' }).click();
   state.dismissNext = true;
   await page.locator('#panel-shuffle .btn.primary.big').click();
@@ -134,7 +135,7 @@ test('ordenar «Tus me gusta» por título a una playlist nueva y atajo de copia
   expect(names(created)).toEqual([...names(created)].sort((a, b) => a.localeCompare(b)));
   expect(created.tracks).toHaveLength(60);
 
-  await page.getByRole('button', { name: 'Volver', exact: true }).click();
+  await page.getByRole('button', { name: /^Volver a (la selección|las opciones)$/ }).click();
   await page.getByRole('button', { name: /Copiar Tus me gusta a una playlist/ }).click();
   await expect(page.getByText('Listo: 60 canciones copiadas')).toBeVisible();
   const copy = state.lists.get('new2');
@@ -249,6 +250,7 @@ test('escritura a medias: reintentar no pisa el Deshacer y Deshacer recupera el 
   await pick(page, 'shuffle', 'Rock');
   const original = state.lists.get('pl_rock').tracks.map((t) => t.uri);
   await moreOptions(page);
+  await destOptions(page);
   await page.locator('#panel-shuffle label.choice', { hasText: 'Barajar mi playlist original' }).click();
   state.failNextPost = true;
   await page.locator('#panel-shuffle .btn.primary.big').click();
@@ -285,6 +287,7 @@ test('Deshacer no se aplica si la playlist cambió después de la operación', a
   await login(page);
   await pick(page, 'shuffle', 'Rock');
   await moreOptions(page);
+  await destOptions(page);
   await page.locator('#panel-shuffle label.choice', { hasText: 'Barajar mi playlist original' }).click();
   await page.locator('#panel-shuffle .btn.primary.big').click();
   await expect(page.locator('#result-meta:visible', { hasText: /^120 (canciones|songs) ·/ })).toBeVisible();
@@ -301,6 +304,7 @@ test('volver a barajar a medias: Deshacer sigue recuperando el original y otra p
   await pick(page, 'shuffle', 'Rock');
   const original = state.lists.get('pl_rock').tracks.map((t) => t.uri);
   await moreOptions(page);
+  await destOptions(page);
   await page.locator('#panel-shuffle label.choice', { hasText: 'Barajar mi playlist original' }).click();
   await page.locator('#panel-shuffle .btn.primary.big').click();
   await expect(page.locator('#result-meta:visible', { hasText: /^120 (canciones|songs) ·/ })).toBeVisible();

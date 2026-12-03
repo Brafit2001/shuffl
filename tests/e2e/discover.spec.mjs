@@ -166,7 +166,7 @@ test('el índice de tu biblioteca se guarda y no se vuelve a leer si las playlis
   await expect(resultMeta(page)).toBeVisible();
   await idle(page);
   const reads = state.itemRequests.filter((id) => id === 'pl_rock').length;
-  await page.locator('#panel-new .result').getByRole('button', { name: 'Volver', exact: true }).click();
+  await page.locator('#panel-new .result').getByRole('button', { name: /^Volver a (la selección|las opciones)$/ }).click();
   await page.locator('#new-go').click();
   await expect(resultMeta(page)).toBeVisible();
   await idle(page);
@@ -179,7 +179,7 @@ test('Olvidadas: Me gusta de hace más de 2 años; con 5 años, estado vacío', 
   await page.locator('#forgotten-go').click();
   await expect(resultMeta(page)).toContainText('60 canciones');
   await idle(page);
-  await page.locator('#panel-forgotten .result').getByRole('button', { name: 'Volver', exact: true }).click();
+  await page.locator('#panel-forgotten .result').getByRole('button', { name: /^Volver a (la selección|las opciones)$/ }).click();
   await page.locator('#forgotten-more > summary').click();
   await page.locator('label[for="forgotten-years-5"]').click();
   await page.locator('#forgotten-go').click();
@@ -193,10 +193,10 @@ test('Tu resumen: tarjeta vertical y cuadrada, logo de Spotify y «Mi top · Shu
   await expect(page.locator('#summary-preview')).toBeVisible();
   expect(await page.locator('#summary-preview').evaluate((img) => [img.naturalWidth, img.naturalHeight])).toEqual([1080, 1920]);
   await expect(page.locator('#summary-out .spotify-attrib')).toBeVisible();
-  // Ya creado, el principal es Compartir y crear pasa a «Actualizar resumen», secundario.
-  await expect(page.locator('#summary-go')).toHaveText('Actualizar resumen');
-  await expect(page.locator('#summary-go')).not.toHaveClass(/primary/);
+  // Ya creado, el único principal es Compartir; «Actualizar resumen» solo sale al cambiar de periodo (sin peticiones solas).
+  await expect(page.locator('#summary-go')).toBeHidden();
   await expect(page.locator('#panel-summary .btn.primary:visible')).toHaveCount(1);
+  await expect(page.locator('#summary-heading')).toBeFocused();
   await expect(page.locator('#summary-share')).toHaveText('Compartir');
   await shot(page, 'docs/capturas/26-tu-resumen.png');
   const [story] = await Promise.all([page.waitForEvent('download'), page.locator('#summary-share').click()]);

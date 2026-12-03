@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { installMock, login, idle, pick, shot, openPanel, moreOptions } from './helpers.mjs';
+import { installMock, login, idle, pick, shot, openPanel, moreOptions, destOptions } from './helpers.mjs';
 
 let state;
 
@@ -164,6 +164,7 @@ test('agitar tras barajar «la propia playlist» escribe en su «· Shuffl», nu
   await login(page);
   await pick(page, 'shuffle', 'Rock');
   await moreOptions(page);
+  await destOptions(page);
   await page.locator('#panel-shuffle label.choice', { hasText: 'Barajar mi playlist original' }).click();
   await page.locator('#shuffle-go').click();
   await expect(page.locator('#panel-shuffle .result-kicker')).toContainText('Listo');
