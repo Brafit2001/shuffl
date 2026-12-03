@@ -12,7 +12,7 @@ import {
 import { SpotifyApi, ApiError } from './api.js';
 import * as auth from './auth.js';
 import { KEYS, OBSOLETE_KEYS, getItem, setItem, removeItem, setVolatile, migrateLegacyKeys } from './storage.js';
-import { DEMO_ME, demoAuth, wantsDemo, createDemoState, createDemoFetch, demoMixes } from './demo.js';
+import { DEMO_ME, demoAuth, wantsDemo, createDemoState, createDemoFetch, demoMixes, coverSvg } from './demo.js';
 import { t, setLang, getLang, LANGS } from './i18n.js';
 import { REPO_URL, APP_NAME, APP_VERSION, SPOTIFY_SHUFFLE_NEWS } from './config.js';
 import { idbGet, idbSet, idbClear, idbPrune, idbVolatile } from './idb.js';
@@ -3895,17 +3895,23 @@ function renderSetup(problem) {
     panels,
     h('div', { class: 'wizard-nav' }, back, next));
 
-  const start = h('button', { class: 'btn primary big', type: 'button', id: 'setup-start', onclick: () => go(installed ? 1 : 0) }, t('setupStart'));
+  // La primera vez (sin Client ID ni un paso empezado), la demo es la acción principal: se ve qué hace en segundos.
+  // Si ya empezaste a configurar, Configurar pasa a principal.
+  const demoFirst = !known && !Number.isInteger(saved);
+  const start = h('button', { class: `btn big ${demoFirst ? 'strong' : 'primary'}`, type: 'button', id: 'setup-start', onclick: () => go(installed ? 1 : 0) }, t('setupStart'));
+  const demoPath = h('div', { class: 'setup-path' }, h('a', { class: `btn big ${demoFirst ? 'primary' : 'strong'}`, href: '?demo=1', id: 'try-demo' }, t('tryDemo')), h('p', {}, t('tryDemoNote')));
+  const startPath = h('div', { class: 'setup-path' }, start, h('p', {}, t('setupStartNote')));
   const chooser = h('section', { class: 'setup-choose', id: 'setup-choose', 'aria-label': t('setupChooseLabel') },
-    h('div', { class: 'setup-paths' },
-      h('div', { class: 'setup-path' }, start, h('p', {}, t('setupStartNote'))),
-      h('div', { class: 'setup-path' }, h('a', { class: 'btn big', href: '?demo=1', id: 'try-demo' }, t('tryDemo')), h('p', {}, t('tryDemoNote')))),
-    h('button', { class: 'btn ghost', type: 'button', id: 'setup-have-id', onclick: () => go(2) }, t('setupHaveId')));
+    h('div', { class: 'setup-paths' }, demoFirst ? [demoPath, startPath] : [startPath, demoPath]));
+  const haveId = h('button', { class: 'btn ghost setup-link', type: 'button', id: 'setup-have-id', onclick: () => go(2) }, t('setupHaveId'));
+  const preview = setupPreview();
 
   /** Paso 1 hecho si ya estás en la app instalada; los demás, al pasar de ellos. */
   const isDone = (i) => i < furthest || (i === 0 && installed);
   function sync() {
     chooser.hidden = step !== null;
+    haveId.hidden = step !== null;
+    preview.hidden = step !== null;
     wizard.hidden = step === null;
     if (step === null) return;
     count.textContent = t('setupCount', { n: step + 1, m: SETUP_STEPS.length });
@@ -3937,18 +3943,43 @@ function renderSetup(problem) {
     start.focus();
   }
 
-  setKids(root, h('main', { class: 'setup' },
-    h('div', { class: 'brand' }, h('img', { src: 'icons/icon.svg', alt: '', width: '72', height: '72' }), h('h1', {}, APP_NAME)),
+  const [headA, headB = ''] = t('setupHeadline', { mark: '{mark}' }).split('{mark}');
+  setKids(root, h('main', { class: 'setup setup-home' },
+    h('div', { class: 'brand' }, h('img', { src: 'icons/icon.svg', alt: '', width: '44', height: '44' }), h('h1', {}, APP_NAME)),
     redirectHelp(problem),
+    h('h2', { class: 'setup-headline' }, headA, h('mark', {}, t('setupHeadlineMark')), headB),
     h('p', { class: 'lead' }, t('welcome')),
+    preview,
     h('p', { class: 'setup-req', id: 'setup-req' }, h('strong', {}, t('setupReqLabel')), ' ', t('premiumNote')),
     chooser,
     wizard,
-    h('p', { class: 'small setup-guide' }, h('a', { href: t('guideUrl'), target: '_blank', rel: 'noopener noreferrer', id: 'setup-guide' }, t('guideLink'))),
-    h('details', { class: 'more', id: 'setup-diagnosis' }, h('summary', {}, t('diagTitle')),
-      h('ul', { class: 'diag' }, ['diagRedirect', 'diagUserMgmt', 'diagPremium', 'diagQuota', 'diagClientId'].map((k) => h('li', {}, t(k))))),
+    // Los enlaces de ayuda, juntos y con el mismo estilo: Client ID, guía y errores típicos.
+    h('div', { class: 'setup-links' },
+      haveId,
+      h('a', { class: 'setup-link', href: t('guideUrl'), target: '_blank', rel: 'noopener noreferrer', id: 'setup-guide' }, t('guideLink')),
+      h('details', { class: 'more', id: 'setup-diagnosis' }, h('summary', { class: 'setup-link' }, t('diagTitle')),
+        h('ul', { class: 'diag' }, ['diagRedirect', 'diagUserMgmt', 'diagPremium', 'diagQuota', 'diagClientId'].map((k) => h('li', {}, t(k)))))),
     h('div', { class: 'setup-foot' }, h('p', { class: 'muted small' }, t('notAffiliated')), langSel)));
   sync();
+}
+
+/**
+ * Muestra de lo que hace la app en la pantalla de alta (decorativa, sin texto): naipes con carátulas inventadas en
+ * abanico y, delante, un resultado con las canciones en otro orden. Carátulas SVG generadas (js/demo.js), nada de Spotify.
+ */
+function setupPreview() {
+  const seeds = ['alta-1', 'alta-2', 'alta-3', 'alta-4', 'alta-5'];
+  const cover = (seed, cls) => h('img', { class: cls, src: coverSvg(seed), alt: '', width: '48', height: '48' });
+  const order = ['07', '02', '11', '04'];
+  return h('div', { class: 'setup-preview', 'aria-hidden': 'true' },
+    h('div', { class: 'sp-deck' }, seeds.slice(0, 3).map((seed, i) => cover(seed, `sp-card sp-card-${i + 1}`))),
+    h('div', { class: 'sp-result' },
+      h('div', { class: 'sp-head' }, cover('alta-0', 'sp-cover'),
+        h('span', { class: 'sp-lines' }, h('span', { class: 'sp-bar sp-bar-title' }), h('span', { class: 'sp-bar sp-bar-meta' })),
+        h('span', { class: 'sp-go' }, icon(...ICONS.shuffle))),
+      h('ol', { class: 'sp-tracks' }, order.map((n, i) => h('li', {},
+        h('span', { class: 'sp-num' }, n), cover(seeds[(i + 1) % seeds.length], 'sp-thumb'),
+        h('span', { class: 'sp-lines' }, h('span', { class: 'sp-bar', style: `--w:${[72, 54, 64, 46][i]}%` }), h('span', { class: 'sp-bar sp-bar-meta', style: `--w:${[40, 48, 34, 44][i]}%` })))))));
 }
 
 function renderReconnect(problem) {
