@@ -53,17 +53,17 @@ test('tema oscuro por defecto, se cambia en Ajustes, se recuerda y «como el sis
   expect(await bg(page)).toBe('#0b0b0b');
   await openPanel(page, 'settings');
   await page.locator('#theme-select').selectOption('light');
-  expect(await bg(page)).toBe('#ffffff');
+  expect(await bg(page)).toBe('#f3f0e6');
   await page.locator('#tab-shuffle').click();
   await shot(page, 'docs/capturas/09-tema-claro.png');
   await page.reload();
-  expect(await bg(page)).toBe('#ffffff');
+  expect(await bg(page)).toBe('#f3f0e6');
   await openPanel(page, 'settings');
   await page.locator('#theme-select').selectOption('auto');
   await page.emulateMedia({ colorScheme: 'dark' });
   expect(await bg(page)).toBe('#0b0b0b');
   await page.emulateMedia({ colorScheme: 'light' });
-  expect(await bg(page)).toBe('#ffffff');
+  expect(await bg(page)).toBe('#f3f0e6');
 });
 
 test('el fondo toma el color dominante de la portada de la playlist seleccionada', async ({ page }) => {

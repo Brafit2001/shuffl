@@ -16,7 +16,9 @@ const lum = (hex) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
 const themes = { oscuro: tokens(':root {'), claro: tokens(':root[data-theme="light"]') };
-const pairs = [['text', 'bg'], ['text', 'surface'], ['muted', 'bg'], ['muted', 'surface'], ['muted', 'surface-2'], ['accent', 'bg'], ['accent', 'surface'], ['on-accent', 'accent'], ['danger', 'bg'], ['text', 'surface-2']];
+const pairs = [['text', 'bg'], ['text', 'surface'], ['muted', 'bg'], ['muted', 'surface'], ['muted', 'surface-2'], ['accent', 'bg'], ['accent', 'surface'], ['on-accent', 'accent'], ['danger', 'bg'], ['text', 'surface-2'],
+  // v1.6: los rótulos mono en --label y el texto secundario sobre la fila marcada (lima en claro).
+  ['label', 'bg'], ['label', 'surface'], ['on-lime', 'lime']];
 
 for (const [name, t] of Object.entries(themes)) {
   test(`contraste AA (4,5:1) en el tema ${name}`, () => {
@@ -41,8 +43,9 @@ test('las paletas usan los colores de la marca Shuffl', () => {
   assert.deepEqual([o.bg, o.surface, o['surface-2'], o.accent, o.text, o.muted].map((c) => c.toLowerCase()),
     ['#0b0b0b', '#161616', '#1f1f1f', '#c6ff3d', '#f5f5f5', '#a3a3a3']);
   const c = themes.claro;
-  assert.deepEqual([c.bg, c.surface, c.accent, c.lime].map((x) => x.toLowerCase()), ['#ffffff', '#f4f6f0', '#3d6b00', '#c6ff3d']);
-  assert.ok(ratio(c.accent, '#ffffff') >= 4.5, 'verde oscuro AA sobre blanco');
+  // v1.6: fondo hueso, tarjetas blancas con borde de tinta; el verde oscuro para controles pequeños y enlaces.
+  assert.deepEqual([c.bg, c.surface, c.line, c.accent, c.lime].map((x) => x.toLowerCase()), ['#f3f0e6', '#ffffff', '#0b0b0b', '#3d6b00', '#c6ff3d']);
+  for (const bgName of ['bg', 'surface', 'surface-2']) assert.ok(ratio(c.accent, c[bgName]) >= 4.5, `verde oscuro AA sobre --${bgName}`);
 });
 
 test('el texto sobre la lima (botón principal, tarjeta destacada) cumple AA en los dos temas', () => {

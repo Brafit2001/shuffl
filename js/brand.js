@@ -9,28 +9,36 @@ export const DARK = Object.freeze({
   surface: '#161616',
   surface2: '#1F1F1F',
   border: '#2E2E2E',
+  line: '#3A3A3A',
   control: '#707070',
   text: '#F5F5F5',
   muted: '#A3A3A3',
+  label: '#BDBDBD',
   accent: '#C6FF3D',
   accent2: '#8FBF1F',
   onAccent: '#0B0B0B',
   lime: '#C6FF3D',
   onLime: '#0B0B0B',
-  edge: '#F5F5F5',
+  edge: '#5A8F0A',
   danger: '#FF8A80',
   focus: '#C6FF3D',
 });
 
-/** Tema claro: el verde oscuro sustituye a la lima en textos y controles pequeños (contraste AA sobre blanco). */
+/**
+ * Tema claro (v1.6): fondo hueso, tarjetas blancas con borde de tinta y la lima como relleno (selección, pestaña
+ * activa, marcadores) con texto negro. La lima nunca es texto sobre claro: el verde oscuro queda para los controles
+ * pequeños y los enlaces dentro de un texto.
+ */
 export const LIGHT = Object.freeze({
-  bg: '#FFFFFF',
-  surface: '#F4F6F0',
-  surface2: '#E9EDE2',
-  border: '#D3D9C8',
-  control: '#7D8571',
+  bg: '#F3F0E6',
+  surface: '#FFFFFF',
+  surface2: '#E8E4D6',
+  border: '#D9D4C4',
+  line: '#0B0B0B',
+  control: '#77725F',
   text: '#111111',
-  muted: '#5C5C5C',
+  muted: '#57534A',
+  label: '#3F3C35',
   accent: '#3D6B00',
   accent2: '#5A8F0A',
   onAccent: '#FFFFFF',
