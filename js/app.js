@@ -104,6 +104,15 @@ const ICONS = {
   undo: ['M9 14 4 9l5-5', 'M4 9h10.5a5.5 5.5 0 0 1 0 11H11'],
   plus: ['M12 5v14', 'M5 12h14'],
   check: ['M20 6 9 17l-5-5'],
+  // Ejemplos por tiempo (v1.6): el mismo trazo de 2 px que el resto, en vez de emoji (que cambian con cada sistema).
+  commute: ['M5 17H3v-4.5L5.5 7h13l2.5 5.5V17h-2', 'M3 12.5h18', 'M9 17h6', 'M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4', 'M17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4'],
+  gym: ['M6 6v12', 'M3 9v6', 'M18 6v12', 'M21 9v6', 'M6 12h12'],
+  run: ['M3 17V8.5h3.5l1.5 2h3L9.5 7 12 5l4.5 6 3 1.2a2.5 2.5 0 0 1 1.5 2.3V17Z', 'M3 14h18', 'M12 10.5l1.5-1', 'M14 12.5l1.5-1'],
+  trip: ['M12 3c.8 0 1.5.9 1.5 2.5V9.5l7.5 4.5v2l-7.5-2.3V18l2.5 1.8V21L12 20l-4 1v-1.2l2.5-1.8v-4.3L3 16v-2l7.5-4.5V5.5C10.5 3.9 11.2 3 12 3Z'],
+  sleep: ['M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5Z', 'M15 3h4l-4 5h4'],
+  custom: ['M4 21v-7', 'M4 10V3', 'M12 21v-9', 'M12 8V3', 'M20 21v-5', 'M20 12V3', 'M1 14h6', 'M9 8h6', 'M17 16h6'],
+  shake: ['M9 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z', 'M11.5 17.5h1', 'M3.5 9v6', 'M20.5 9v6'],
+  dots: ['M5 12h.01', 'M12 12h.01', 'M19 12h.01'],
 };
 
 /**
@@ -1392,9 +1401,9 @@ function shufflePanel() {
   const kindSel = segmented('sh-kind', t('kindLabel'), [['songs', t('kindAll')], ['time', t('kindTime')]], () => syncTime());
   let preset = 'gym';
   const presetBtns = new Map();
-  const presetBtn = (key, emoji, label, sub) => {
+  const presetBtn = (key, label, sub) => {
     const b = h('button', { type: 'button', class: 'preset', id: `sh-preset-${key}`, 'aria-pressed': 'false', onclick: () => { preset = key; syncTime(); } },
-      h('span', { class: 'preset-emoji', 'aria-hidden': 'true' }, emoji), h('span', { class: 'preset-name' }, label), sub ? h('span', { class: 'preset-min' }, sub) : null);
+      icon(...ICONS[key]), h('span', { class: 'preset-name' }, label), sub ? h('span', { class: 'preset-min' }, sub) : null);
     presetBtns.set(key, b);
     return b;
   };
@@ -1403,8 +1412,8 @@ function shufflePanel() {
   const customBox = h('label', { class: 'slider-box', id: 'sh-custom', hidden: true }, h('span', { class: 'slider-head' }, t('timeCustomLabel'), sliderOut), slider);
   const timeBox = h('div', { id: 'time-box', hidden: true },
     h('div', { class: 'presets', role: 'group', 'aria-label': t('presetsLabel') },
-      TIME_PRESETS.map((p) => presetBtn(p.key, p.emoji, t(`preset_${p.key}`), t('minutesShort', { n: p.minutes }))),
-      presetBtn('custom', '⏱️', t('timeCustom'), '')),
+      TIME_PRESETS.map((p) => presetBtn(p.key, t(`preset_${p.key}`), t('minutesShort', { n: p.minutes }))),
+      presetBtn('custom', t('timeCustom'), '')),
     customBox,
     h('p', { class: 'muted small' }, t('timeHint')));
   const isTime = () => kindSel.value === 'time';
@@ -3625,18 +3634,35 @@ function lastCover(mix) {
 function homePanel() {
   const slot = h('div', { class: 'home' });
   const panel = h('section', { class: 'panel', id: 'panel-home', hidden: true }, slot);
-  const mixRow = (mix) => h('div', { class: 'mix-row' },
-    h('button', { class: 'card', type: 'button', 'data-mix': mix.id, onclick: () => S.runMix(mix, mixOrigin(mix)) },
-      h('span', { class: 'card-icon' }, icon(...ICONS[mix.kind === 'time' ? 'clock' : 'shuffle'])),
-      h('span', {}, h('span', { class: 'card-title' }, mix.name), h('span', { class: 'card-sub' }, mixSummary(mix)))),
-    // En la demo el atajo apuntaría a una mezcla que solo existe en esta pestaña.
-    S.demo ? null : h('button', { class: 'icon-btn', type: 'button', 'data-shortcut': mix.id, 'aria-label': t('shortcutBtn', { name: mix.name }), onclick: () => showShortcutSheet(mix) }, icon(...ICONS.mic)),
-    h('button', { class: 'icon-btn mix-edit', type: 'button', 'aria-label': t('editMix', { name: mix.name }), onclick: () => S.editMix(mix) }, icon(...ICONS.edit)),
-    h('button', { class: 'icon-btn mix-delete', type: 'button', 'aria-label': t('deleteMix', { name: mix.name }), onclick: () => {
-      if (!confirm(t('confirmDeleteMix', { name: mix.name }))) return;
-      setMixes(removeMix(getMixes(), mix.id));
-      panel.refresh();
-    } }, icon(...ICONS.trash)));
+  /**
+   * Mezcla guardada (v1.6): toda la fila baraja (con el botón redondo de barajar a la vista) y lo demás (atajo de Siri,
+   * editar, borrar) va en «⋯», un popover con sus botones que se cierra con Esc o tocando fuera.
+   */
+  const mixRow = (mix) => {
+    const menuId = `mix-menu-${mix.id}`;
+    const menu = h('div', { class: 'mix-menu', id: menuId, popover: 'auto' });
+    const item = (cls, key, iconKey, label, run, extra = {}) => h('button', { class: `mix-menu-item ${cls}`.trim(), type: 'button', 'aria-label': t(key, { name: mix.name }), ...extra,
+      onclick: () => { menu.hidePopover?.(); run(); } }, icon(...ICONS[iconKey]), h('span', {}, label));
+    setKids(menu,
+      // En la demo el atajo apuntaría a una mezcla que solo existe en esta pestaña.
+      S.demo ? null : item('', 'shortcutBtn', 'mic', t('menuShortcut'), () => showShortcutSheet(mix), { 'data-shortcut': mix.id }),
+      item('mix-edit', 'editMix', 'edit', t('menuEdit'), () => S.editMix(mix)),
+      h('hr'),
+      item('mix-delete', 'deleteMix', 'trash', t('menuDelete'), () => {
+        if (!confirm(t('confirmDeleteMix', { name: mix.name }))) return;
+        setMixes(removeMix(getMixes(), mix.id));
+        panel.refresh();
+      }));
+    const kind = mix.kind === 'time' ? (presetByKey(mix.preset)?.key ?? 'clock') : 'shuffle';
+    return h('div', { class: 'mix-row' },
+      h('button', { class: 'card mix-main', type: 'button', 'data-mix': mix.id, onclick: () => S.runMix(mix, mixOrigin(mix)) },
+        h('span', { class: 'card-icon' }, icon(...ICONS[kind])),
+        h('span', { class: 'mix-text' }, h('span', { class: 'visually-hidden' }, `${t('mixPlay')}: `),
+          h('span', { class: 'card-title' }, mix.name), h('span', { class: 'card-sub' }, mixSummary(mix))),
+        h('span', { class: 'mix-play', 'aria-hidden': 'true' }, icon(...ICONS.shuffle))),
+      h('button', { class: 'icon-btn mix-more', type: 'button', popovertarget: menuId, 'aria-label': t('mixMore', { name: mix.name }) }, icon(...ICONS.dots)),
+      menu);
+  };
   panel.refresh = () => {
     const raw = getItem(KEYS.lastMix);
     const mix = raw && sanitizeMix({ ...raw, id: 'last', name: 'last' });
@@ -3652,8 +3678,8 @@ function homePanel() {
     const touch = matchMedia('(pointer: coarse)').matches && typeof DeviceMotionEvent !== 'undefined';
     const shakeHint = !mix || !touch || !shakeEnabled() ? null
       : motionNeedsPermission() && !SHAKE.granted
-        ? h('button', { class: 'btn shortcut', type: 'button', id: 'shake-enable', onclick: async () => { if (await requestMotion()) panel.refresh(); } }, t('shakeEnable'))
-        : h('p', { class: 'muted small', id: 'shake-hint' }, t('shakeHint'));
+        ? h('button', { class: 'btn small', type: 'button', id: 'shake-enable', onclick: async () => { if (await requestMotion()) panel.refresh(); } }, icon(...ICONS.shake), h('span', {}, t('shakeEnable')))
+        : h('p', { class: 'muted small shake-hint', id: 'shake-hint' }, icon(...ICONS.shake), h('span', {}, t('shakeHint')));
     const recent = recentPanels();
     const when = raw?.at ? whenLabel(raw.at) : '';
     const top = mix
@@ -3688,7 +3714,7 @@ const mixLabel = (mix) => {
   const src = mixSources(mix, t('libraryName'));
   if (mix.kind !== 'time') return src;
   const p = presetByKey(mix.preset);
-  return `${p ? `${p.emoji} ${t(`preset_${p.key}`)} ` : ''}${t('minutesShort', { n: mix.minutes })} · ${src}`;
+  return `${p ? `${t(`preset_${p.key}`)} ` : ''}${t('minutesShort', { n: mix.minutes })} · ${src}`;
 };
 
 function mountApp() {

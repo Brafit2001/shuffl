@@ -96,6 +96,12 @@ test('mezclas guardadas: guardar con filtros, reutilizar desde Inicio, editar, b
   expect(created().name).toBe('Coche · Shuffl');
 
   await page.locator('#tab-home').click();
+  // v1.6: editar y borrar van en «⋯», un popover que se abre con su botón y se cierra con Esc.
+  await page.getByRole('button', { name: 'Más acciones de Coche' }).click();
+  await expect(page.getByRole('button', { name: 'Editar mezcla Coche' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Editar mezcla Coche' })).toBeHidden();
+  await page.getByRole('button', { name: 'Más acciones de Coche' }).click();
   await page.getByRole('button', { name: 'Editar mezcla Coche' }).click();
   await expect(page.locator('#f-yearFrom')).toHaveValue('2000');
   await expect(page.locator('#save-mix')).toHaveText('Guardar cambios en «Coche»');
@@ -113,6 +119,7 @@ test('mezclas guardadas: guardar con filtros, reutilizar desde Inicio, editar, b
 
   await page.locator('#tab-home').click();
   await expect(page.locator('[data-mix]')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Más acciones de Gym' }).click();
   await page.getByRole('button', { name: 'Borrar mezcla Gym' }).click();
   await expect(page.locator('[data-mix]')).toHaveCount(0);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('shuffl.mixes')))).toEqual([]);

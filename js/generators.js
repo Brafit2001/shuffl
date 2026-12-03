@@ -10,11 +10,11 @@ export const SLIDER_MAX = 180;
 
 /** Accesos rápidos del shuffle por tiempo (v1.3.2). La clave da el texto («Gym») y el nombre de la playlist. */
 export const TIME_PRESETS = [
-  { key: 'commute', emoji: '🚗', minutes: 20 },
-  { key: 'gym', emoji: '🏋️', minutes: 45 },
-  { key: 'run', emoji: '🏃', minutes: 30 },
-  { key: 'trip', emoji: '✈️', minutes: 90 },
-  { key: 'sleep', emoji: '😴', minutes: 30 },
+  { key: 'commute', minutes: 20 },
+  { key: 'gym', minutes: 45 },
+  { key: 'run', minutes: 30 },
+  { key: 'trip', minutes: 90 },
+  { key: 'sleep', minutes: 30 },
 ];
 export const presetByKey = (key) => TIME_PRESETS.find((p) => p.key === key) ?? null;
 

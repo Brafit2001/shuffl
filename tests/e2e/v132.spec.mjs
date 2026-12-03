@@ -299,7 +299,7 @@ test.describe('más interactiva', () => {
     const [mix] = await page.evaluate(() => JSON.parse(localStorage.getItem('shuffl.mixes')));
     expect(mix).toMatchObject({ kind: 'time', minutes: 30, preset: 'run' });
     await page.locator('#tab-home').click();
-    await expect(page.locator('[data-mix]', { hasText: 'Mañanas' })).toContainText('🏃 Correr 30 min');
+    await expect(page.locator('[data-mix]', { hasText: 'Mañanas' })).toContainText('Correr 30 min');
     await page.locator('[data-mix]', { hasText: 'Mañanas' }).click();
     await expect(resultMeta(page)).toBeVisible();
     await idle(page);
