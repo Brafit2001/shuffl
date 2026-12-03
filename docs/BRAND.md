@@ -28,12 +28,12 @@ esta tabla.
 | `text` | `#F5F5F5` | `#111111` | Texto |
 | `muted` | `#A3A3A3` | `#57534A` | Texto secundario |
 | `label` | `#BDBDBD` | `#3F3C35` | Rótulos mono `// SECCIÓN` (más claros que `muted` en oscuro) |
-| `accent` | `#C6FF3D` lima | `#3D6B00` verde oscuro | Texto destacado y controles pequeños (casillas, radios); en oscuro, también enlaces |
+| `accent` | `#C6FF3D` lima | `#3D6B00` verde oscuro | Texto destacado, controles pequeños (casillas, radios), subrayado de los enlaces y marca de lo elegido |
 | `accent2` | `#8FBF1F` | `#5A8F0A` | Segundo tono de gráficos |
 | `onAccent` | `#0B0B0B` | `#FFFFFF` | Texto sobre `accent` |
 | `lime` | `#C6FF3D` | `#C6FF3D` | Relleno del botón principal y del icono de la entrada destacada en los dos temas, base del tinte de lo elegido y punto del aviso de demo |
 | `onLime` | `#0B0B0B` | `#0B0B0B` | Texto sobre `lime` |
-| `edge` | `#5A8F0A` oliva | `#0B0B0B` | Sombra dura de 3 px del botón principal (y, en claro, de lo destacado) |
+| `edge` | `#5A8F0A` oliva | `#0B0B0B` | Sombra dura de 3 px del botón principal y de lo destacado |
 | `danger` | `#FF8A80` | `#B42318` | Errores y acciones que borran |
 | `focus` | `#C6FF3D` | `#3D6B00` | Anillo de foco |
 | `GLOW` | `#1D2A06` | | Halo de los fondos de la cabecera, la social preview y el vídeo |
@@ -48,11 +48,15 @@ resuelve a su manera. Así el claro tiene carácter propio y el mismo lenguaje q
 
 | Papel | Oscuro | Claro |
 |---|---|---|
-| `--link` (enlaces, botones fantasma, «Más opciones», «‹ Atrás») | lima, subrayado | `accent` (verde oscuro, AA), subrayado |
-| `--sel-*` (lo elegido: segmento, ejemplo por tiempo, opción, fila marcada, pestaña activa) | `lime` al 14 % sobre `surface`, borde de 2 px en `accent` (lima) | `lime` al 32 % sobre `surface`, borde de 2 px en `accent` (verde oscuro) |
+| `--link` (enlaces, botones fantasma, «Más opciones», «‹ Atrás») | `text` | `accent` (verde oscuro, AA) |
+| `--link-line` (subrayado de los enlaces) | `accent` (lima) | `accent` (verde oscuro) |
+| `--slash` (la doble barra de los rótulos `//`) | `accent2` | `accent` |
+| `--sel-*` (lo elegido: segmento, ejemplo por tiempo, opción, fila marcada, pestaña activa) | `lime` al 7 % sobre `surface`, borde de 2 px en `accent` (lima) | `lime` al 32 % sobre `surface`, borde de 2 px en `accent` (verde oscuro) |
+| `--sel-ink` (la ✓ y el icono de lo elegido) | `accent` | `accent` |
 | `--row-sel` (fila marcada) | igual que `--sel-bg` | igual que `--sel-bg` |
-| `--icon-*` (baldosa de los iconos de tarjeta y de las mezclas) | `surface2` con el icono en `accent` (lima) | `surface2` con el icono en `accent` (verde oscuro) |
-| `--lift` (sombra dura de lo destacado) | `3px 3px 0` en `control`; el borde de lo destacado (`--feature-line`), también en `control` | `3px 3px 0` en tinta (`edge`); el borde, en `line` |
+| `--icon-*` (baldosa de los iconos de tarjeta y de las mezclas) | `surface2` con el icono en `text` | `surface2` con el icono en `text` |
+| `--lift` (sombra dura de lo destacado) | `3px 3px 0` en `edge` (oliva); el borde de lo destacado (`--feature-line`), en `control` | `3px 3px 0` en tinta (`edge`); el borde, en `line` |
+| `--tint-mix` (tinte del resultado con el color de la carátula) | 0 % (sin tinte) | 14 % |
 | `--cover-line` (filo interior de las carátulas) | `text` al 8 % | tinta al 20 %, para que una carátula blanca no se funda con la tarjeta |
 | `--bar` (barras de los gráficos) | lima | lima con filo de tinta |
 | `--mark-*` (la palabra resaltada del titular del alta) | texto lima | relleno lima con texto negro |
@@ -69,17 +73,22 @@ una X negra. Solo `#0B0B0B` y `#C6FF3D`. Se genera con `npm run icons` (`scripts
   siempre con texto o icono de tinta. El texto verde del claro es `#3D6B00`.
 - Relleno lima sólido solo en dos sitios: el botón principal (uno por pantalla) y el icono de la entrada destacada
   (`.card.feature`, una por pantalla). Nada más se rellena de lima, ni en el tema claro.
+- Lima o `accent` como color de bloque solo en tres sitios: la acción principal, la marca y lo elegido (pestaña
+  activa incluida). Lo demás es neutro, también al pasar, al enfocar y al pulsar: iconos de tarjeta, chips, botones
+  secundarios, números de paso, contadores y cifras de los deslizadores van en `text` o `muted` sobre `surface2`.
+- Los enlaces se distinguen por el subrayado (`--link-line`), no por el color del texto: en oscuro el texto es
+  `text` con la raya en lima.
 - Lo elegido es igual en los dos temas (`--sel-*`): tinte de lima sobre la superficie, borde de 2 px en `accent` y una
-  marca ✓ (`.sel-mark`) en segmentos y ejemplos por tiempo; en filas y opciones la marca es su casilla o su radio. Así lo
-  elegido no depende solo del color y nunca se confunde con el botón principal. Lo usan la pestaña activa, los
-  segmentos, los ejemplos por tiempo, las opciones, las filas marcadas y el botón redondo de barajar de cada mezcla.
-- Los iconos de tarjeta van en una baldosa neutra (`--icon-*`) con el icono en `accent`. El aviso de demo es neutro.
+  marca ✓ (`.sel-mark`, en `--sel-ink`) en segmentos y ejemplos por tiempo; en filas y opciones la marca es su casilla
+  o su radio. Las filas marcadas llevan además un filete de 3 px en `--sel-line` a la izquierda. Así lo elegido no
+  depende solo del color y nunca se confunde con el botón principal.
+- Los iconos de tarjeta van en una baldosa neutra (`--icon-*`) con el icono en `text`. El aviso de demo es neutro.
 - Sombra dura (`--lift`) solo en el botón principal y en lo destacado de cada pantalla: la última baraja de Inicio, la
-  entrada destacada (`.card.feature`) y la muestra del alta. En oscuro es gris (`control`) y en claro, de tinta.
+  entrada destacada (`.card.feature`) y la muestra del alta. En oscuro es oliva (`edge`) y en claro, de tinta.
   Al pasar el ratón, tarjetas y mezclas cambian el borde a `text`; no suben ni ganan sombra.
 - Tema claro: fondo hueso, tarjetas blancas con borde de tinta (`line`). Nada lavado ni pálido.
-- Fondo liso e igual en todas las pestañas. Solo la pantalla de resultado se tiñe, arriba y muy suave, del color de
-  la carátula de su música.
+- Fondo liso e igual en todas las pestañas. En claro, solo la pantalla de resultado se tiñe, arriba y muy suave, del
+  color de la carátula de su música; en oscuro no se tiñe (el tinte sobre negro sale marrón).
 - Las carátulas llevan un filo interior de 1 px (`--cover-line`) para no fundirse con la tarjeta.
 - Casillas y radios propios (24 px, borde de 2 px en `control`, ≥ 3:1 en los dos temas): marcados, relleno `accent`
   con la ✓ o el punto en `onAccent`. En modo de alto contraste vuelven los del sistema.
@@ -102,7 +111,8 @@ Tres familias autoalojadas en `css/fonts/` (licencia SIL OFL 1.1, con su texto a
 Escala (tokens `--fs-*`, en `rem`): 13 · 14 · 16 · 18 · 22 · 28→36 · 32→44 px. Las dos últimas crecen con la pantalla
 (`clamp`): el titular de pantalla mide 32 px en el móvil y 44 px en escritorio. Cuerpo a 16 px y nada de lo que
 informa (pestañas, recuentos, metadatos, duraciones, ejes, avisos) por debajo de 14 px. Los 13 px (`--fs-xs`) quedan
-solo para la muestra decorativa del alta y los segmentos de periodo de Tu resumen en pantallas de menos de 375 px. Pesos: 400 el texto, 500 nombres de fila, 600 énfasis y botones, 700 titulares. Los titulares grandes, con
+solo para la muestra decorativa del alta, el aviso legal del pie del alta y los segmentos de periodo de Tu
+resumen en pantallas de menos de 375 px. Pesos: 400 el texto, 500 nombres de fila, 600 énfasis y botones, 700 titulares. Los titulares grandes, con
 `letter-spacing: -.02em` como mucho (más cerrado, «¿Q» se toca).
 
 Tres niveles de rótulo, cada uno para lo suyo:
@@ -116,12 +126,15 @@ Tres niveles de rótulo, cada uno para lo suyo:
 - **Metadatos** (`.row-meta`, ejes): mono a 14 px en `muted`.
 - **Ejemplo de los campos** (`::placeholder`): en `muted`, nunca el gris del navegador (≥ 4,5:1 en los dos temas).
 
+En el escritorio (≥ 1024 px) el texto que informa (subtítulos de tarjeta, notas, fechas, destino) sube a 15 px y el
+titular del alta mide `clamp(48px, 4.2vw, 64px)`.
+
 ## Espacio, radios y disposición
 
 - Espaciado en pasos de 4 px: `--s-1` … `--s-8` = 4, 8, 12, 16, 24, 32, 48 y 64 px.
 - Radios: `--r-1` 4 px (carátulas), `--r-2` 10 px (botones y campos), `--r-3` 16 px (tarjetas, hojas), `--r-pill`.
 - Superficies: borde en `line` (1 px en oscuro, 1,5 px de tinta en claro). Sin sombra difusa salvo en lo que flota
-  (hojas, avisos, menús); lo destacado lleva la sombra dura `--lift` (solo en claro). Nada de bordes discontinuos.
+  (hojas, avisos, menús); lo destacado lleva la sombra dura `--lift`. Nada de bordes discontinuos.
 - Todo lo que lleva sombra dura de 3 px deja 3 px de margen a la derecha para no salirse del margen lateral.
 - Móvil: una columna de 40rem como máximo, la cabecera opaca arriba (nada se lee a través de ella) y la barra de
   pestañas abajo, opaca, en `surface`.
@@ -142,9 +155,11 @@ Tres niveles de rótulo, cada uno para lo suyo:
   scroll en táctil) y sangran hasta el borde de la pantalla; el elegido se desplaza hasta verse entero.
 - Descubrir y Más tienen tres pesos: la entrada destacada (`.card.feature`), baldosas compactas en rejilla (`.tile`,
   dos por fila en el móvil y tres en el escritorio de Más; `.tile.wide` a lo ancho) y, para la cuenta y la app, filas
-  de lista sin tarjeta (`.list-row`: icono, texto y flecha, con una línea entre filas). Toda tarjeta que abre otra
+  de lista sin tarjeta (`.list-row`: icono, texto y flecha, con una línea entre filas; «Deshacer último cambio» tiene
+  la suya y lleva a su apartado de Ajustes). Toda tarjeta que abre otra
   pantalla lleva la flecha (`.card-chevron`).
-- Las baldosas de una misma rejilla miden lo mismo (la más alta manda) y llevan la flecha en el mismo sitio: abajo a
+- Las baldosas de una misma rejilla miden lo mismo (la más alta manda; en el escritorio, 148 px como mínimo, con el
+  icono de 44 px) y llevan la flecha en el mismo sitio: abajo a
   la derecha en el móvil; en el escritorio, a la altura del centro del icono (en Descubrir, con textos de una línea,
   todo centrado en vertical). Las anchas y la destacada, con la flecha centrada.
 - Una tarjeta destacada (`.card.feature`) ocupa toda la fila de su rejilla; como mucho una por pantalla. En Más, la
@@ -155,7 +170,8 @@ Tres niveles de rótulo, cada uno para lo suyo:
   Inicio en rejilla 7/5 (la última baraja con carátula de 200 px y la parte de la derecha para título y acciones; las
   mezclas a la derecha, con la primera a la altura de la última baraja) y, debajo, una fila de Atajos (`.home-quick`,
   cuatro baldosas que abren pantallas que ya existen; solo en el escritorio), Barajar
-  con la biblioteca a la izquierda y las opciones fijas a la derecha, Descubrir con sus dos grupos lado a lado en filas
+  con la biblioteca a la izquierda y las opciones y la acción en un panel fijo a la derecha que empieza a la altura del
+  título, Descubrir con sus dos grupos lado a lado en filas
   de la misma altura, Más con las herramientas en tres columnas, y el resultado ancho con su cabecera fija al lado de
   la lista, que no pasa de 45rem. Las pantallas de una sola tarea usan una columna de lectura (`--read`, 44rem)
   alineada a la izquierda; solo el asistente de alta va centrado; Tu top en una imagen (controles y Compartir a la izquierda y la imagen de 400 px centrada a la derecha; en el móvil, la
@@ -186,10 +202,18 @@ Un solo sistema: SVG de trazo propios en una rejilla de 24 px, trazo de 2 px con
 cambian con cada sistema y rompen el trazo; «Reproducir ahora» lleva el icono `play`. Los ejemplos por tiempo (trayecto, gym, correr, viaje, dormir, a medida) y las mezclas usan iconos de este
 juego; el emoji solo aparece si lo escribe el usuario en un nombre.
 
+Un concepto, un icono, y ningún icono para dos conceptos (`PANEL_ICON` asigna el de cada pantalla):
+
+- `shuffle` es la acción de barajar; nunca el tipo de una mezcla. Una mezcla enseña su tipo: `layers` si junta
+  playlists o el icono de su ejemplo por tiempo.
+- `compass` solo en la pestaña Descubrir; sus entradas usan `album` (Más de tus álbumes), `calendar` (Olvidadas),
+  `image` (Tu top en una imagen) y `trophy` (Tu top en una playlist).
+- `close` es la × que borra la búsqueda de la lista de playlists; la del navegador se oculta.
+
 ## Inicio y mezclas
 
 - Cada mezcla guardada es una fila pulsable entera (baraja al tocarla) con un botón redondo de barajar de 44 px a la
-  vista (`--sel-*`; al pasar, lima). Atajo de Siri, editar y borrar van en «⋯»: un popover con botones, anclado a su
+  vista (contorno en `control` e icono en `text`; al pasar, lima). El anillo de foco rodea la fila entera. Atajo de Siri, editar y borrar van en «⋯»: un popover con botones, anclado a su
   botón con anclaje CSS (o una hoja abajo si el navegador no lo tiene), que se cierra con Esc o tocando fuera.
 - «Activar agitar para barajar» es un botón pequeño con su icono, alineado con las tarjetas.
 - En el móvil, bajo la última baraja y antes de las mezclas, una fila de dos baldosas mini (`.home-quick-mini`: «Por
@@ -219,7 +243,19 @@ entradilla ni muestra, y en una columna, centrada en el escritorio. En el escrit
 hacer y enseña «Lo que viene». El paso 2 son tres bloques numerados (abrir Spotify for Developers, rellenar el
 formulario, copiar el Client ID); el formulario es una lista «campo → valor» con el nombre del campo tal cual sale en
 Spotify (mono, en inglés) y una glosa en español, y un botón «Copiar» en cada valor que se escribe. En ese paso el
-botón de avanzar dice «Ya tengo mi Client ID». La guía (`guia/`, `guide/`) repite los mismos bloques y campos.
+botón de avanzar dice «Ya tengo mi Client ID». A la vista solo van los campos que hay que escribir exactamente
+(Redirect URIs, la API y las condiciones); nombre, descripción y web se pliegan en «Ver todos los campos». Todos los
+«Copiar» miden lo mismo (≥ 44 px) y van a la derecha de su valor. La guía (`guia/`, `guide/`) repite los mismos
+bloques y campos.
+
+En el móvil, «Atrás» y el avance del asistente van en una barra fija abajo (el mismo sistema `--cta-h` que las
+barras de acción), para que avanzar siempre esté a mano. El paso 1 pasado desde el navegador sale «Omitido», no
+«Hecho»; en el escritorio sale «Opcional» con una línea que dice por qué. La etiqueta «Este dispositivo» va en su
+propia línea, encima del nombre de la plataforma.
+
+Pie del alta y del asistente: un solo bloque de ayuda con sus enlaces alineados (en el escritorio, en una fila), y
+debajo una línea con el aviso legal a 13 px y el idioma en una pastilla compacta (`.lang-pill`, el `<select>` nativo
+con su etiqueta accesible).
 
 ## Uso incorrecto
 

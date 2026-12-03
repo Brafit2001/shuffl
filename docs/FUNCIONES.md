@@ -8,7 +8,7 @@ Las capturas de esta página salen de los tests (Spotify simulado). Las del READ
 
 ![Inicio](capturas/08-inicio.png)
 
-- Cuatro pestañas: **Inicio · Barajar · Descubrir · Más** (en inglés, la segunda es Shuffle). Más va en tres grupos, por uso: **Herramientas** (Ordenar, Duplicados, Dividir, «Tu top en una playlist», Me gusta sin playlist y Copia), **Sobre Shuffl** («¿Es aleatorio de verdad?», una fila destacada con un gráfico en miniatura en vez de icono) y **Cuenta y app** («Encontrar tu playlist en Spotify», Ajustes y «Si algo falla»). Cada tarjeta lleva una flecha: abre otra pantalla.
+- Cuatro pestañas: **Inicio · Barajar · Descubrir · Más** (en inglés, la segunda es Shuffle). Más va en tres grupos, por uso: **Herramientas** (Ordenar, Duplicados, Dividir, «Tu top en una playlist», Me gusta sin playlist y Copia), **Sobre Shuffl** («¿Es aleatorio de verdad?», una fila destacada con un gráfico en miniatura en vez de icono) y **Cuenta y app** («Encontrar tu playlist en Spotify», «Deshacer último cambio», Ajustes y «Si algo falla»). Cada tarjeta lleva una flecha: abre otra pantalla.
 - Inicio tiene una tarjeta con tu última baraja (carátula, nombre y fecha), «Barajar otra vez» y «Elegir otras playlists»; la primera vez, «Empezar». En el móvil, debajo, una fila con dos atajos («Por tiempo» y «¿Es aleatorio?»; en el ordenador van en la columna de la derecha) y, después, «Lo último» y tus mezclas guardadas.
 - Negro y verde lima. Tema oscuro por defecto, claro (blanco con verde oscuro) o como el sistema, en Ajustes. El fondo toma un degradado sutil del color de la portada seleccionada.
 - Cambio de pantalla inmediato con un fundido corto y sin saltos (cada pestaña recuerda dónde la dejaste), pantalla «Barajando…» con naipes que se mezclan y el paso real, resultado con las carátulas repartiéndose como naipes y una celebración discreta, esqueletos de carga, deslizar a los lados para cambiar de pestaña y tirar hacia abajo para refrescar. Con «reducir movimiento» no hay animaciones.
@@ -118,6 +118,6 @@ En Más → «Si algo falla»: cuántas peticiones lleva la sesión y el día (y
 
 ### Deshacer
 
-Antes de sobrescribir una playlist, Shuffl guarda en el navegador las canciones y el orden anteriores. Ajustes tiene el botón Deshacer, y cada resultado lo ofrece para su playlist. Solo se guarda una copia: la última operación que sobrescribe.
+Antes de sobrescribir una playlist, Shuffl guarda en el navegador las canciones y el orden anteriores. Ajustes tiene el botón Deshacer (en Más, «Deshacer último cambio» lleva directo a él), y cada resultado lo ofrece para su playlist. Solo se guarda una copia: la última operación que sobrescribe.
 
 ![Ajustes](capturas/07-ajustes.png)

@@ -10,7 +10,7 @@ The app interface is available in Spanish and English; the screenshots are in Sp
 
 ![Home](capturas/08-inicio.png)
 
-- Four tabs: **Home · Shuffle · Discover · More**. More is in three groups, by use: **Tools** (Sort, Duplicates, Split, "Your top as a playlist", Liked without playlist and Backup), **About Shuffl** ("Is it really random?", a featured row with a tiny chart instead of an icon) and **Account and app** ("Find your playlist in Spotify", Settings and "If something fails"). Every card has an arrow: it opens another screen.
+- Four tabs: **Home · Shuffle · Discover · More**. More is in three groups, by use: **Tools** (Sort, Duplicates, Split, "Your top as a playlist", Liked without playlist and Backup), **About Shuffl** ("Is it really random?", a featured row with a tiny chart instead of an icon) and **Account and app** ("Find your playlist in Spotify", "Undo last change", Settings and "If something fails"). Every card has an arrow: it opens another screen.
 - Home shows a card with your last shuffle (cover, name and date) "Shuffle again" and "Pick other playlists"; the first time, "Get started". On phones, below it, a row with two shortcuts ("By time" and "Is it random?"; on a computer they sit in the right column) and then "Recent" and your saved mixes.
 - Black and lime green. Dark theme by default, light (white with dark green) or like the system, in Settings. The background takes a subtle gradient from the selected cover's colour.
 - Instant screen changes with a short fade and no jumps (each tab remembers where you left it), a "Shuffling…" screen with cards shuffling and the real step, results with the covers dealt like cards and a discreet celebration, loading skeletons, swipe sideways to change tab and pull down to refresh. With "reduce motion" there are no animations.
@@ -120,6 +120,6 @@ In More → "If something fails": how many requests the session and the day have
 
 ### Undo
 
-Before overwriting a playlist, Shuffl stores the previous songs and order in the browser. Settings has an Undo button, and each result offers it for its playlist. Only one copy is kept: the latest operation that overwrites.
+Before overwriting a playlist, Shuffl stores the previous songs and order in the browser. Settings has an Undo button (in More, "Undo last change" goes straight to it), and each result offers it for its playlist. Only one copy is kept: the latest operation that overwrites.
 
 ![Settings](capturas/07-ajustes.png)
