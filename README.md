@@ -41,7 +41,7 @@ Así nació Shuffl: **un aleatorio de verdad, en el que todas las canciones tien
 <table>
   <tr>
     <td align="center" width="25%"><img src="docs/media/screens/es-dark/04-result.png" alt="Resultado de barajar" width="180"><br><b>Barajar de verdad</b><br>Una o varias playlists y Tus me gusta, con filtros y sin repetidas.</td>
-    <td align="center" width="25%"><img src="docs/media/screens/es-light/05-time.png" alt="Shuffle por tiempo" width="180"><br><b>Por tiempo</b><br>Gym 45 min, Trayecto 20 o a medida de 5 a 180 min.</td>
+    <td align="center" width="25%"><img src="docs/media/screens/es-light/05-time.png" alt="Barajar por tiempo" width="180"><br><b>Por tiempo</b><br>Gym 45 min, Trayecto 20 o a medida de 5 a 180 min.</td>
     <td align="center" width="25%"><img src="docs/media/screens/es-dark/06-new.png" alt="Novedades" width="180"><br><b>Novedades y Descubre</b><br>Lanzamientos de tus artistas y canciones que aún no tienes.</td>
     <td align="center" width="25%"><img src="docs/media/screens/es-light/07-summary.png" alt="Tu resumen" width="180"><br><b>Tu resumen</b><br>Tu top en una tarjeta para compartir.</td>
   </tr>
@@ -56,7 +56,7 @@ Así nació Shuffl: **un aleatorio de verdad, en el que todas las canciones tien
 Cada función en detalle: [docs/FUNCIONES.md](docs/FUNCIONES.md). Tema oscuro y claro, en español y en inglés.
 
 <p align="center">
-  <img src="docs/media/time-es.gif" alt="Shuffle por tiempo: elegir Gym y crear una playlist de 45 minutos" width="300">
+  <img src="docs/media/time-es.gif" alt="Barajar por tiempo: elegir Gym y crear una playlist de 45 minutos" width="300">
 </p>
 
 ## Empezar en 5 minutos
@@ -131,7 +131,7 @@ Spotify limita cada app en Development Mode a 5 usuarios que el dueño añade a 
 
 <details><summary><b>¿Borra mis playlists?</b></summary>
 
-No. Shuffl crea una playlist nueva, por ejemplo «Rock · Shuffl», y tu playlist original queda igual. Para no llenar tu biblioteca, antes de crear otra quita la anterior que creó él del mismo tipo, y solo esa: un shuffle nuevo sustituye al shuffle anterior y un Descubre nuevo al Descubre anterior, pero tu shuffle y tu Descubre conviven (igual con Novedades, Olvidadas e Instantáneas). Nunca quita una tuya, una renombrada ni una de otra persona. La primera vez te enseña la lista y te pregunta. Lo quitado se recupera durante 90 días en spotify.com → Cuenta → Recuperar playlists. Si eliges «Barajar mi playlist original», solo cambia el orden de esa playlist, no borra nada, te lo confirma la primera vez y puedes Deshacer.
+No. Shuffl crea una playlist nueva, por ejemplo «Rock · Shuffl», y tu playlist original queda igual. Para no llenar tu biblioteca, antes de crear otra quita la anterior que creó él del mismo tipo, y solo esa: una baraja nueva sustituye a la baraja anterior y un Descubre nuevo al Descubre anterior, pero tu baraja y tu Descubre conviven (igual con Novedades, Olvidadas e Instantáneas). Nunca quita una tuya, una renombrada ni una de otra persona. La primera vez te enseña la lista y te pregunta. Lo quitado se recupera durante 90 días en spotify.com → Cuenta → Recuperar playlists. Si eliges «Barajar mi playlist original», solo cambia el orden de esa playlist, no borra nada, te lo confirma la primera vez y puedes Deshacer.
 </details>
 
 <details><summary><b>¿Es seguro?</b></summary>

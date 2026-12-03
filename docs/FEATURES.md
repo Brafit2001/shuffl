@@ -10,8 +10,8 @@ The app interface is available in Spanish and English; the screenshots are in Sp
 
 ![Home](capturas/08-inicio.png)
 
-- Four tabs: **Home · Shuffle · Discover · More**. More holds Sort, Duplicates, Backup, Snapshots, Liked without playlist, Split, "Keep it at hand", "Is it really random?", Diagnostics and Settings.
-- Home shows a card with your last shuffle (cover, name and date) and "Shuffle again"; the first time, "Get started". Below, "Recent" and your saved mixes.
+- Four tabs: **Home · Shuffle · Discover · More**. More is in three groups, by use: **Why Shuffl** ("Is it really random?", featured), **Tools** (Sort, Duplicates, Split, Snapshots, Liked without playlist and Backup) and **Account and app** ("Keep it at hand", Settings and Diagnostics).
+- Home shows a card with your last shuffle (cover, name and date) "Shuffle again" and "Pick other playlists"; the first time, "Get started". Below, "Recent" and your saved mixes.
 - Black and lime green. Dark theme by default, light (white with dark green) or like the system, in Settings. The background takes a subtle gradient from the selected cover's colour.
 - Instant screen changes with a short fade and no jumps (each tab remembers where you left it), a "Shuffling…" screen with cards shuffling and the real step, results with the covers dealt like cards and a discreet celebration, loading skeletons, swipe sideways to change tab and pull down to refresh. With "reduce motion" there are no animations.
 - **Shake to shuffle**: on Home, shaking the phone reshuffles the last mix, always after confirming. On iPhone it has to be turned on with a tap (motion sensor permission); it can be switched off in Settings.
@@ -25,7 +25,8 @@ The app interface is available in Spanish and English; the screenshots are in Sp
 ![Shuffle](capturas/02-barajar.png)
 
 - Below the playlists you pick **Whole playlist** or **By time**. By time has quick picks (🚗 Commute 20 min, 🏋️ Gym 45, 🏃 Run 30, ✈️ Trip 90, 😴 Sleep 30) and "Custom", with a 5-180 min slider. It shuffles uniformly and fills the time within ±2 min: "Gym 45 min · Shuffl" or, custom, "Rock · 45 min · Shuffl". Saved mixes and Siri shortcuts remember the time.
-- Next to the button you choose **where to shuffle**: "Create a new playlist" (default) or "Shuffle my original playlist". Your last choice is remembered.
+- Next to the button you choose **where to shuffle**: "Create “Rock · Shuffl”" (default, with the real name it will have and which previous shuffle it replaces) or "Shuffle my original playlist". Your last choice is remembered.
+- The button says what it will do ("Shuffle", "Shuffle 45 min") and, on phones, stays fixed above the tabs with a summary of your choice.
 - Remove repeats, filters, paste a link and save as mix are under "More options"; it works well without touching them.
 
 ![Shuffle by time](capturas/24-shuffle-tiempo.png)
@@ -53,14 +54,15 @@ The app interface is available in Spanish and English; the screenshots are in Sp
 
 ### Discover
 
-Spotify no longer offers recommendations to apps like this one, so Shuffl finds them from what you play and follow. Each option creates a Shuffl playlist with a cover and "Play now".
+Spotify no longer offers recommendations to apps like this one, so Shuffl finds them from what you play and follow. New releases, Explore and Forgotten create a Shuffl playlist with a cover and "Play now"; Your summary creates a card, not a playlist. Each card on the tab says what it creates.
 
 - **New releases**: releases from the last 7, 30 or 90 days.
 - **Explore**: songs from the albums you play and from your artists.
 - In both: about 30 songs and "Find more" to add 30 more to the same playlist; under "More options", a number (15-100) or a length (30-90 min). They can be based on your artists, on one of your playlists or on Liked Songs ("Like my playlist…"; from Liked Songs it uses the 200 most recent) or on a genre (if Spotify gives genres for your artists). They never include songs you already have in your playlists or Liked Songs.
 - Variety: at most 3 songs by the same artist (1, 2, 3 or 5 under "More options"), taking turns across all of them. If there are not enough different artists, it says so instead of filling up with the same one.
+- When it finds nothing or runs out, it offers named ways out: "Search the last 90 days" (New releases, if fewer days were set) and "Pick other starting artists".
 - **Forgotten**: 100 at random from your Liked Songs from over 1, 2, 3 or 5 years ago.
-- **Your summary**: your top 5 artists and songs (4 weeks, 6 months or all time) on a vertical story card (1080×1920) and a square one, to share or download. Covers are shown whole with nothing on top, next to the Spotify logo. You can create "My top · Shuffl".
+- **Your summary**: your top 5 artists and songs (4 weeks, 6 months or all time) on a vertical story card (1080×1920) and a square one (1080×1080). Once made, the main button is **Share**, with the format ("Story 9:16" or "Square image 1:1") next to the preview, and "Update summary" becomes secondary. Covers are shown whole with nothing on top, next to the Spotify logo. You can create "My top · Shuffl".
 
 Spotify limits how many requests each app makes, so Shuffl saves them: each search stops after about 30 reads (under "More options" you choose how many artists it looks at each time), "Find more" continues where it left off and what is read is kept on the device (IndexedDB): your playlists' songs while they do not change, albums for 30 days, artists and releases for 24 h. To avoid suggesting what is already in your Liked Songs, it only asks about the candidate songs. If Spotify cuts off halfway, what was found is kept.
 
@@ -77,7 +79,7 @@ In More → Diagnostics: how many requests the session and the day have used (an
 ### Pick for me and "Is it really random?"
 
 - **Pick for me**: a roulette picks one of your playlists, all with the same probability (the pick happens before the animation), and shuffles it into a new Shuffl playlist.
-- **Is it really random?**: simulates 10,000 shuffles of 10 songs on your device and shows, with an animated bar chart and a table, how often each song plays first with the Shuffl shuffle (all close to 10%) and with a biased shuffle (the classic mistake of swapping each song with any position).
+- **Is it really random?**: simulates 10,000 shuffles of 10 songs on your device and shows, with an animated bar chart and a table, how often each song plays first with the Shuffl shuffle (all close to 10%) and with a biased shuffle (the classic mistake of swapping each song with any position). Both charts share a scale, with ticks every 5% and the fair line at 10%, and below it explains in points how far each one strays.
 
 ![Randomness check](capturas/19-prueba-aleatorio.png)
 

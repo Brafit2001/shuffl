@@ -74,7 +74,9 @@ mayúsculas a 12 px con `letter-spacing: .08em` y la doble barra en `accent`.
 - Radios: `--r-1` 4 px (carátulas), `--r-2` 10 px (botones y campos), `--r-3` 16 px (tarjetas, hojas), `--r-pill`.
 - Superficies planas: tarjetas con borde de 1 px y sin sombra; la sombra solo en lo que flota (hojas, avisos).
   Nada de bordes discontinuos.
-- Móvil: una columna de 40rem como máximo y la barra de pestañas abajo.
+- Móvil: una columna de 40rem como máximo y la barra de pestañas abajo. Solo Barajar fija su acción: una barra con el
+  resumen de lo elegido y el botón principal encima de las pestañas, sin listas con scroll propio debajo.
+- Una tarjeta destacada (`.card.feature`) ocupa toda la fila de su rejilla; como mucho una por pantalla.
 - Escritorio (≥ 1024 px): pestañas en la cabecera, área de trabajo de `--work` (70rem). Inicio en dos columnas (última
   baraja y mezclas), Barajar con la biblioteca a la izquierda y las opciones fijas a la derecha, Descubrir y Más en
   rejilla, y el resultado ancho con su cabecera fija al lado de la lista. Las pantallas de una sola tarea y la guía
