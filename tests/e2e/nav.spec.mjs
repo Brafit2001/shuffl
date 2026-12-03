@@ -10,7 +10,7 @@ test.beforeEach(async ({ page }) => {
 
 test('4 pestañas, Inicio sin historial con «Empezar» y «volver» a la pestaña', async ({ page }) => {
   await login(page);
-  await expect(page.locator('nav.tabs button')).toHaveText(['Inicio', 'Shuffle', 'Descubrir', 'Más']);
+  await expect(page.locator('nav.tabs button')).toHaveText(['Inicio', 'Barajar', 'Descubrir', 'Más']);
   await page.locator('#tab-home').click();
   await expect(page.locator('#welcome-card')).toContainText('Aleatorio de verdad para tus playlists');
   await expect(page.locator('#mixes-empty')).toBeVisible();

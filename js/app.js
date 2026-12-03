@@ -552,6 +552,22 @@ async function appPlaylistsNow(exclude, category) {
 }
 
 /**
+ * Las playlists de Shuffl de categoría «shuffle» de la última lectura de tu biblioteca (sin pedir nada a Spotify), salvo
+ * `exclude`. Solo para explicar a cuál sustituye la siguiente baraja.
+ */
+const categoryMemo = new Map();
+async function previousShuffles(exclude) {
+  if (!S.me) return [];
+  const mine = S.raw.filter((p) => isAppPlaylist(p, S.me.id) && !exclude.includes(p.id));
+  const cats = await Promise.all(mine.map((p) => {
+    const key = `${p.id}:${p.description ?? ''}`;
+    if (!categoryMemo.has(key)) categoryMemo.set(key, appCategory(p));
+    return categoryMemo.get(key);
+  }));
+  return mine.filter((_, i) => cats[i] === 'shuffle');
+}
+
+/**
  * Quita `ids` de tu biblioteca y comprueba con GET /me/library/contains que de verdad se han quitado: si Spotify
  * respondiera bien sin quitar nada, se vería el error en vez de ir acumulando playlists. Si un Deshacer apuntaba a una
  * de ellas, se descarta (ya no se puede aplicar). Lanza un error con el motivo real si algo falla.
@@ -631,6 +647,8 @@ async function createAppPlaylist({ key, category, name, description, uris, prote
       return createdId;
     });
     setItem(KEYS.lastTarget, id);
+    // La copia local de tu biblioteca la incluye (sin leer otra vez): así «Dónde barajar» sabe a cuál sustituirá la próxima.
+    if (!S.raw.some((p) => p?.id === id)) S.raw = [...S.raw, { id, name, description: full, owner: { id: S.me.id }, collaborative: false, images: [], tracks: { total: uris.length } }];
     return { id, notes };
   };
   const attempt = async () => {
@@ -1185,16 +1203,18 @@ function shufflePanel() {
   const radios = {};
   let preferred = getItem(KEYS.dest) === 'self' ? 'self' : 'reuse';
   const selfWhy = h('small', { class: 'choice-why', id: 'dest-self-why', hidden: true });
+  const destText = {};
   const mkRadio = (value, label, hint, extra = null) => {
     const input = h('input', { type: 'radio', name: 'sh-dest', value, id: `sh-dest-${value}`, onchange: () => {
       preferred = value;
       setItem(KEYS.dest, value);
     } });
     radios[value] = input;
-    return h('label', { class: 'choice', for: `sh-dest-${value}` }, input, h('span', {}, h('strong', {}, label), h('small', {}, hint), extra));
+    destText[value] = { label: h('strong', { id: `dest-${value}-label` }, label), hint: h('small', { id: `dest-${value}-hint` }, hint) };
+    return h('label', { class: 'choice', for: `sh-dest-${value}` }, input, h('span', {}, destText[value].label, destText[value].hint, extra));
   };
   const destBox = h('div', { class: 'choices', role: 'radiogroup', 'aria-label': t('shuffleWhere'), id: 'dest-box' },
-    mkRadio('reuse', t('destReuse'), t('destReuseHint')), mkRadio('self', t('destSelf'), t('destSelfHint'), selfWhy));
+    mkRadio('reuse', t('destReuse'), t('destReuseHintNone')), mkRadio('self', t('destSelf'), t('destSelfHint'), selfWhy));
   radios.self.setAttribute('aria-describedby', 'dest-self-why');
   radios.reuse.checked = true;
   const go = h('button', { class: 'btn primary big', type: 'button', id: 'shuffle-go', disabled: true, onclick: () => run() }, t('shuffleBtn'));
@@ -1301,13 +1321,38 @@ function shufflePanel() {
     selfWhy.hidden = !why;
     // La preferencia se recuerda aunque ahora no se pueda: vuelve en cuanto se pueda otra vez.
     (why ? radios.reuse : radios[preferred]).checked = true;
+    explainDestination();
+  }
+  /**
+   * Qué va a pasar, con nombres: «Crear “Rock · Shuffl”» y a qué baraja anterior sustituye (las de Shuffl de la misma
+   * categoría que hay en tu biblioteca, según la última lectura). Solo lo explica: lo que se quita lo decide
+   * createAppPlaylist con una lectura fresca, como siempre.
+   */
+  let explainToken = 0;
+  async function explainDestination() {
+    const token = ++explainToken;
+    const sel = picker.getSelected();
+    const one = sel.length === 1 && !libraryMode ? sel[0] : null;
+    destText.self.hint.textContent = one && !one.isLiked ? t('destSelfHintNamed', { name: one.name }) : t('destSelfHint');
+    if (!sel.length) {
+      destText.reuse.label.textContent = t('destReuse');
+      destText.reuse.hint.textContent = t('destReuseHintNone');
+      return;
+    }
+    destText.reuse.label.textContent = t('destReuseNamed', { name: plannedName(sel, readMinutes(), readPreset(), { library: libraryMode }) });
+    if (!purgeEnabled()) { destText.reuse.hint.textContent = t('destKeepsOld'); return; }
+    const old = await previousShuffles(sel.map((p) => p.id));
+    if (token !== explainToken) return;
+    const ask = old.length && !purgeConfirmed() ? ` ${t('destAsksFirst')}` : '';
+    destText.reuse.hint.textContent = (old.length === 1 ? t('destReplacesOne', { name: old[0].name })
+      : old.length ? t('destReplacesMany', { n: fmt(old.length) }) : t('destReplacesNone')) + ask;
   }
   function syncSelection(sel) {
     go.disabled = sel.length === 0;
     saveMixBtn.disabled = sel.length === 0;
     const songs = sel.reduce((n, p) => n + (p.total ?? 0), 0);
     const unreadable = S.playlists.filter((p) => !p.isLiked && !p.readable).length;
-    setKids(selInfo, sel.length ? t('selectionSummary', { n: fmt(sel.length), m: fmt(songs) }) : '',
+    setKids(selInfo, sel.length ? t('selectionSummary', { n: fmt(sel.length), m: fmt(songs) }) : t('pickHint'),
       libraryMode && unreadable ? ` ${t('librarySkipped', { n: fmt(unreadable) })}` : '');
     syncDestination();
     refreshCount();
@@ -1385,7 +1430,9 @@ function shufflePanel() {
     h('summary', {}, t('linkTitle')), h('p', { class: 'muted small' }, t('linkLead')), linkIn,
     h('button', { class: 'btn', type: 'button', id: 'link-check', onclick: () => checkLink() }, t('linkCheck')), linkMsg);
 
-  const sourceBox = h('div', {}, h('h2', {}, t('source')), libBtn, picker.el, selInfo);
+  const sourceBox = h('div', {}, h('h2', {}, t('source')), libBtn, picker.el);
+  // Barra de acción: en el móvil se queda fija encima de las pestañas mientras eliges; en escritorio, en la columna de opciones.
+  const ctaBar = h('div', { class: 'shuffle-cta', id: 'shuffle-cta' }, selInfo, go);
   const kindBox = h('div', { class: 'kind-box' }, h('h2', {}, t('kindTitle')), kindSel.el, timeBox);
   const moreBox = h('details', { class: 'more', id: 'shuffle-more' },
     h('summary', {}, t('moreOptions')),
@@ -1394,17 +1441,17 @@ function shufflePanel() {
     linkBox,
     h('div', { class: 'actions' }, saveMixBtn, cancelEditBtn));
   const form = h('div', {},
-    h('h2', { class: 'tool-title' }, t('tabShuffle')),
+    h('h2', { class: 'tool-title' }, t('shuffleTitle')),
     h('p', { class: 'lead' }, t('shuffleLead')),
     h('div', { class: 'shuffle-grid' },
       h('div', { class: 'shuffle-pick' }, sourceBox),
-      h('div', { class: 'shuffle-opts' }, kindBox, h('div', { class: 'dest-wrap' }, h('h2', {}, t('shuffleWhere')), destBox), go, moreBox)));
+      h('div', { class: 'shuffle-opts' }, kindBox, h('div', { class: 'dest-wrap' }, h('h2', {}, t('shuffleWhere')), destBox), ctaBar, moreBox)));
   const rouletteCard = h('button', { class: 'card compact', type: 'button', id: 'card-roulette', onclick: () => S.show('roulette') },
     h('span', { class: 'card-icon' }, icon(...ICONS.roulette)),
     h('span', {}, h('span', { class: 'card-title' }, t('rouletteTitle')), h('span', { class: 'card-sub' }, t('cardRouletteSub'))));
   // Mientras se baraja, el formulario se oculta y queda la pantalla «Barajando…» con los naipes y el paso real.
   const working = h('h2', { class: 'tool-title', id: 'shuffle-working', hidden: true }, t('working'));
-  const showForm = () => { result.hidden = true; working.hidden = true; form.hidden = false; rouletteCard.hidden = false; };
+  const showForm = () => { result.hidden = true; working.hidden = true; form.hidden = false; rouletteCard.hidden = false; explainDestination(); };
   const back = h('button', { class: 'btn', type: 'button', id: 'working-back', hidden: true, onclick: () => { status.clear(); back.hidden = true; showForm(); } }, t('back'));
 
   let last = null;
@@ -1479,6 +1526,14 @@ function shufflePanel() {
   /** Texto grande de la portada: el origen sin el sufijo. */
   const coverTitle = (sel, origin) => origin?.mixName || (origin?.library ? t('allMyMusic')
     : sel.length === 1 ? (sel[0].isLiked ? t('liked') : sel[0].name) : 'Mix');
+
+  /** Nombre de la playlist que se creará: el mismo cálculo para el aviso de «Dónde barajar» y para run(). */
+  function plannedName(sel, minutes, presetKey, origin) {
+    const presetLabel = presetKey ? t(`preset_${presetKey}`) : '';
+    // «Gym 45 min · Shuffl» con un acceso rápido; «Rock · 45 min · Shuffl» si es personalizado.
+    return minutes ? timeName({ minutes, presetLabel, base: coverTitle(sel, origin) })
+      : generatedName({ mixName: origin.mixName, library: origin.library, sources: sel }, nameLabels());
+  }
 
   /** Orden final: Fisher-Yates; con tiempo, barajar y llenar la duración. */
   function arrange(base, minutes) {
@@ -1559,9 +1614,7 @@ function shufflePanel() {
       const { order, truncated, notes: kindNotes } = arrange(base, minutes);
       const source = coverTitle(sel, origin);
       const presetLabel = presetKey ? t(`preset_${presetKey}`) : '';
-      // «Gym 45 min · Shuffl» con un acceso rápido; «Rock · 45 min · Shuffl» si es personalizado.
-      const name = minutes ? timeName({ minutes, presetLabel, base: source })
-        : generatedName({ mixName: origin.mixName, library: origin.library, sources: sel }, nameLabels());
+      const name = plannedName(sel, minutes, presetKey, origin);
       const title = minutes ? (presetLabel ? `${presetLabel} ${t('minutesShort', { n: minutes })}` : `${source} · ${t('minutesShort', { n: minutes })}`) : source;
       const uris = order.map((x) => x.uri);
       const tintUrl = sel.length === 1 && !sel[0].isLiked ? sel[0].image : null;
@@ -1632,7 +1685,10 @@ function shufflePanel() {
   }
 
   syncTime();
-  return h('section', { class: 'panel', id: 'panel-shuffle' }, working, status.el, back, form, result, rouletteCard);
+  const panel = h('section', { class: 'panel', id: 'panel-shuffle' }, working, status.el, back, form, result, rouletteCard);
+  // Al volver a la pestaña, el destino se explica con la biblioteca de ahora (otra baraja puede haber cambiado cuál sustituye).
+  panel.refresh = () => explainDestination();
+  return panel;
 }
 
 

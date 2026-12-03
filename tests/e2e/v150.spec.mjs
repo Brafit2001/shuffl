@@ -28,6 +28,36 @@ test('dónde barajar: a la vista sin abrir «Más opciones», «Crear una playli
   await expect(why(page)).toHaveText('Elige primero la playlist que quieres barajar.');
 });
 
+test('dónde barajar dice el nombre real y a cuál sustituye; la acción se ve sin bajar en el móvil', async ({ page }) => {
+  await login(page);
+  const label = page.locator('#dest-reuse-label');
+  const hint = page.locator('#dest-reuse-hint');
+  await expect(page.locator('#selection-info')).toHaveText('Elige al menos una playlist.');
+  await pick(page, 'shuffle', 'Rock');
+  await expect(label).toHaveText('Crear «Rock · Shuffl»');
+  await expect(hint).toContainText('No sustituye a ninguna');
+  await expect(page.locator('#dest-self-hint')).toContainText('Solo cambia el orden de «Rock»');
+  // La barra de acción, con el resumen y el botón, a la vista encima de las pestañas sin hacer scroll.
+  await expect(page.locator('#selection-info')).toHaveText('1 playlist · 120 canciones');
+  const vh = page.viewportSize().height;
+  const tabs = await page.locator('nav.tabs').boundingBox();
+  const go = await page.locator('#shuffle-go').boundingBox();
+  expect(go.y + go.height).toBeLessThanOrEqual(tabs.y);
+  expect(go.y).toBeGreaterThan(0);
+  expect(go.height).toBeGreaterThanOrEqual(48);
+  expect(tabs.y + tabs.height).toBeLessThanOrEqual(vh + 1);
+  await page.locator('label[for="sh-kind-time"]').click();
+  await expect(page.locator('#shuffle-go')).toHaveText('Barajar 45 min');
+  await expect(label).toHaveText('Crear «Gym 45 min · Shuffl»');
+  await page.locator('label[for="sh-kind-songs"]').click();
+  await page.locator('#shuffle-go').click();
+  await expect(page.locator('#result-meta:visible')).toBeVisible();
+  await idle(page);
+  await back(page, 'shuffle');
+  // Después de barajar, la siguiente sustituye a la que acabas de crear (sin leer otra vez la biblioteca).
+  await expect(hint).toContainText('Sustituye a tu baraja anterior, «Rock · Shuffl»');
+});
+
 test('cada motivo de no poder barajar la original se explica en una línea; con una playlist tuya se puede', async ({ page }) => {
   state.lists.set('pl_collab', { id: 'pl_collab', name: 'Compartida', owner: { id: 'ana', display_name: 'ana' }, collaborative: true, tracks: state.lists.get('pl_chill').tracks.slice(0, 10) });
   await login(page);

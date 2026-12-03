@@ -684,7 +684,24 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
 .slider-head { display: flex; justify-content: space-between; align-items: baseline; font-weight: 600; }
 .slider-head output { font: 700 var(--fs-xl)/1 var(--font-display); color: var(--accent); font-variant-numeric: tabular-nums; }
 #sh-slider { width: 100%; min-height: 44px; accent-color: var(--accent); }
-#selection-info { margin-top: var(--s-3); font-size: var(--fs-s); }
+/* Barra de acción de Barajar: el resumen de lo elegido y el botón, siempre juntos. En el móvil se queda fija encima de las
+   pestañas mientras recorres la lista (sticky dentro de la pantalla: al llegar a su sitio vuelve a su lugar). */
+.shuffle-cta { display: grid; gap: var(--s-2); margin-top: var(--s-5); }
+.shuffle-cta .btn.big { margin-top: 0; }
+#selection-info { margin: 0; font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
+@media (width < 1024px) {
+  html { scroll-padding-bottom: calc(var(--tab-h) + env(safe-area-inset-bottom) + 9rem); }
+  /* Las opciones se integran en la pantalla para que la barra se quede fija mientras se ve la lista. */
+  .shuffle-opts { display: contents; }
+  /* Sin scroll dentro del scroll: la lista crece con la página y la barra no deja de verse. */
+  #panel-shuffle .picker { max-height: none; overflow: visible; }
+  .shuffle-cta {
+    position: sticky; z-index: 4; bottom: calc(var(--tab-h) + env(safe-area-inset-bottom) + var(--s-2));
+    padding: var(--s-3); border: 1px solid var(--border); border-radius: var(--r-3); box-shadow: var(--shadow);
+    background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  }
+  .shuffle-cta .btn.big { min-height: 52px; }
+}
 
 /* ---------- Carga, transiciones ---------- */
 .loader { display: none; flex-direction: column; align-items: center; gap: var(--s-3); margin: var(--s-2) 0 0; }
