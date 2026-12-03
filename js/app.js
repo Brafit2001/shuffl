@@ -24,7 +24,7 @@ import { registerUpdates } from './update.js';
 import { makeCover } from './cover.js';
 import { parseDeepLink, buildDeepLink, withoutDeepLink, LINK_PARAMS } from './links.js';
 import {
-  createShakeDetector, pickIndex, spinSequence, spinDelays, naiveShuffle, fairShuffle, firstSongHistogram, maxDeviation,
+  createShakeDetector, pickIndex, spinSequence, spinDelays, naiveShuffle, fairShuffle, firstSongHistogram,
 } from './random.js';
 import { imageDominantColor, rgbCss } from './color.js';
 import {
@@ -2588,31 +2588,47 @@ const PROOF_RUNS = 10000;
 function proofPanel() {
   const charts = h('div', { class: 'proof-charts' });
   const summary = h('p', { class: 'proof-summary', id: 'proof-summary', role: 'status' });
+  const deviation = h('p', { class: 'proof-deviation', id: 'proof-deviation' });
   const tableBox = h('details', { class: 'more', id: 'proof-table' });
   const pct = (c) => `${((c / PROOF_RUNS) * 100).toLocaleString(getLang(), { maximumFractionDigits: 1 })} %`;
 
-  function chart(id, title, note, counts, scale) {
-    const expected = PROOF_RUNS / PROOF_SONGS;
+  /**
+   * Un gráfico con escala común en porcentaje (`axisMax`, múltiplo de 5): marcas cada 5 %, rejilla tenue y la línea de lo
+   * justo justo en el 10 %. Los rótulos van en su columna, nunca encima de las barras.
+   */
+  function chart(id, title, note, counts, axisMax) {
+    const at = (p) => `${(p / axisMax) * 100}%`;
+    const ticks = Array.from({ length: axisMax / 5 + 1 }, (_, i) => i * 5);
     const bars = counts.map((c, i) => h('div', {
       class: 'bar', tabindex: '0', title: t('proofBarTip', { n: i + 1, p: pct(c) }), 'aria-label': t('proofBarTip', { n: i + 1, p: pct(c) }),
-      style: `--h:${(c / scale) * 100}%;--i:${i}`,
+      style: `--h:${at((c / PROOF_RUNS) * 100)};--i:${i}`,
     }, h('span', { class: 'bar-fill' })));
     return h('figure', { class: 'proof-chart', id },
       h('figcaption', {}, h('strong', {}, title), h('span', { class: 'muted small' }, note),
         h('span', { class: 'ref-key', 'aria-hidden': 'true' }, t('proofFairLine'))),
-      h('div', { class: 'bars', style: `--ref:${(expected / scale) * 100}%` }, bars, h('span', { class: 'ref', 'aria-hidden': 'true' })),
-      h('div', { class: 'bar-labels', 'aria-hidden': 'true' }, counts.map((_, i) => h('span', {}, String(i + 1)))));
+      h('div', { class: 'plot' },
+        h('div', { class: 'axis', 'aria-hidden': 'true' }, ticks.map((v) => h('span', { style: `--at:${at(v)}` }, `${v} %`))),
+        h('div', { class: 'bars' },
+          ticks.slice(1).map((v) => h('span', { class: 'gridline', style: `--at:${at(v)}`, 'aria-hidden': 'true' })),
+          bars,
+          h('span', { class: 'ref', style: `--at:${at(100 / PROOF_SONGS)}`, 'aria-hidden': 'true' })),
+        h('div', { class: 'bar-labels', 'aria-hidden': 'true' }, counts.map((_, i) => h('span', {}, String(i + 1))))));
   }
 
   function simulate() {
     const fair = firstSongHistogram(fairShuffle, PROOF_SONGS, PROOF_RUNS);
     const biased = firstSongHistogram(naiveShuffle, PROOF_SONGS, PROOF_RUNS);
-    const scale = Math.max(...fair, ...biased) * 1.1;
+    const maxPct = (Math.max(...fair, ...biased) / PROOF_RUNS) * 100;
+    const axisMax = Math.max(15, Math.ceil(maxPct / 5) * 5);
     setKids(charts,
-      chart('proof-fair', APP_NAME, t('proofFairNote'), fair, scale),
-      chart('proof-biased', t('proofBiased'), t('proofBiasedNote'), biased, scale));
-    const dev = (c) => `${(maxDeviation(c) * 100).toLocaleString(getLang(), { maximumFractionDigits: 1 })} %`;
-    summary.textContent = t('proofSummary', { fair: dev(fair), biased: dev(biased) });
+      chart('proof-fair', APP_NAME, t('proofFairNote'), fair, axisMax),
+      chart('proof-biased', t('proofBiased'), t('proofBiasedNote'), biased, axisMax));
+    // La desviación en palabras: la canción que más se aleja del 10 % y cuántos puntos.
+    const expected = PROOF_RUNS / PROOF_SONGS;
+    const worst = (c) => c.reduce((w, x) => (Math.abs(x - expected) > Math.abs(w - expected) ? x : w), c[0]);
+    const points = (c) => (Math.abs(c - expected) / PROOF_RUNS * 100).toLocaleString(getLang(), { maximumFractionDigits: 1 });
+    summary.textContent = t('proofSummary', { fair: pct(worst(fair)), biased: pct(worst(biased)) });
+    deviation.textContent = t('proofDeviation', { fpp: points(worst(fair)), bpp: points(worst(biased)), n: fmt(PROOF_RUNS) });
     setKids(tableBox, h('summary', {}, t('proofTable')),
       h('table', {},
         h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, t('proofSong')), h('th', { scope: 'col' }, APP_NAME), h('th', { scope: 'col' }, t('proofBiased')))),
@@ -2629,7 +2645,7 @@ function proofPanel() {
     backBar(), h('h2', { class: 'tool-title' }, t('proofTitle')),
     h('p', { id: 'proof-why' }, t('proofWhy'), ' ', h('a', { href: SPOTIFY_SHUFFLE_NEWS, target: '_blank', rel: 'noopener noreferrer', id: 'proof-source' }, t('proofSource'))),
     h('p', { class: 'lead' }, t('proofLead', { n: fmt(PROOF_RUNS), songs: PROOF_SONGS })),
-    charts, summary,
+    charts, summary, deviation,
     h('button', { class: 'btn', type: 'button', id: 'proof-again', onclick: () => simulate() }, t('proofAgain')),
     tableBox,
     h('p', { class: 'muted small' }, t('proofExplain')));
@@ -2960,9 +2976,31 @@ function discoverGenPanel(kind) {
     });
   }
 
-  function showEmpty(title, text) {
+  /**
+   * Salidas con nombre cuando la búsqueda no da más: ampliar los días (Novedades, si se puede) o volver al formulario a
+   * elegir otros artistas de partida. Ampliar hace lo mismo que el botón principal con más días; sin artistas de los
+   * que tirar no sirve, así que no sale.
+   */
+  function nextSteps({ canWiden = true } = {}) {
+    const wider = isNew && canWiden ? RELEASE_DAYS.find((d) => d > Number(days.value)) : null;
+    return h('div', { class: 'notice-actions empty-actions' },
+      wider ? h('button', { class: 'btn', type: 'button', id: `${kind}-wider`, onclick: () => {
+        days.set(String(wider));
+        setItem(KEYS.discoverDays, wider);
+        run();
+      } }, t('newWiderBtn', { n: wider })) : null,
+      h('button', { class: 'btn', type: 'button', id: `${kind}-change-seed`, onclick: () => {
+        result.hidden = true;
+        empty.hidden = true;
+        form.hidden = false;
+        status.clear();
+        styleSel.el.querySelector('input:checked')?.focus();
+      } }, t('changeSeedBtn')));
+  }
+
+  function showEmpty(title, text, opts) {
     status.clear();
-    setKids(empty, emptyArt(), h('p', { class: 'empty-title' }, title), h('p', { class: 'muted' }, text));
+    setKids(empty, emptyArt(), h('p', { class: 'empty-title' }, title), h('p', { class: 'muted' }, text), nextSteps(opts));
     empty.hidden = false;
   }
 
@@ -3004,7 +3042,7 @@ function discoverGenPanel(kind) {
       }
       if (!quota && !st.artists.length && !st.pool.length) {
         const key = s === 'playlist' ? 'seedNoArtists' : s === 'genre' ? 'genreNoArtists' : 'newNoArtists';
-        showEmpty(t('noArtistsTitle'), t(key));
+        showEmpty(t('noArtistsTitle'), t(key), { canWiden: false });
         return;
       }
       const got = await gather({ fetch: !quota });
@@ -3036,7 +3074,11 @@ function discoverGenPanel(kind) {
       const { taken, quota } = await gather();
       if (!taken.length) {
         if (quota) throw new ApiError(429, 'QUOTA_EXCEEDED', { error: { reason: 'QUOTA_EXCEEDED' } });
-        status.say(t(st.next >= st.artists.length ? 'noMoreFound' : 'noMoreYet'));
+        if (st.next < st.artists.length) { status.say(t('noMoreYet')); return; }
+        status.say(t('noMoreFound'));
+        // Debajo del aviso, qué se puede hacer ahora, con nombre.
+        result.querySelector('.empty-actions')?.remove();
+        result.querySelector('.result-head')?.append(nextSteps());
         return;
       }
       await result.flushPending?.();
@@ -3132,7 +3174,7 @@ function summaryPanel() {
   const empty = h('div', { class: 'empty', id: 'summary-empty', hidden: true, role: 'status' });
   const go = h('button', { class: 'btn primary big', type: 'button', id: 'summary-go', onclick: () => run() }, t('summaryBtn'));
   let topTracks = [];
-  let previewUrl = null;
+  let previewUrls = [];
 
 
   function run() {
@@ -3162,15 +3204,29 @@ function summaryPanel() {
         .catch((e) => { throw e?.message === 'spotifyLogo' ? new UserError(t('summaryNoLogo'), 'summaryNoLogo') : e; });
       status.clear();
       const stamp = new Date().toISOString().slice(0, 10);
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
-      previewUrl = URL.createObjectURL(story.blob);
-      const preview = h('img', { class: 'summary-preview', id: 'summary-preview', src: previewUrl, alt: t('summaryAlt', { range: data.range }), width: '270', height: '480' });
+      previewUrls.forEach((u) => URL.revokeObjectURL(u));
+      const urls = { story: URL.createObjectURL(story.blob), square: URL.createObjectURL(square.blob) };
+      previewUrls = Object.values(urls);
+      const preview = h('img', { class: 'summary-preview', id: 'summary-preview', src: urls.story, alt: t('summaryAlt', { range: data.range }), width: '270', height: '480' });
+      // Ya creado: el principal es Compartir, con el formato elegido y la vista previa de ese formato; crear pasa a
+      // «Actualizar resumen», secundario.
+      const files = {
+        story: () => saveFile(story.blob, `shuffl-resumen-${stamp}.png`, status),
+        square: () => saveFile(square.blob, `shuffl-resumen-cuadrado-${stamp}.png`, status),
+      };
+      const format = segmented('summary-format', t('summaryFormat'), [['story', t('summaryStory')], ['square', t('summarySquare')]], (v) => {
+        preview.src = urls[v];
+        preview.setAttribute('width', v === 'square' ? '340' : '270');
+        preview.setAttribute('height', v === 'square' ? '340' : '480');
+      });
+      go.className = 'btn big';
+      go.textContent = t('summaryUpdate');
       setKids(out,
         story.missingImages ? h('p', { class: 'note' }, t('summaryNoImages')) : null,
+        h('div', { class: 'summary-share', id: 'summary-share-box' },
+          h('p', { class: 'field-label' }, t('summaryFormat')), format.el,
+          h('button', { class: 'btn primary big', type: 'button', id: 'summary-share', onclick: () => files[format.value]() }, t('summaryShare'))),
         preview,
-        h('div', { class: 'actions' },
-          h('button', { class: 'btn primary', type: 'button', id: 'summary-share-story', onclick: () => saveFile(story.blob, `shuffl-resumen-${stamp}.png`, status) }, t('summaryShareStory')),
-          h('button', { class: 'btn', type: 'button', id: 'summary-share-square', onclick: () => saveFile(square.blob, `shuffl-resumen-cuadrado-${stamp}.png`, status) }, t('summaryShareSquare'))),
         h('h2', {}, t('summaryArtists')), h('ol', { class: 'tracks summary-list', id: 'summary-artists' }, artists.map((a, i) => trackRow({ name: a.name ?? '', sub: '', thumb: pickThumb(a.images) }, i))),
         h('h2', {}, t('summaryTracks')), h('ol', { class: 'tracks summary-list', id: 'summary-tracks' }, topTracks.slice(0, 5).map((tr, i) => trackRow(tr, i))),
         spotifyAttribution(),
@@ -3200,7 +3256,7 @@ function summaryPanel() {
 
   return h('section', { class: 'panel', id: 'panel-summary', hidden: true },
     backBar(), h('h2', { class: 'tool-title' }, t('summaryTitle')), h('p', { class: 'lead' }, t('summaryLead')),
-    range.el, go, empty, out, status.el);
+    range.el, go, status.el, empty, out);
 }
 
 const pickImage = (images) => {
@@ -3250,23 +3306,36 @@ function discoverPanel() {
     h('p', { class: 'muted small' }, t('discoverNote')));
 }
 
+/** Miniatura decorativa de la prueba: diez barras casi iguales, como las de Shuffl en «¿Es aleatorio de verdad?». */
+function proofMini() {
+  const heights = [92, 100, 96, 88, 98, 94, 100, 90, 97, 95];
+  return h('span', { class: 'proof-mini', 'aria-hidden': 'true' }, heights.map((v) => h('span', { style: `--v:${v}%` })));
+}
+
+/**
+ * Más (v1.6): tres grupos ordenados por uso. Primero lo que distingue a Shuffl (la prueba de que es aleatorio de
+ * verdad, destacada), después las herramientas para tus playlists y al final la cuenta y la app.
+ */
 function morePanel() {
+  const proof = navCard('proof', t('proofTitle'), t('cardProofSub'), 'feature');
+  proof.append(proofMini());
   return h('section', { class: 'panel', id: 'panel-more', hidden: true },
     h('h2', { class: 'tool-title' }, t('tabMore')),
+    h('h2', {}, t('moreWhy')),
+    h('div', { class: 'cards' }, proof),
     h('h2', {}, t('moreTools')),
     h('div', { class: 'cards' },
       navCard('sort', t('tabSort'), t('cardSortSub')),
       navCard('dups', t('tabDups'), t('cardDupsSub')),
-      navCard('backup', t('tabBackup'), t('cardBackupSub')),
+      navCard('split', t('splitTitle'), t('cardSplitSub')),
       navCard('snap', t('snapTitle'), t('cardSnapSub')),
       navCard('orphans', t('orphansTitle'), t('cardOrphansSub')),
-      navCard('split', t('splitTitle'), t('cardSplitSub'))),
-    h('h2', {}, APP_NAME),
+      navCard('backup', t('tabBackup'), t('cardBackupSub'))),
+    h('h2', {}, t('moreAccount')),
     h('div', { class: 'cards' },
       navCard('pin', t('pinTitle'), t('cardPinSub')),
-      navCard('proof', t('proofTitle'), t('cardProofSub')),
-      navCard('diag', t('diagTitle2'), t('cardDiagSub')),
-      navCard('settings', t('settings'), t('cardSettingsSub'))));
+      navCard('settings', t('settings'), t('cardSettingsSub')),
+      navCard('diag', t('diagTitle2'), t('cardDiagSub'))));
 }
 
 /** «hoy, 18:30», «ayer, 09:10» o «12 nov, 18:30». */

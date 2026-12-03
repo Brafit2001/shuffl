@@ -33,6 +33,24 @@ test('«¿Es aleatorio de verdad?»: Shuffl sale plano, el sesgado no, con tabla
   expect(spread(await heights(page, 'proof-fair'))).toBeLessThan(0.1);
   expect(spread(await heights(page, 'proof-biased'))).toBeGreaterThan(0.15);
   await expect(page.locator('#proof-summary')).toContainText('con Shuffl');
+  await expect(page.locator('#proof-deviation')).toContainText(/Con Shuffl son [\d,]+ puntos de diferencia con el 10 %/);
+  // Escala común: las mismas marcas cada 5 % en los dos, la línea de lo justo centrada en el 10 % y los rótulos
+  // en su columna, sin pisar las barras.
+  const axis = (id) => page.locator(`#${id} .axis span`).allTextContents();
+  expect((await axis('proof-fair')).slice(0, 4)).toEqual(['0 %', '5 %', '10 %', '15 %']);
+  expect(await axis('proof-biased')).toEqual(await axis('proof-fair'));
+  for (const id of ['proof-fair', 'proof-biased']) {
+    const geo = await page.locator(`#${id}`).evaluate((fig) => {
+      const mid = (r) => r.top + r.height / 2;
+      const ten = [...fig.querySelectorAll('.axis span')].find((s) => s.textContent === '10 %').getBoundingClientRect();
+      const ref = fig.querySelector('.ref').getBoundingClientRect();
+      const bars = fig.querySelector('.bars').getBoundingClientRect();
+      const labelsRight = Math.max(...[...fig.querySelectorAll('.axis span')].map((s) => s.getBoundingClientRect().right));
+      return { gap: Math.abs(mid(ten) - mid(ref)), overlap: labelsRight - bars.left };
+    });
+    expect(geo.gap).toBeLessThanOrEqual(1);
+    expect(geo.overlap).toBeLessThanOrEqual(0);
+  }
   await expect(page.locator('#proof-fair .bar').first()).toHaveAttribute('title', /^Canción 1: suena primero el \d+(,\d)? % de las veces$/);
   await page.locator('#proof-table summary').click();
   await expect(page.locator('#proof-table tbody tr')).toHaveCount(10);

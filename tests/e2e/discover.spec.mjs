@@ -116,6 +116,31 @@ test('Novedades sin artistas: estado vacío que dice qué hacer', async ({ page 
   await page.locator('#new-go').click();
   await expect(page.locator('#new-empty')).toContainText('No hay artistas de los que tirar');
   expect(byName('Novedades · Shuffl')).toHaveLength(0);
+  // Sin artistas, más días no sirve: la salida es elegir otros de partida, que vuelve al formulario.
+  await expect(page.locator('#new-wider')).toHaveCount(0);
+  await page.locator('#new-change-seed').click();
+  await expect(page.locator('#new-empty')).toBeHidden();
+  await expect(page.locator('#new-go')).toBeVisible();
+  await expect(page.locator('#new-style input:focus')).toHaveCount(1);
+});
+
+test('Novedades sin nada en 30 días: salidas con nombre, y «Buscar en los últimos 90 días» las encuentra', async ({ page }) => {
+  for (const k of Object.keys(state.releases)) delete state.releases[k];
+  seedReleases(3, { offset: 60 });
+  await login(page);
+  await openPanel(page, 'new');
+  await page.locator('#new-go').click();
+  await expect(page.locator('#new-empty')).toContainText('Nada nuevo en 30 días');
+  await expect(page.locator('#new-empty')).not.toContainText('otra base');
+  await expect(page.locator('#new-change-seed')).toHaveText('Elegir otros artistas de partida');
+  await expect(page.locator('#new-wider')).toHaveText('Buscar en los últimos 90 días');
+  expect(byName('Novedades · Shuffl')).toHaveLength(0);
+  await page.locator('#new-wider').click();
+  await expect(resultMeta(page)).toContainText(/\d+ canciones/);
+  await expect(page.locator('#new-days-90')).toBeChecked();
+  const [list] = byName('Novedades · Shuffl');
+  expect(list.tracks.length).toBeGreaterThan(0);
+  expect(list.tracks.every((tr) => tr.album.id.startsWith('rel_art'))).toBe(true);
 });
 
 test('Descubre: canciones de los álbumes que escuchas, sin las que ya tienes ni las escuchadas', async ({ page }) => {
@@ -168,8 +193,18 @@ test('Tu resumen: tarjeta vertical y cuadrada, logo de Spotify y «Mi top · Shu
   await expect(page.locator('#summary-preview')).toBeVisible();
   expect(await page.locator('#summary-preview').evaluate((img) => [img.naturalWidth, img.naturalHeight])).toEqual([1080, 1920]);
   await expect(page.locator('#summary-out .spotify-attrib')).toBeVisible();
+  // Ya creado, el principal es Compartir y crear pasa a «Actualizar resumen», secundario.
+  await expect(page.locator('#summary-go')).toHaveText('Actualizar resumen');
+  await expect(page.locator('#summary-go')).not.toHaveClass(/primary/);
+  await expect(page.locator('#panel-summary .btn.primary:visible')).toHaveCount(1);
+  await expect(page.locator('#summary-share')).toHaveText('Compartir');
   await shot(page, 'docs/capturas/26-tu-resumen.png');
-  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#summary-share-square').click()]);
+  const [story] = await Promise.all([page.waitForEvent('download'), page.locator('#summary-share').click()]);
+  expect(story.suggestedFilename()).toMatch(/^shuffl-resumen-\d{4}-\d{2}-\d{2}\.png$/);
+  // Imagen cuadrada: la vista previa cambia de formato y se comparte la cuadrada.
+  await page.locator('label[for="summary-format-square"]').click();
+  await expect.poll(() => page.locator('#summary-preview').evaluate((img) => [img.naturalWidth, img.naturalHeight])).toEqual([1080, 1080]);
+  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#summary-share').click()]);
   expect(download.suggestedFilename()).toMatch(/^shuffl-resumen-cuadrado-\d{4}-\d{2}-\d{2}\.png$/);
   await page.locator('#summary-playlist').click();
   await idle(page);

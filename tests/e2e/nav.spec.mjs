@@ -26,6 +26,24 @@ test('4 pestañas, Inicio sin historial con «Empezar» y «volver» a la pesta�
   await shot(page, 'docs/capturas/22-mas.png');
 });
 
+test('Más en tres grupos por uso, con la prueba destacada, y Descubrir dice qué crea cada opción', async ({ page }) => {
+  await login(page);
+  await page.locator('#tab-more').click();
+  const more = page.locator('#panel-more');
+  await expect(more.locator('h2:not(.tool-title)')).toHaveText(['Por qué Shuffl', 'Herramientas', 'Cuenta y app']);
+  const ids = await more.locator('.cards').evaluateAll((groups) => groups.map((g) => [...g.querySelectorAll('.card')].map((c) => c.id)));
+  expect(ids).toEqual([
+    ['card-proof'],
+    ['card-sort', 'card-dups', 'card-split', 'card-snap', 'card-orphans', 'card-backup'],
+    ['card-pin', 'card-settings', 'card-diag'],
+  ]);
+  await expect(page.locator('#card-proof')).toHaveClass(/feature/);
+  await expect(page.locator('#card-proof .proof-mini span')).toHaveCount(10);
+  await page.locator('#tab-discover').click();
+  for (const key of ['new', 'explore', 'forgotten']) await expect(page.locator(`#card-${key} .card-sub`)).toContainText('Crea una playlist');
+  await expect(page.locator('#card-summary .card-sub')).toContainText('Crea una tarjeta');
+});
+
 test('el cambio de pestaña es inmediato, sin View Transitions ni saltos de layout (CLS ≈ 0)', async ({ page }) => {
   await login(page);
   const result = await page.evaluate(async () => {
