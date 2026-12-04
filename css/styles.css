@@ -41,8 +41,9 @@
   --cover-line: rgba(255, 255, 255, .08);
   --shadow: 0 8px 24px rgba(11, 11, 11, .5);
   --tint: var(--bg);
-  /* En oscuro, la pantalla de resultado no se tiñe de la carátula (salía un lavado marrón): fondo liso. */
-  --tint-mix: 0%;
+  /* Cuánto color de la carátula lleva el degradado del resultado. Con el peor color (el más claro en oscuro, el más
+     oscuro en claro), el texto secundario y los enlaces siguen por encima de 4,5:1: 20 % en oscuro y 10 % en claro. */
+  --tint-mix: 20%;
   /* Papeles (oscuro). */
   --link: var(--text);
   --link-line: var(--accent);
@@ -99,7 +100,7 @@
   --border: #dddfd5; --control: #6b7062; --text: #141510; --muted: #575b50; --accent: #3d6b00; --on-accent: #ffffff;
   --lime: #c6ff3d; --lime-hover: #d4ff6d; --lime-press: #afdf36; --on-lime: #0b0b0b;
   --danger: #b42318; --focus: #3d6b00; --cover-line: rgba(11, 11, 11, .2);
-  --shadow: 0 8px 24px rgba(11, 11, 11, .12); --tint-mix: 14%;
+  --shadow: 0 8px 24px rgba(11, 11, 11, .12); --tint-mix: 10%;
   /* Papeles (claro): enlaces en verde oscuro; lo que flota, blanco; el botón lima, con contorno --control. */
   --link: var(--accent); --link-line: var(--accent);
   --float: var(--surface); --float-hover: var(--hover); --foot: var(--bg); --primary-line: var(--control); --veil: rgba(11, 11, 11, .4);
@@ -112,7 +113,7 @@
     --border: #dddfd5; --control: #6b7062; --text: #141510; --muted: #575b50; --accent: #3d6b00; --on-accent: #ffffff;
     --lime: #c6ff3d; --lime-hover: #d4ff6d; --lime-press: #afdf36; --on-lime: #0b0b0b;
     --danger: #b42318; --focus: #3d6b00; --cover-line: rgba(11, 11, 11, .2);
-    --shadow: 0 8px 24px rgba(11, 11, 11, .12); --tint-mix: 14%;
+    --shadow: 0 8px 24px rgba(11, 11, 11, .12); --tint-mix: 10%;
     /* Papeles (claro): enlaces en verde oscuro; lo que flota, blanco; el botón lima, con contorno --control. */
     --link: var(--accent); --link-line: var(--accent);
     --float: var(--surface); --float-hover: var(--hover); --foot: var(--bg); --primary-line: var(--control); --veil: rgba(11, 11, 11, .4);
@@ -128,7 +129,7 @@
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; transition: --tint .6s ease; background: var(--bg); }
 /* Fondo liso e igual en todas las pestañas. Solo la pantalla de resultado se tiñe del color de su música (la carátula
-   de la playlist), como un halo suave arriba. */
+   de la playlist): la cabecera fija lleva el tinte entero y debajo se funde con el fondo, como en una playlist. */
 body {
   margin: 0; color: var(--text); min-height: 100vh;
   background: var(--bg);
@@ -137,8 +138,11 @@ body {
   padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
 }
 body:has(.panel:not([hidden]) .result:not([hidden])) {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--tint) var(--tint-mix), var(--bg)) 0, var(--bg) 320px) no-repeat, var(--bg);
+  --tinted: color-mix(in srgb, var(--tint) var(--tint-mix), var(--bg));
+  background: linear-gradient(180deg, var(--tinted) var(--top-h), var(--bg) 30rem) no-repeat, var(--bg);
 }
+body:has(.panel:not([hidden]) .result:not([hidden])) .top::before,
+body:has(.panel:not([hidden]) .result:not([hidden])) .top.has-demo .demo-strip { background: var(--tinted); }
 body.busy button, body.busy a.btn, body.busy input, body.busy select { pointer-events: none; opacity: .6; }
 body.busy .update-banner button { pointer-events: auto; opacity: 1; }
 /* Las hojas que se abren durante una tarea (confirmar la limpieza de copias) tienen que poder usarse. */
@@ -476,6 +480,11 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
 .seg input:checked + span > .sel-mark { display: inline-grid; }
 .seg input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
 @media (hover: hover) { .seg input:not(:checked):hover + span { background: var(--hover); } }
+/* Chips de filtro (Barajar, Novedades, Descubre, Olvidadas): a su ancho y en fila, 36 px a la vista con 44 de zona táctil. */
+.segmented.filters { display: flex; flex-wrap: wrap; gap: 0 var(--s-2); margin: var(--s-2) 0 0; }
+.filters .seg { padding-block: 4px; }
+.filters .seg > span { min-height: 36px; padding: 0 var(--s-4); white-space: nowrap; }
+.filters .seg input:checked + span { padding-left: var(--s-3); }
 
 .chips { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 .chip {
@@ -712,7 +721,6 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
 /* ---------- Estado, avisos y hojas ---------- */
 .status { margin-top: var(--s-4); min-height: 1.5rem; }
 .live { color: var(--muted); margin: 0; }
-progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: var(--s-2); }
 .error { color: var(--danger); font-weight: 600; }
 .error[hidden], progress[hidden] { display: none; }
 .note { color: var(--muted); }
@@ -755,6 +763,22 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
   background: var(--float); border-radius: var(--r-4) var(--r-4) 0 0; box-shadow: var(--shadow);
 }
 .sheet h2 { margin-top: 0; }
+/* Asa (decorativa) arriba de las hojas del móvil, como en las de un reproductor. */
+@media (width < 1024px) {
+  .sheet::before { content: ""; flex: none; align-self: center; width: 36px; height: 4px; margin: calc(-1 * var(--s-3)) 0 var(--s-2); border-radius: var(--r-pill); background: var(--control); }
+}
+/* Filas de una hoja (elegir dispositivo): 56 px, icono a la izquierda, nombre y dato debajo, sin divisores. */
+.sheet-rows { display: grid; margin: 0 calc(-1 * var(--s-2)) var(--s-2); }
+.sheet-row {
+  display: flex; align-items: center; gap: var(--s-3); min-height: 56px; padding: var(--s-2); border: 0; border-radius: var(--r-row);
+  background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer;
+}
+.sheet-row svg { flex: none; color: var(--muted); }
+.sheet-row-text { display: flex; flex-direction: column; min-width: 0; }
+.sheet-row-name { font-weight: 600; overflow-wrap: anywhere; }
+.sheet-row-sub { font-size: var(--fs-s); color: var(--muted); }
+.sheet-row:focus-visible { outline-offset: -2px; }
+@media (hover: hover) { .sheet-row:hover { background: var(--float-hover); } }
 .sheet .actions { margin-top: var(--s-3); }
 .sheet-title { font: 700 var(--fs-xl)/1.27 var(--font); color: var(--text); }
 .clean-list { margin: 0; padding-left: 1.2rem; }
@@ -910,7 +934,7 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
 .mix-row .mix-main:focus-visible { outline: none; }
 .mix-row:has(.mix-main:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
 .mix-menu {
-  min-width: 13rem; padding: var(--s-1); color: var(--text);
+  min-width: 13rem; padding: var(--s-1); color: var(--text); border: 0;
   background: var(--float); border-radius: var(--r-2); box-shadow: var(--shadow);
 }
 .mix-menu hr { margin: var(--s-1) var(--s-2); border: 0; border-top: 1px solid var(--float-hover); }
@@ -1088,28 +1112,45 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
   100% { opacity: 0; transform: translateY(160px) rotate(var(--r)); }
 }
 .result-side > .back-link { margin-top: var(--s-3); }
-.result-head { padding: var(--s-1) 0 var(--s-2); }
+.result-head { padding: var(--s-4) 0 var(--s-2); }
 .result-head .result-title:focus { outline: none; }
 .result-head .result-title:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: var(--r-1); }
-.result-kicker { margin: var(--s-4) 0 0; font: 600 var(--fs-s)/1.4 var(--font); color: var(--muted); font-variant-numeric: tabular-nums; }
-.result-kicker::before { content: "✓ "; color: var(--accent); }
-.result-head .result-title { margin: var(--s-1) 0 var(--s-1); overflow-wrap: anywhere; }
-.result-meta { margin: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
-/* La acción principal a todo el ancho y en una línea («Reproducir ahora»; en la demo, «Simular reproducción»). */
-.result-main { display: grid; margin-top: var(--s-4); }
-.result-main .btn { min-width: 0; margin: 0; min-height: 52px; text-wrap: balance; }
-.result-main .btn svg { width: 20px; height: 20px; }
-/* Acciones secundarias: una fila de botones iguales (icono y texto, 48 px). Lo que no cabe, en «Más acciones». Ninguna
-   etiqueta se corta: cada botón mide al menos lo que su texto (min-width: fit-content) y, si juntos no caben, el que
-   sobra baja a su propia fila a todo el ancho. Solo en una pantalla más estrecha que la etiqueta, esta va en dos líneas. */
-.result-tools { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-2); }
-.result-tools > .btn {
-  flex: 1 1 0; width: auto; min-width: fit-content; min-height: 48px; margin: 0; padding: var(--s-2) var(--s-3); gap: var(--s-2);
-  font: 700 var(--fs-s)/1.2 var(--font); text-wrap: balance;
+/* Como la cabecera de una playlist: la carátula entera a la izquierda y, a su lado, el nombre grande y los datos. Si no
+   caben juntos (320 px, la columna del escritorio), el nombre baja debajo de la carátula. */
+.result-hero { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s-4); }
+.result-cover {
+  position: relative; flex: none; width: 128px; aspect-ratio: 1; border-radius: var(--r-1); overflow: hidden;
+  background: var(--surface-2); color: var(--muted); display: grid; place-items: center; box-shadow: var(--shadow);
 }
-.result-tools > .btn svg { width: 20px; height: 20px; }
-.result-tools > .more-actions[aria-expanded="true"] { background: var(--hover); border-color: var(--text); }
+.result-cover .cover-note { font-size: 2.5rem; }
+.result-cover > img, .result-mosaic { position: absolute; inset: 0; width: 100%; height: 100%; }
+.result-cover img { object-fit: contain; background: var(--surface-2); }
+.result-mosaic { display: grid; grid-template-columns: 1fr 1fr; }
+.result-mosaic img { width: 100%; height: 100%; min-width: 0; }
+.result-cover::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--cover-line); pointer-events: none; }
+.result-heading { flex: 1 1 12rem; min-width: 0; }
+.result-head .result-title { margin: 0 0 var(--s-1); font-size: 1.5rem; overflow-wrap: anywhere; }
+.result-meta { margin: 0; font-size: var(--fs-s); color: var(--muted); font-variant-numeric: tabular-nums; }
+/* Barra de acciones: iconos de 24 px sin caja (zona de 44 px) a la izquierda y reproducir, un círculo lima de 56 px, a la
+   derecha. El nombre de cada icono va en su title y para el lector; «Terminar» (editar, pulsado) lleva su texto a la vista. */
+.result-actions { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); margin-top: var(--s-4); }
+.result-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1); min-width: 0; margin-left: -10px; }
+.result-tools > .btn {
+  position: relative; width: 44px; min-height: 44px; padding: 0; border-color: transparent; color: var(--muted); background: transparent;
+}
+.result-tools > .btn svg { width: 24px; height: 24px; }
+.result-tools > .btn > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .result-tools > .more-actions svg { stroke-width: 3; }
+.result-tools > .more-actions[aria-expanded="true"] { color: var(--text); }
+@media (hover: hover) { .result-tools > .btn:not([aria-pressed="true"]):hover:not(:disabled) { color: var(--text); border-color: transparent; background: transparent; } }
+.result-tools > .edit-toggle[aria-pressed="true"] { width: auto; padding: 0 var(--s-4) 0 var(--s-3); margin-left: 10px; font-size: var(--fs-s); }
+.result-tools > .edit-toggle[aria-pressed="true"] svg { width: 20px; height: 20px; }
+.result-tools > .edit-toggle[aria-pressed="true"] > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+.btn.primary.play-btn { flex: none; width: 56px; min-height: 56px; height: 56px; padding: 0; border-radius: 50%; }
+.play-btn svg { width: 24px; height: 24px; fill: currentColor; stroke: none; translate: 1px 0; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .play-btn:hover:not(:disabled) { scale: 1.04; } }
+/* La acción propia con texto (Novedades: «Añadir más canciones»), una píldora bajo la barra. */
+.result-head .find-more { width: auto; margin: var(--s-3) 0 0; }
 /* Demo: una línea discreta bajo el nombre; «Conectar mi Spotify» ya está en la cabecera. */
 .demo-note { margin: var(--s-1) 0 0; font-size: var(--fs-s); color: var(--muted); }
 /* Aviso breve abajo, encima de las pestañas y de las barras fijas: no empuja la lista. */
@@ -1132,16 +1173,18 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
 .note-action p { margin: 0; }
 .note-action .btn { margin: var(--s-1) 0 0 calc(-1 * var(--s-3)); }
 
-/* Cabecera de la lista: «Canciones» y, si se puede editar, «Editar canciones» a la vista. */
-.list-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin-top: var(--s-5); min-height: 44px; }
-.list-title { margin: 0; font: 700 var(--fs-xl)/1.27 var(--font); color: var(--text); }
+/* Cabecera de la lista: en el móvil, solo el título «Canciones» para el lector (la lista sigue a las acciones, como en
+   una playlist); en ancho, la fila de columnas (#, título y reloj) con un divisor, alineada con las canciones. */
+.list-head { position: relative; margin-top: var(--s-3); }
+.list-head > :not(.list-title) { display: none; }
+.list-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }
 /* «Terminar» (el mismo botón, pulsado) se ve como un botón, no como un enlace: borde, sin subrayado, en todos los tamaños. */
 .btn.edit-toggle[aria-pressed="true"] { color: var(--text); background: var(--hover); border-color: var(--control); }
 .btn.edit-toggle[aria-pressed="true"] > span { text-decoration: none; }
 @media (hover: hover) { .btn.edit-toggle[aria-pressed="true"]:hover:not(:disabled) { border-color: var(--text); } }
-/* «Editar canciones», la misma entrada con ratón y con el dedo: fuera del modo, qué hace; dentro, cómo se quita. */
-.edit-hint, .editing-hint { margin: var(--s-2) 0 0; }
-.result.is-editing .edit-hint, .result:not(.is-editing) .editing-hint { display: none; }
+/* Dentro de «Editar canciones», cómo se quita (con el dedo o con el ratón). */
+.editing-hint { margin: var(--s-2) 0 0; }
+.result:not(.is-editing) .editing-hint { display: none; }
 @media (pointer: coarse) { .hint-mouse { display: none; } }
 @media not (pointer: coarse) { .hint-touch { display: none; } }
 #list-status { margin-top: var(--s-2); }
@@ -1163,8 +1206,10 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
   .edit-dock .btn.small { padding-inline: var(--s-3); }
   /* Deshacer ya está en la barra fija: el aviso flotante de la lista sobra mientras se edita. */
   .result.is-editing .removed-bar { display: none; }
-  /* Con la barra, el aviso de la cabecera de la lista sobra: «Terminar» está abajo. */
-  .result.is-editing .list-head .edit-toggle[aria-pressed="true"] { visibility: hidden; }
+  /* Con la barra, «Terminar» ya está abajo, a mano: arriba, el lápiz queda como un icono marcado (✓ en --accent). */
+  .result-tools > .edit-toggle[aria-pressed="true"] { width: 44px; padding: 0; margin-left: 0; border-color: transparent; background: transparent; color: var(--accent); }
+  .result-tools > .edit-toggle[aria-pressed="true"] svg { width: 24px; height: 24px; }
+  .result-tools > .edit-toggle[aria-pressed="true"] > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 /* Listas largas: lo que queda por debajo de las primeras filas no se dibuja hasta acercarse (sin saltos de scroll). */
 .tracks .track:nth-child(n + 13) { content-visibility: auto; contain-intrinsic-size: auto none auto 64px; }
@@ -1193,9 +1238,12 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
 .result .tracks { counter-reset: track; }
 .result .tracks .track { counter-increment: track; }
 .result .tracks .track::before {
-  content: counter(track, decimal-leading-zero); content: counter(track, decimal-leading-zero) / "";
-  flex: none; min-width: 2.25ch; font: 400 var(--fs-m)/1 var(--font); color: var(--muted); text-align: right; font-variant-numeric: tabular-nums;
+  content: counter(track); content: counter(track) / "";
+  flex: none; min-width: 1.75rem; font: 400 var(--fs-m)/1 var(--font); color: var(--muted); text-align: center; font-variant-numeric: tabular-nums;
 }
+/* Como en un reproductor: el título en peso normal (el número y la carátula ya marcan la fila), el artista en --muted. */
+.result .track { gap: var(--s-3); padding: var(--s-2) var(--s-2) var(--s-2) var(--s-1); }
+.result .track-name { font-weight: 400; }
 .result .tracks .track.gone { counter-increment: none; }
 
 /* Carátulas: hueco fijo de 48 px con ♪ de fondo (nada salta al cargar); la imagen, entera y encima del hueco. */
@@ -1217,7 +1265,7 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
 }
 .track-remove::before {
   content: ""; position: absolute; inset: 6px; z-index: -1; border-radius: inherit;
-  background: transparent; transition: background-color .15s, scale .1s;
+  background: var(--surface-2); transition: background-color .15s, scale .1s;
 }
 .track-remove:active { color: var(--danger); }
 .track-remove:active::before { background: color-mix(in srgb, var(--danger) 22%, var(--surface)); scale: .9; }
@@ -1236,23 +1284,24 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
    Arriba el modo (toda la playlist o por tiempo); después la biblioteca, compacta («Ver todas (N)», sin scroll propio)
    y con «Elige por mí» junto al buscador; y la barra de acción con lo elegido, el destino en una línea y el botón. */
 .kind-box { margin-top: var(--s-2); }
-.kind-box h2 { margin-top: var(--s-5); }
+.kind-box h2 { margin-top: var(--s-4); }
+#panel-shuffle .shuffle-form > .tool-title { margin-top: var(--s-4); }
 /* «¿Cuánto?» y, por tiempo, la tolerancia («Duración aproximada, ±2 min.») en la misma línea. */
-.kind-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--s-3); margin-top: var(--s-5); margin-bottom: var(--s-3); }
+.kind-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--s-3); margin-top: var(--s-4); margin-bottom: 0; }
 .kind-head h2 { margin: 0; }
 .kind-head .time-hint { margin: 0; }
 /* «Origen», lo elegido («3 elegidas ›», que despliega la lista con sus ×) y «Toda mi biblioteca», en una sola línea. */
-.source-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s-2); margin: var(--s-5) 0 var(--s-2); }
+.source-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin: var(--s-4) 0 var(--s-2); }
 .source-head h2 { margin: 0 auto 0 0; }
-.source-head h2:has(+ .picked-toggle:not([hidden])) { margin-right: 0; }
-.source-head .picked-toggle { margin-right: auto; }
-.source-head #select-library { padding-inline: var(--s-2); margin-right: calc(-1 * var(--s-2)); }
-/* «1 elegida ›»: un botón neutro (no un estado elegido), con las cifras a su ancho para que el número no se pegue. */
-.picked-toggle { gap: var(--s-1); padding: 0 var(--s-2) 0 var(--s-3); min-height: 36px; border: 0; background: var(--surface-2); color: var(--text); font: 600 var(--fs-s)/1.2 var(--font); font-variant-numeric: tabular-nums; word-spacing: .12em; }
+/* «1 elegida ›» y «Toda mi biblioteca»: chips como los filtros de una biblioteca (no un estado elegido), con las cifras
+   a su ancho para que el número no se pegue. */
+.picked-toggle, .lib-chip { gap: var(--s-1); padding: 0 var(--s-2) 0 var(--s-3); min-height: 36px; border: 0; background: var(--surface-2); color: var(--text); font: 600 var(--fs-s)/1.2 var(--font); font-variant-numeric: tabular-nums; word-spacing: .12em; }
+.lib-chip { padding-inline: var(--s-3); }
 .picked-toggle[aria-expanded="true"] { background: var(--text); color: var(--bg); }
 /* Su zona táctil llega a 44 px aunque la pastilla mida 36. */
-.picked-toggle { position: relative; }
-.picked-toggle::after { content: ""; position: absolute; inset: -4px 0; }
+.picked-toggle, .lib-chip { position: relative; }
+.picked-toggle::after, .lib-chip::after { content: ""; position: absolute; inset: -4px 0; }
+@media (hover: hover) { .lib-chip:hover:not(:disabled) { background: var(--hover); } }
 .picked-chev { display: grid; }
 .picked-chev svg { width: 16px; height: 16px; transition: rotate .15s; }
 .picked-toggle[aria-expanded="true"] .picked-chev svg { rotate: 90deg; }
@@ -1284,6 +1333,12 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
 @media (hover: hover) { .search-x:hover { color: var(--text); } }
 .search-row .btn { flex: none; min-height: 48px; padding-inline: var(--s-3); }
 #panel-shuffle .picker { max-height: none; overflow: visible; }
+/* La biblioteca de Barajar, como la de un reproductor: carátula de 48 px, nombre y «42 canciones» debajo, y la casilla
+   a la derecha (la fila entera es la etiqueta). */
+#panel-shuffle .picker .row { min-height: 60px; padding: 6px var(--s-2); }
+#panel-shuffle .picker .cover { width: 48px; height: 48px; }
+#panel-shuffle .picker .row input { order: 2; margin: 0 0 0 auto; }
+#panel-shuffle .picker .row-text { flex: 1; }
 #panel-shuffle .shuffle-form > .lead { margin-bottom: 0; }
 .picker-more { width: 100%; margin-top: var(--s-2); }
 /* Búsqueda sin resultados: el motivo junto al buscador y la salida («Borrar búsqueda») a un toque. */
@@ -1305,43 +1360,38 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
 .dest-note { display: block; margin-top: 2px; font-weight: 400; color: var(--muted); }
 .dest-line .btn { flex: none; padding-inline: var(--s-3); }
 .dest-wrap h2 { margin-top: var(--s-5); }
-.presets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); margin: var(--s-3) 0 var(--s-2); }
-/* Ejemplos por tiempo compactos (64 px): el icono a la izquierda; el nombre y los minutos, uno encima del otro. Como
-   los chips: relleno --surface-2 y, elegido, relleno contrastado con la ✓. */
+.presets { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: var(--s-3) 0 var(--s-2); }
+/* Ejemplos por tiempo: chips de una línea (icono, nombre y minutos en cifras tabulares). Relleno --surface-2 y,
+   elegido, relleno contrastado con la ✓ en su hueco a la derecha. */
 .preset {
-  display: flex; align-items: center; justify-content: center; gap: var(--s-2); min-height: 64px; padding: var(--s-2) var(--s-1); border-radius: var(--r-3); text-align: left;
+  display: flex; align-items: center; justify-content: flex-start; gap: var(--s-2); min-height: 44px; padding: 0 36px 0 var(--s-3); border-radius: var(--r-pill); text-align: left;
   border: 0; background: var(--surface-2); color: var(--text); font: inherit; cursor: pointer;
   transition: scale .1s, background-color .15s, color .15s;
 }
 @media (prefers-reduced-motion: no-preference) { .preset:active { scale: .96; } }
 .preset svg { flex: none; color: var(--muted); }
-.preset-text { display: grid; min-width: 0; }
+.preset-text { display: flex; align-items: baseline; gap: var(--s-1); min-width: 0; white-space: nowrap; }
 .preset { position: relative; }
 .preset[aria-pressed="true"] { background: var(--text); color: var(--bg); }
 .preset[aria-pressed="true"] svg, .preset[aria-pressed="true"] .preset-min { color: var(--bg); }
-.preset .sel-mark { position: absolute; top: 5px; right: 5px; }
+.preset .sel-mark { position: absolute; top: 50%; right: 9px; translate: 0 -50%; }
 .preset[aria-pressed="true"] .sel-mark { display: grid; }
 .preset .sel-mark svg { margin: 0; }
 .preset:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 @media (hover: hover) { .preset:not([aria-pressed="true"]):hover { background: var(--hover); } }
-.preset-name { font-weight: 700; font-size: var(--fs-s); }
+.preset svg { width: 20px; height: 20px; }
+.preset-name { font-weight: 600; font-size: var(--fs-s); }
 .preset-min { font: 400 var(--fs-s)/1.4 var(--font); color: var(--muted); font-variant-numeric: tabular-nums; }
-/* En el móvil, una sola fila de 48 px que se desliza hasta el borde (se ve asomar la siguiente): con un ejemplo elegido
+/* En el móvil, una sola fila de chips que se desliza hasta el borde (se ve asomar la siguiente): con un ejemplo elegido
    caben tres playlists enteras antes de la barra fija. La marca ✓ tiene su hueco a la derecha, sin pisar el nombre. */
 @media (width < 1024px) {
   .presets {
-    display: flex; gap: var(--s-2); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity;
+    display: flex; flex-wrap: nowrap; gap: var(--s-2); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity;
     margin: var(--s-1) calc(-1 * var(--s-4)) 0; padding: 6px var(--s-4); scroll-padding-inline: var(--s-4);
   }
   /* La fila ya deja 6 px por debajo (el sitio del anillo de foco): «Origen» se acerca lo mismo. */
   .shuffle-form:has(#time-box:not([hidden])) .source-head { margin-top: var(--s-4); }
-  .preset {
-    flex: none; justify-content: flex-start; min-height: 48px; padding: 3px 30px 3px var(--s-3); scroll-snap-align: start;
-    border-radius: var(--r-pill);
-  }
-  .preset-name { line-height: 1.2; }
-  .preset-min { line-height: 1.25; }
-  .preset .sel-mark { top: 50%; right: 9px; translate: 0 -50%; }
+  .preset { flex: none; scroll-snap-align: start; }
 }
 @media (width < 1024px) and (pointer: coarse) { .presets { scrollbar-width: none; } }
 .slider-box { display: grid; gap: var(--s-2); margin: var(--s-3) 0; }
@@ -1377,8 +1427,21 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
 }
 
 /* ---------- Carga, transiciones ---------- */
-.loader { display: none; flex-direction: column; align-items: center; gap: var(--s-3); margin: var(--s-2) 0 0; }
-.loader.on { display: flex; }
+/* Barajando: los naipes de Shuffl, una sola etiqueta (el paso real) y una barra fina, todo centrado. La barra sigue el
+   progreso cuando hay cifras; si no, un tramo que va y viene (con movimiento reducido, quieta y tenue). */
+.loader { display: none; }
+.loader.on { display: contents; }
+.status:has(.loader.on) {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-3);
+  padding-block: var(--s-4); text-align: center;
+}
+/* La pantalla «Barajando…» (el formulario se oculta): el estado ocupa el centro de la vista. */
+#shuffle-working:not([hidden]) + .status:has(.loader.on) { min-height: min(55vh, 26rem); gap: var(--s-4); }
+.status:has(.loader.on) .live { order: 1; max-width: 28rem; color: var(--text); font-weight: 600; text-wrap: balance; }
+.status:has(.loader.on) .loader-bar { order: 2; }
+.status:has(.loader.on) progress { display: none; }
+/* El título «Barajando…» se lee, pero a la vista solo queda la etiqueta del paso (no dos «Barajando…»). */
+#shuffle-working:has(+ .status .loader.on) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }
 .deck { position: relative; width: 120px; height: 96px; }
 .lcard { position: absolute; left: 50%; bottom: 0; width: 52px; height: 76px; margin-left: -26px; border-radius: 6px; transform-origin: 50% 120%; border: 3px solid var(--accent); background: var(--bg); }
 .lcard:nth-child(1) { animation: shuf-a 1.1s ease-in-out infinite; }
@@ -1387,8 +1450,16 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
 @keyframes shuf-a { 0%, 100% { transform: rotate(-14deg) translateX(0); z-index: 1; } 50% { transform: rotate(14deg) translateX(34px); z-index: 3; } }
 @keyframes shuf-b { 0%, 100% { transform: rotate(14deg) translateX(0); z-index: 2; } 50% { transform: rotate(-14deg) translateX(-34px); z-index: 1; } }
 @keyframes shuf-c { 0%, 100% { transform: rotate(0deg); z-index: 3; } 50% { transform: rotate(0deg) translateY(-8px); z-index: 2; } }
-.loader-bar { width: 160px; height: 6px; border-radius: var(--r-pill); background: var(--surface-2); overflow: hidden; }
-.loader-bar::after { content: ""; display: block; height: 100%; width: calc(var(--p, 0) * 100%); background: var(--accent); transition: width .2s linear; }
+.loader-bar { position: relative; width: min(240px, 70%); height: 4px; border-radius: var(--r-pill); background: var(--surface-2); overflow: hidden; }
+.loader-bar::after { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(var(--p, 0) * 100%); border-radius: inherit; background: var(--accent); transition: width .2s linear; }
+.loader.indeterminate .loader-bar::after { width: 35%; animation: indeterminate 1.2s ease-in-out infinite; }
+@keyframes indeterminate { from { translate: -100% 0; } to { translate: 286% 0; } }
+@media (prefers-reduced-motion: reduce) { .loader.indeterminate .loader-bar::after { width: 100%; opacity: .4; } }
+/* Barra de progreso sin naipes (otras tareas): la misma, fina y en --accent. */
+progress { appearance: none; width: 100%; height: 4px; margin-top: var(--s-2); border: 0; border-radius: var(--r-pill); background: var(--surface-2); overflow: hidden; }
+progress::-webkit-progress-bar { background: var(--surface-2); }
+progress::-webkit-progress-value { background: var(--accent); border-radius: var(--r-pill); }
+progress::-moz-progress-bar { background: var(--accent); border-radius: var(--r-pill); }
 
 .skeleton li { list-style: none; display: flex; align-items: center; gap: var(--s-3); min-height: 56px; padding: var(--s-1) var(--s-2); }
 .sk { background: linear-gradient(90deg, var(--surface-2) 25%, var(--border) 50%, var(--surface-2) 75%); background-size: 200% 100%; animation: shimmer 1.3s linear infinite; border-radius: var(--r-1); }
@@ -1421,7 +1492,6 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
 .error-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 .error-actions .btn[hidden] { display: none; }
 #shuffle-working { margin-bottom: 0; }
-.panel .status:has(.loader.on) { min-height: 150px; }
 /* Sin mensaje, ni error, ni naipes, el estado no ocupa sitio (evita un hueco sobre el resultado). */
 .status:has(.live:empty):has(.error-box[hidden]):not(:has(.loader.on)):not(:has(progress:not([hidden]))) { margin: 0; min-height: 0; }
 .play-ok { margin: var(--s-3) 0 0; color: var(--accent); font-weight: 600; }
@@ -1445,9 +1515,22 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
 @container (min-width: 52rem) {
   .result-grid { grid-template-columns: minmax(0, 21rem) minmax(0, 1fr); column-gap: var(--s-7); align-items: start; }
   .result-side { position: sticky; top: calc(var(--top-h) + var(--s-5)); }
-  .result-body .tracks { margin-top: var(--s-5); }
+  .result-body .tracks { margin-top: var(--s-2); }
   /* La lista, a un ancho de lectura (≤ 45rem): número, carátula, título y duración cerca unos de otros. */
   .result-body { max-width: 45rem; }
+  .result-cover { width: 192px; border-radius: var(--r-2); }
+  .result-head .result-title { font-size: var(--fs-2xl); }
+  /* Fila de columnas, alineada con las canciones: # sobre el número, el título sobre los nombres y el reloj sobre la duración. */
+  .list-head {
+    display: flex; align-items: center; gap: var(--s-3); min-height: 36px; margin-top: var(--s-6); padding: 0 var(--s-2) 0 var(--s-1);
+    border-bottom: 1px solid var(--border); color: var(--muted); font-size: var(--fs-s);
+  }
+  .list-head > :not(.list-title) { display: block; }
+  .list-num { min-width: 1.75rem; text-align: center; font-variant-numeric: tabular-nums; }
+  .list-head .list-title { position: static; width: auto; height: auto; overflow: visible; clip-path: none; margin-left: calc(48px + var(--s-3)); font: 400 var(--fs-s)/1 var(--font); color: var(--muted); }
+  .list-dur { margin-left: auto; line-height: 0; }
+  .list-dur svg { width: 16px; height: 16px; }
+  .result.is-editing .list-dur { margin-right: calc(44px + var(--s-1)); }
 }
 
 /* ---------- Escritorio (≥ 1024 px): navegación en la cabecera y área de trabajo de 70rem ---------- */
@@ -1562,8 +1645,6 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: va
 
   /* Barajar: el modo arriba a todo el ancho; debajo, la biblioteca a la izquierda y, a la derecha (fija al hacer
      scroll), lo mismo que la barra del móvil: lo elegido, el destino en una línea, el botón y «Más opciones». */
-  .kind-box .segmented { max-width: 32rem; }
-  .kind-box .presets { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   /* Ronda 6: el panel de acción empieza a la altura del título y queda fijo a 96 px de arriba (cabecera + 24 px), al
      lado de lo que eliges; el modo, el buscador y la lista, en la columna de la izquierda. */
   .shuffle-form { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: var(--s-7); align-items: start; }

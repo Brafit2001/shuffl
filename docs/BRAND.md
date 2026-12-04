@@ -54,7 +54,7 @@ resuelve a su manera.
 | `--foot` (pestañas y barras fijas del móvil, y el final de su degradado) | `#0B0B0B` | `bg` |
 | `--primary-line` (contorno del botón lima) | transparente | `control` |
 | `--veil` (velo detrás de las hojas) | negro al 60 % | negro al 40 % |
-| `--tint-mix` (tinte del resultado con el color de la carátula) | 0 % (sin tinte) | 14 % |
+| `--tint-mix` (tinte del resultado con el color de la carátula) | 20 % | 10 % (AA para los enlaces `accent`) |
 | `--cover-line` (filo interior de las carátulas) | blanco al 8 % | tinta al 20 %, para que una carátula blanca no se funda con la tarjeta |
 | `--bar` (barras de los gráficos) | lima | lima con filo en `text` |
 | `--mark-*` (la palabra resaltada del titular del alta) | texto lima | relleno lima con texto negro |
@@ -83,8 +83,9 @@ una X negra. Solo `#0B0B0B` y `#C6FF3D`. Se genera con `npm run icons` (`scripts
   radio marcados y el fondo `selected`. Lo elegido no depende solo del color y nunca se confunde con el botón principal.
 - Los iconos de tarjeta van en una baldosa neutra (`surface2`) con el icono en `text`. El aviso de demo es neutro.
 - Tema claro: fondo hueso, tarjetas blancas sin borde. Nada lavado ni pálido.
-- Fondo liso e igual en todas las pestañas. En claro, solo la pantalla de resultado se tiñe, arriba y muy suave, del
-  color de la carátula de su música; en oscuro no se tiñe (el tinte sobre negro sale marrón).
+- Fondo liso e igual en todas las pestañas. Solo la pantalla de resultado se tiñe, en los dos temas: un degradado
+  vertical desde el color de la carátula de su música hasta el fondo, como la cabecera de una playlist (con el peor
+  color, el texto `muted` sigue en AA).
 - Las carátulas llevan un filo interior de 1 px (`--cover-line`) para no fundirse con la tarjeta.
 - Casillas y radios propios (24 px, borde de 2 px en `control`, ≥ 3:1 en los dos temas): marcados, relleno `accent`
   con la ✓ o el punto en `onAccent`. En modo de alto contraste vuelven los del sistema, y los chips, segmentos y
@@ -114,7 +115,7 @@ Tres niveles de título:
   700, en `text`.
 - **Pregunta** (`h2.q-title`): las preguntas y apartados que guían una decisión en un formulario («¿Cuánto?»,
   «¿Dónde barajar?», «Origen»…). 18 px, 700, en `text`.
-- **Metadatos y antetítulos** (`.row-meta`, recuentos, duraciones, ejes, «Tu última baraja», «Paso 2 de 3», «✓ Listo»):
+- **Metadatos y antetítulos** (`.row-meta`, recuentos, duraciones, ejes, «Tu última baraja», «Paso 2 de 3»):
   14 px en `muted`, con cifras tabulares (`tabular-nums`).
 - **Ejemplo de los campos** (`::placeholder`): en `muted`, nunca el gris del navegador (≥ 4,5:1 en los dos temas).
 
@@ -144,7 +145,7 @@ titular del alta mide `clamp(48px, 4.2vw, 64px)`.
   «Demo» junto a la marca. Si la etiqueta no cabe sin tocar «Conectar mi Spotify», la franja no se recoge.
 - Ningún botón corta su texto con «…»: si no cabe en una línea, pasa a dos o a una fila propia (`flex-wrap` con
   `min-width: fit-content`). Lo comprueba `tests/e2e/usabilidad.spec.mjs` a 320, 390 y 1440 px.
-- Los ejemplos por tiempo, en el móvil, van en una sola fila que se desliza (`.presets`, 48 px de alto, sin barra de
+- Los ejemplos por tiempo, en el móvil, van en una sola fila que se desliza (`.presets`, chips de 44 px, sin barra de
   scroll en táctil) y sangran hasta el borde de la pantalla; el elegido se desplaza hasta verse entero.
 - Descubrir y Más tienen tres pesos: la entrada destacada (`.card.feature`), baldosas compactas en rejilla (`.tile`,
   dos por fila en el móvil y tres en el escritorio de Más; `.tile.wide` a lo ancho) y, para la cuenta y la app, filas
@@ -213,15 +214,17 @@ Un concepto, un icono, y ningún icono para dos conceptos (`PANEL_ICON` asigna e
 
 ## Resultado
 
-- Lo mismo en Barajar, Novedades, Más de tus álbumes y Olvidadas: título, datos y acciones. «Reproducir ahora»
-  (principal) a todo el ancho y, debajo, las demás a partes iguales con icono y texto (`.result-tools`); si una no
-  cabe entera, baja a una fila propia.
-- Cada canción lleva su número de orden (`muted`, con ceros y cifras tabulares: 01, 02…; las quitadas no cuentan) a
+- Lo mismo en Barajar, Novedades, Más de tus álbumes y Olvidadas, como la cabecera de una playlist: la carátula
+  entera, el título grande, los datos en `muted` y la barra de acciones. A la izquierda, iconos de 24 px en zonas de
+  44 × 44 con su nombre (`.result-tools`: barajar otra vez, editar, ⋯); a la derecha, «Reproducir ahora», un círculo
+  lima de 56 px con el icono `play` y el texto como nombre accesible.
+- Cada canción lleva su número de orden (`muted`, cifras tabulares: 1, 2…; las quitadas no cuentan) a
   la izquierda y, si ya se conoce, su duración (m:ss, tabular) a la derecha. Filas planas, sin divisores. El número es decorativo para lectores de pantalla.
 - Quitar canciones solo dentro del modo «Editar canciones», igual en el móvil y en el escritorio; el aviso de guardado
-  y «Deshacer» van junto a la lista (en el móvil, en la barra fija de la edición). La × (`.track-remove`) es un icono sin aro
-  dentro de una zona de 44 × 44, separada de la duración; al pasar o pulsar se tiñe de `danger` sobre un círculo.
-  «Terminar» (el mismo botón pulsado) lleva contorno y no subrayado.
+  y «Deshacer» van junto a la lista (en el móvil, en la barra fija de la edición). La × (`.track-remove`) es un icono sobre un
+  círculo `surface-2` dentro de una zona de 44 × 44, separada de la duración; al pasar o pulsar se tiñe de `danger`.
+  «Terminar» (el mismo botón pulsado) es, en el escritorio, una píldora con contorno y su texto; en el móvil, la ✓ en
+  `accent`, con «Terminar» también en la barra fija.
 
 ## Alta
 

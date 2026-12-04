@@ -139,7 +139,7 @@ test('la franja de la demo se recoge al bajar y deja la etiqueta «Demo»; la ca
   await expect(page.locator('#demo-bar')).toBeVisible();
 });
 
-test('resultado 390×844: 3 canciones enteras a la vista, acción principal a todo el ancho y el resto en una fila', async ({ page }) => {
+test('resultado 390×844: 3 canciones enteras a la vista y una barra de acciones como la de una playlist', async ({ page }) => {
   const calls = await demo(page);
   await pick(page, 'shuffle', 'Domingo lento');
   await page.locator('#shuffle-go').click();
@@ -149,21 +149,24 @@ test('resultado 390×844: 3 canciones enteras a la vista, acción principal a to
   await page.evaluate(() => scrollTo(0, 0));
   expect(await fullyVisible(page, '#panel-shuffle .track')).toBeGreaterThanOrEqual(3);
 
+  // Reproducir: el círculo lima de 56 px a la derecha, con su nombre (en la demo, «Simular reproducción») para el
+  // lector y en el title.
   const head = await result.locator('.result-head').boundingBox();
   const play = result.locator('#play-now');
   await expect(play).toHaveText('Simular reproducción');
+  await expect(play).toHaveAttribute('title', 'Simular reproducción');
   const pb = await play.boundingBox();
-  expect(pb.width).toBeGreaterThanOrEqual(head.width - 8);
-  expect(pb.height).toBeLessThanOrEqual(56);
-  // Secundarias: misma altura, icono y texto en una línea, y una sola fila.
+  expect(Math.round(pb.width)).toBe(56);
+  expect(Math.round(pb.height)).toBe(56);
+  expect(Math.abs(pb.x + pb.width - (head.x + head.width))).toBeLessThanOrEqual(1);
+  // A la izquierda, iconos de 44 px en la misma fila, centrados con el círculo, cada uno con su nombre en el title.
   const tools = await result.locator('.result-tools > .btn:visible').evaluateAll((l) => l.map((e) => {
     const r = e.getBoundingClientRect();
-    return { h: Math.round(r.height), top: Math.round(r.top), lines: Math.round(e.querySelector('span').getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)) };
+    return { w: Math.round(r.width), h: Math.round(r.height), mid: Math.round(r.top + r.height / 2), title: e.title, name: e.textContent.trim() };
   }));
-  expect(tools.length).toBeGreaterThanOrEqual(2);
-  expect(new Set(tools.map((x) => x.h)).size).toBe(1);
-  expect(new Set(tools.map((x) => x.top)).size).toBe(1);
-  expect(tools.every((x) => x.lines === 1 && x.h >= 44)).toBe(true);
+  expect(tools.map((x) => x.name)).toEqual(['Barajar otra vez', 'Editar canciones', 'Más acciones']);
+  expect(tools.every((x) => x.w === 44 && x.h === 44 && x.title === x.name)).toBe(true);
+  expect(tools.every((x) => Math.abs(x.mid - Math.round(pb.y + pb.height / 2)) <= 1)).toBe(true);
   // «Más acciones»: un menú que se abre, se recorre con flechas y se cierra con Escape.
   const more = result.locator('#result-more');
   await more.focus();
@@ -182,7 +185,6 @@ test('resultado 390×844: 3 canciones enteras a la vista, acción principal a to
   await expect(page.locator('#share-link')).toBeHidden();
   // La demo no promete guardar nada en Spotify.
   await expect(result.locator('.list-hint, .result-body')).not.toContainText(/(?<!no )se guarda en Spotify/);
-  await expect(result).toContainText('En la demo no se guarda nada.');
   expect(calls).toEqual([]);
 });
 
@@ -237,10 +239,19 @@ test('editar en el móvil: todas las canciones, «Terminar» fijo encima de las 
   expect(last.y + last.height).toBeLessThanOrEqual((await dock.boundingBox()).y);
   // Ronda 5: «Terminar» desde abajo no mueve la página y el foco va a algo que se ve (aquí, una canción a la vista),
   // no a «Editar canciones», que queda muy arriba.
-  const y0 = await page.evaluate(() => scrollY);
+  // Lo que se ve: la primera canción a la vista no salta más de 80 px en pantalla (al final de la página, la barra y
+  // la ayuda de edición dejan de ocupar sitio y el navegador recoloca el scroll).
+  const firstOnScreen = () => page.evaluate(() => {
+    const head = document.querySelector('.top').getBoundingClientRect().bottom;
+    const rows = [...document.querySelectorAll('#panel-shuffle .track')];
+    const i = rows.findIndex((r) => r.getBoundingClientRect().top >= head);
+    return { i, top: rows[i].getBoundingClientRect().top };
+  });
+  const before = await firstOnScreen();
   await done.click();
   await expect(dock).toBeHidden();
-  expect(Math.abs(await page.evaluate(() => scrollY) - y0)).toBeLessThanOrEqual(80);
+  const after = await page.locator('#panel-shuffle .track').nth(before.i).evaluate((r) => r.getBoundingClientRect().top);
+  expect(Math.abs(after - before.top)).toBeLessThanOrEqual(80);
   const focused = await page.evaluate(() => {
     const el = document.activeElement;
     const r = el.getBoundingClientRect();
