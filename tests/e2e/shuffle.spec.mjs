@@ -165,7 +165,11 @@ test('duplicados: analizar, quitar del original y deshacer', async ({ page }) =>
 
   const original = state.lists.get('pl_dupes').tracks.map((t) => t.uri);
   await page.getByRole('button', { name: 'Quitar del original' }).click();
-  await expect(page.getByText('Listo: 3 repetidas quitadas')).toBeVisible();
+  // Cuántas se quitaron solo lo dice el antetítulo: se ve, no solo lo oye el lector.
+  const kicker = page.locator('#panel-dups .result-kicker');
+  await expect(kicker).toHaveText('Listo: 3 repetidas quitadas');
+  await expect(kicker).toBeVisible();
+  expect((await kicker.boundingBox()).width).toBeGreaterThan(100);
   const after = state.lists.get('pl_dupes').tracks;
   expect(after).toHaveLength(5);
   expect(after.map((t) => t.name)).toContain('Otra - Live');

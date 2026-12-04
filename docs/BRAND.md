@@ -48,13 +48,13 @@ resuelve a su manera.
 
 | Papel | Oscuro | Claro |
 |---|---|---|
-| `--link` (enlaces, botones fantasma, «Más opciones», «Volver a la selección») | `text` | `accent` (verde oscuro, AA) |
+| `--link` (enlaces, botones fantasma, «Más opciones») | `text` | `accent` (verde oscuro, AA) |
 | `--link-line` (subrayado de los enlaces) | `accent` (lima) | `accent` (verde oscuro) |
 | `--float` / `--float-hover` (hojas, menús ⋯, avisos y su fila al pasar) | `hover` / `pressed` | `surface` / `hover` |
 | `--foot` (pestañas y barras fijas del móvil, y el final de su degradado) | `#0B0B0B` | `bg` |
 | `--primary-line` (contorno del botón lima) | transparente | `control` |
 | `--veil` (velo detrás de las hojas) | negro al 60 % | negro al 40 % |
-| `--tint-mix` (tinte del resultado con el color de la carátula) | 20 % | 10 % (AA para los enlaces `accent`) |
+| `--tint-mix` (tinte del resultado con el color de la carátula) | 16 % (`control` ≥ 3:1 con la carátula más clara) | 10 % (AA para los enlaces `accent`) |
 | `--cover-line` (filo interior de las carátulas) | blanco al 8 % | tinta al 20 %, para que una carátula blanca no se funda con la tarjeta |
 | `--bar` (barras de los gráficos) | lima | lima con filo en `text` |
 
@@ -87,8 +87,8 @@ una X negra. Solo `#0B0B0B` y `#C6FF3D`. Se genera con `npm run icons` (`scripts
   color, el texto `muted` sigue en AA).
 - Las carátulas llevan un filo interior de 1 px (`--cover-line`) para no fundirse con la tarjeta.
 - Casillas y radios propios (24 px, borde de 2 px en `control`, ≥ 3:1 en los dos temas): marcados, relleno `accent`
-  con la ✓ o el punto en `onAccent`. En modo de alto contraste vuelven los del sistema, y los chips, segmentos y
-  tarjetas recuperan un contorno.
+  con la ✓ o el punto en `onAccent`. En modo de alto contraste vuelven los del sistema; los chips, segmentos,
+  tarjetas y capas flotantes (hojas, menús, avisos) recuperan un contorno, y lo elegido, un borde `Highlight`.
 - Los campos, el buscador (con su lupa) y los desplegables (`<select>`) son píldoras `surface2` con límite `control`.
   Donde el navegador admite `appearance: base-select`, también la lista: superficie `--float`, opciones de 48 px y la
   ✓ de la elegida en `accent`. Siguen siendo el `<select>` nativo.
@@ -145,7 +145,8 @@ titular del alta mide `clamp(48px, 4.2vw, 64px)`.
   `min-width: fit-content`). Lo comprueba `tests/e2e/usabilidad.spec.mjs` a 320, 390 y 1440 px.
 - En las pantallas secundarias (herramientas, Ajustes, Tu top, ¿Es aleatorio?…), atrás es un botón de icono, como
   en un reproductor: el chevron en un círculo `surface2` de 32 px dentro de un área de 44 px, encima del título; el
-  lector oye «Volver a Más», «Volver a Descubrir»…
+  lector oye «Volver a Más», «Volver a Descubrir»… (y lo dice su `title`). El «Volver a la selección» de un
+  resultado es el mismo botón.
 - Los ejemplos por tiempo, en el móvil, van en una sola fila que se desliza (`.presets`, chips de 44 px, sin barra de
   scroll en táctil) y sangran hasta el borde de la pantalla; el elegido se desplaza hasta verse entero.
 - Descubrir y Más tienen tres pesos: la entrada destacada (`.card.feature`), baldosas compactas en rejilla (`.tile`,

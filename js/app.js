@@ -1333,13 +1333,17 @@ function renderResult(container, status, o) {
   syncRows();
 
   // Editar: la misma entrada con ratón y con el dedo. Las × solo salen dentro del modo; con el dedo, deslizar es un atajo.
-  // Dentro del modo, una línea dice cómo se quita.
-  const editingHint = h('p', { class: 'muted small editing-hint', id: 'editing-hint' }, h('span', { class: 'hint-touch' }, t('editingHintTouch')), h('span', { class: 'hint-mouse' }, t('editingHint')));
+  // Dentro del modo, una línea dice cómo se quita y que se guarda solo (y se puede deshacer); también la oye el lector
+  // desde «Terminar» (aria-describedby; id propio, porque cada pantalla con resultado tiene el suyo).
+  const hintId = `editing-hint-${++resultSeq}`;
+  const editingHint = h('p', { class: 'muted small editing-hint', id: hintId }, h('span', { class: 'hint-touch' }, t('editingHintTouch')), h('span', { class: 'hint-mouse' }, t('editingHint')),
+    ' ', t(S.demo ? 'editingSavesDemo' : 'editingSaves'));
   const setEditing = (on) => {
     editBtn.setAttribute('aria-pressed', String(on));
     rowsEl.classList.toggle('editing', on);
     container.classList.toggle('is-editing', on);
     editBtn.title = t(on ? 'editDone' : 'editTracks');
+    if (on) editBtn.setAttribute('aria-describedby', hintId); else editBtn.removeAttribute('aria-describedby');
     setKids(editBtn, icon(...ICONS[on ? 'check' : 'edit']), h('span', {}, t(on ? 'editDone' : 'editTracks')));
     // Para quitar hay que ver la lista entera.
     if (on) paintAll();
@@ -1420,13 +1424,14 @@ function renderResult(container, status, o) {
   const demoNote = S.demo ? h('p', { class: 'demo-note', id: 'demo-note' }, t('demoResultLine'), ' ',
     h('span', { class: 'demo-real', id: 'demo-real' }, t('demoRealLine'))) : null;
   setKids(container, h('div', { class: 'result-grid' }, h('div', { class: 'result-side' },
-    o.onBack ? h('button', { class: 'back-link', type: 'button', id: 'result-back', onclick: () => back() },
-      h('span', { 'aria-hidden': 'true' }, '‹ '), h('span', {}, o.backLabel ?? t('backToPick'))) : null,
+    o.onBack ? h('button', { class: 'back-link back-icon', type: 'button', id: 'result-back', title: o.backLabel ?? t('backToPick'), onclick: () => back() },
+      icon(...ICONS.back), h('span', { class: 'visually-hidden' }, o.backLabel ?? t('backToPick'))) : null,
     h('header', { class: 'result-head' },
       h('div', { class: 'result-hero' },
         resultCover(o.playlistId, tracks),
-        // «Listo» (y, por tiempo, la duración pedida) se lee antes del nombre, pero no ocupa una línea a la vista.
-        h('div', { class: 'result-heading' }, h('p', { class: 'result-kicker visually-hidden' }, o.kicker ?? o.title ?? t('resultDone')), title, meta)),
+        // Antetítulo: el genérico «Listo» solo lo oye el lector; uno con datos propios (por tiempo, «45 min ± 2»;
+        // Duplicados, cuántas se quitaron; Ordenar, Copia…) se ve, porque no está en otro sitio.
+        h('div', { class: 'result-heading' }, h('p', { class: o.kicker || o.title ? 'result-kicker' : 'result-kicker visually-hidden' }, o.kicker || o.title || t('resultDone')), title, meta)),
       demoNote,
       h('div', { class: 'result-actions', role: 'group', 'aria-label': t('resultActions') },
         h('div', { class: 'result-tools' }, tools.filter(Boolean)),
@@ -1461,7 +1466,9 @@ function renderResult(container, status, o) {
   container.flushPending = writeRemovals;
   container.hidden = false;
   if (o.scrollTop !== false) window.scrollTo(0, 0);
-  if (o.tint !== false) tintFrom(o.tintUrl ?? tracks.find((x) => x.thumb)?.thumb);
+  // Cada resultado guarda su color y lo vuelve a poner al mostrarse su pantalla (otra pudo cambiarlo mientras).
+  container.tint = o.tint === false ? null : () => tintFrom(o.tintUrl ?? tracks.find((x) => x.thumb)?.thumb);
+  container.tint?.();
   celebrate(container);
   // El foco va al nombre (no se queda en la página) y se anuncia qué se ha creado.
   focusHeading(title, { scroll: o.scrollTop === false });
@@ -2416,7 +2423,7 @@ function toolPanel(id, title, lead, status, ...body) {
 function backBar(id) {
   const label = h('span', { class: 'visually-hidden' });
   const btn = h('button', { class: 'back-link back-icon', type: 'button', id, onclick: () => S.back() }, icon(...ICONS.back), label);
-  btn.sync = () => { label.textContent = t('backTo', { name: t(TAB_LABEL[S.backTarget()] ?? 'tabHome') }); };
+  btn.sync = () => { btn.title = label.textContent = t('backTo', { name: t(TAB_LABEL[S.backTarget()] ?? 'tabHome') }); };
   BACK_BARS.add(btn);
   return btn;
 }
@@ -4057,16 +4064,19 @@ function homePanel() {
         : h('p', { class: 'muted small shake-hint', id: 'shake-hint' }, icon(...ICONS.shake), h('span', {}, t('shakeHint')));
     const recent = recentPanels();
     const when = raw?.at ? whenLabel(raw.at) : '';
+    const cover = mix ? lastCover(mix) : null;
     const top = mix
       ? h('article', { class: 'again', id: 'again-card' },
-        h('div', { class: 'again-head' }, lastCover(mix),
+        h('div', { class: 'again-head' }, cover,
           h('div', { class: 'again-text' },
             h('p', { class: 'again-kicker' }, t('againKicker')),
             h('h2', { class: 'again-name', id: 'again-name' }, saved?.name ?? mixLabel(mix)),
             when ? h('p', { class: 'again-when' }, t('againWhen', { when })) : null)),
         h('div', { class: 'again-actions' },
           h('button', { class: 'btn primary again-go', type: 'button', id: 'card-last-mix', onclick: () => S.runMix(mix, origin) }, icon(...ICONS.shuffle), h('span', {}, t('againBtn'))),
-          h('button', { class: 'btn ghost', type: 'button', id: 'hero-other', onclick: () => S.show('shuffle') }, t('heroOther'))))
+          h('button', { class: 'btn ghost', type: 'button', id: 'hero-other', onclick: () => S.show('shuffle') }, t('heroOther'))),
+        // La carátula es de Spotify: su atribución, enlazada a la playlist (en la demo se oculta).
+        cover.tagName === 'IMG' ? spotifyAttribution(spotifyUrl(mix.ids[0])) : null)
       : h('article', { class: 'again welcome', id: 'welcome-card' },
         h('h2', { class: 'again-name' }, t('welcomeTitle')),
         h('p', { class: 'muted' }, t('welcomeText')),
@@ -4152,6 +4162,7 @@ function mountApp() {
     for (const [k, b] of Object.entries(tabBtns)) b.setAttribute('aria-current', k === tabOf(key) ? 'page' : 'false');
     for (const b of BACK_BARS) b.sync();
     panels[key].refresh?.();
+    if (changed) panels[key].querySelector('.result:not([hidden])')?.tint?.();
     if (changed) {
       window.scrollTo(0, S.scroll[key] ?? 0);
       if (!prefersReducedMotion()) {

@@ -252,7 +252,11 @@ test.describe('con la hoja ya aceptada', () => {
     await page.locator('#shuffle-go').click();
     await expect(resultMeta(page)).toBeVisible();
     await idle(page);
-    await expect(page.locator('#panel-shuffle .result-kicker')).toHaveText('Listo · 45 min ± 2');
+    // La tolerancia no está en otro sitio: el antetítulo se ve (no solo lo oye el lector).
+    const kicker = page.locator('#panel-shuffle .result-kicker');
+    await expect(kicker).toHaveText('Listo · 45 min ± 2');
+    await expect(kicker).toBeVisible();
+    expect((await kicker.boundingBox()).width).toBeGreaterThan(100);
     const [gym] = byName('Gym 45 min · Shuffl');
     const ms = gym.tracks.reduce((n, t) => n + t.duration_ms, 0);
     expect(Math.abs(ms - 45 * 60000)).toBeLessThanOrEqual(2 * 60000);

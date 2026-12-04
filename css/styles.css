@@ -42,8 +42,9 @@
   --shadow: 0 8px 24px rgba(11, 11, 11, .5);
   --tint: var(--bg);
   /* Cuánto color de la carátula lleva el degradado del resultado. Con el peor color (el más claro en oscuro, el más
-     oscuro en claro), el texto secundario y los enlaces siguen por encima de 4,5:1: 20 % en oscuro y 10 % en claro. */
-  --tint-mix: 20%;
+     oscuro en claro), el texto y los enlaces siguen por encima de 4,5:1 y --control de 3:1: 16 % en oscuro y 10 % en
+     claro (lo comprueba tests/unit/contrast.test.js). */
+  --tint-mix: 16%;
   /* Papeles (oscuro). */
   --link: var(--text);
   --link-line: var(--accent);
@@ -139,8 +140,9 @@ body:has(.panel:not([hidden]) .result:not([hidden])) {
   --tinted: color-mix(in srgb, var(--tint) var(--tint-mix), var(--bg));
   background: linear-gradient(180deg, var(--tinted) var(--top-h), var(--bg) 30rem) no-repeat, var(--bg);
 }
-body:has(.panel:not([hidden]) .result:not([hidden])) .top::before,
-body:has(.panel:not([hidden]) .result:not([hidden])) .top.has-demo .demo-strip { background: var(--tinted); }
+body:has(.panel:not([hidden]) .result:not([hidden])) .top::before { background: var(--tinted); }
+/* La franja de la demo cuelga de la cabecera hasta 1280 px; en más ancho es una pastilla --surface-2 y no se tiñe. */
+@media (width < 1280px) { body:has(.panel:not([hidden]) .result:not([hidden])) .top.has-demo .demo-strip { background: var(--tinted); } }
 body.busy button, body.busy a.btn, body.busy input, body.busy select { pointer-events: none; opacity: .6; }
 body.busy .update-banner button { pointer-events: auto; opacity: 1; }
 /* Las hojas que se abren durante una tarea (confirmar la limpieza de copias) tienen que poder usarse. */
@@ -506,11 +508,6 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
 .chip svg { width: 18px; height: 18px; color: var(--muted); }
 @media (hover: hover) { .chip:hover { background: var(--hover); } }
 /* Alto contraste: los controles que se ven por su relleno recuperan un contorno, y lo elegido, otro más grueso. */
-@media (forced-colors: active) {
-  .seg > span, .chip, .preset, .card, .choice { border: 1px solid CanvasText; }
-  .seg input:checked + span, .preset[aria-pressed="true"], .choice:has(input:checked) { outline: 2px solid Highlight; }
-}
-
 /* ---------- Alta: elegir camino y asistente de un paso a la vista ---------- */
 .setup-req {
   margin: var(--s-4) 0 0; padding: var(--s-3) var(--s-4); font-size: var(--fs-s);
@@ -655,10 +652,6 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
 /* ---------- Pasos de la guía ---------- */
 .steps { list-style: none; padding: 0; counter-reset: step; display: grid; gap: var(--s-3); margin: var(--s-4) 0; }
 .steps .step { counter-increment: step; margin: 0; padding: var(--s-4); background: var(--surface); border-radius: var(--r-3); }
-.steps .step-head { font-weight: 700; font-size: var(--fs-l); }
-.steps .step-head span::before { content: counter(step) " · "; color: var(--accent); }
-.steps .step.done { opacity: .65; }
-.steps .step.done .step-head span { text-decoration: line-through; }
 .steps .step > .btn, .steps .step > .copybox, .steps .step > .text { margin-top: var(--s-3); }
 .steps .step > .btn { width: 100%; }
 .setup-list { margin: var(--s-2) 0 0; padding-left: 1.2rem; }
@@ -678,7 +671,7 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
   flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--r-pill);
   background: var(--surface-2); color: var(--text); font: 700 var(--fs-s)/1 var(--font);
 }
-/* El formulario de Spotify, campo → valor: el nombre tal cual (en inglés, mono) con su explicación al lado y lo que hay
+/* El formulario de Spotify, campo → valor: el nombre tal cual (en inglés) con su explicación al lado y lo que hay
    que poner debajo (o a la derecha si cabe), con «Copiar» en los textos. */
 .fields { margin: 0; display: grid; gap: var(--s-4); }
 .field { display: grid; gap: var(--s-1); min-width: 0; }
@@ -799,7 +792,6 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
 @media (hover: hover) { .sheet-row:hover { background: var(--float-hover); } }
 .sheet .actions { margin-top: var(--s-3); }
 .sheet-title { font: 700 var(--fs-xl)/1.27 var(--font); color: var(--text); }
-.clean-list { margin: 0; padding-left: 1.2rem; }
 .purge-list { margin: var(--s-1) 0; padding-left: 1.2rem; max-height: 40vh; overflow: auto; }
 .purge-list li { margin: var(--s-1) 0; overflow-wrap: anywhere; }
 .source-line { margin: var(--s-3) 0 0; font-size: var(--fs-s); color: var(--muted); }
@@ -872,7 +864,6 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
 .card.list-row .card-title { font: 600 var(--fs-m)/1.3 var(--font); }
 .card-chevron { flex: none; margin-left: auto; display: grid; align-self: center; color: var(--muted); }
 .card-chevron svg { width: 20px; height: 20px; }
-.proof-mini + .card-chevron { margin-left: 0; }
 /* Entrada destacada compacta (Más · Sobre Shuffl, ronda 5): una fila de 56-72 px; el minigráfico de la prueba hace de
    icono (sin otro icono al lado). */
 .card.promo { min-height: 64px; gap: var(--s-3); padding: var(--s-3) var(--s-2) var(--s-3) var(--s-4); }
@@ -925,6 +916,8 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
 .again-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); }
 .again-actions .again-go { flex: 1 1 100%; }
 .again-actions .btn.ghost { padding-inline: 0; }
+/* La atribución de la carátula (de Spotify), pegada a las acciones y alineada con su borde. */
+.again > .spotify-attrib { justify-self: start; margin: calc(-1 * var(--s-3)) 0 -12px -12px; }
 .welcome { text-align: left; padding: var(--s-5) var(--s-4) var(--s-4); background: var(--surface); border-radius: var(--r-3); }
 .welcome .again-name { font-size: var(--fs-2xl); }
 
@@ -939,9 +932,8 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
 .mix-row .mix-main { flex: 1; min-width: 0; min-height: 64px; gap: var(--s-3); border: 0; background: transparent; padding: var(--s-2); }
 /* Como una fila de biblioteca: el icono del tipo en un hueco de carátula de 48 px. */
 .mix-row .card-icon { width: 48px; height: 48px; border-radius: var(--r-1); }
-.mix-row .card-sub { margin-top: 0; }
+.mix-row .card-sub { margin-top: 0; overflow-wrap: anywhere; }
 .mix-text { flex: 1; min-width: 0; }
-.mix-row .card-sub { overflow-wrap: anywhere; }
 .mix-play {
   flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r-pill);
   background: transparent; color: var(--text); transition: background-color .15s, color .15s;
@@ -977,8 +969,10 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
 @supports (position-area: block-end) {
   .mix-menu {
     inset: auto; margin: var(--s-1) 0 0;
-    position-area: block-end span-inline-start; position-try-fallbacks: flip-block;
+    position-area: block-end span-inline-start; position-try-fallbacks: flip-block, flip-inline;
   }
+  /* El «⋯» del resultado está a la izquierda de su barra: el menú se abre hacia la derecha. */
+  .result-menu { position-area: block-end span-inline-end; }
 }
 @supports not (position-area: block-end) {
   .mix-menu { position: fixed; inset: auto var(--s-4) calc(var(--dock) + var(--s-3)); width: auto; max-width: 30rem; margin: 0 auto; }
@@ -999,10 +993,9 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
    aviso dice cuál es; «Actualizar tu top» pasa a ser la acción principal. */
 .summary-controls { margin-top: var(--s-4); }
 /* Periodo y formato: chips a su medida en una fila (no segmentos a partes iguales), como los filtros de un reproductor. */
-.summary-controls .segmented { display: flex; flex-wrap: wrap; }
+.summary-controls .segmented { display: flex; flex-wrap: wrap; margin-top: var(--s-2); }
 .summary-controls .seg > span { padding-inline: var(--s-3); white-space: nowrap; overflow-wrap: normal; }
 .summary-controls .field-label { margin-top: 0; }
-.summary-controls .segmented { margin-top: var(--s-2); }
 .summary-format { margin-top: var(--s-4); }
 .summary-controls .btn.big { margin-top: var(--s-4); width: 100%; }
 .summary-controls .empty { margin-top: var(--s-4); }
@@ -1147,6 +1140,7 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
 .result-mosaic img { width: 100%; height: 100%; min-width: 0; }
 .result-cover::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--cover-line); pointer-events: none; }
 .result-heading { flex: 1 1 12rem; min-width: 0; }
+.result-kicker { margin: 0 0 var(--s-1); font-size: var(--fs-s); color: var(--muted); }
 .result-head .result-title { margin: 0 0 var(--s-1); font-size: 1.5rem; overflow-wrap: anywhere; }
 .result-meta { margin: 0; font-size: var(--fs-s); color: var(--muted); font-variant-numeric: tabular-nums; }
 /* Barra de acciones: iconos de 24 px sin caja (zona de 44 px) a la izquierda y reproducir, un círculo lima de 56 px, a la
@@ -1198,8 +1192,7 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
 .list-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }
 /* «Terminar» (el mismo botón, pulsado) se ve como un botón, no como un enlace: borde, sin subrayado, en todos los tamaños. */
 .btn.edit-toggle[aria-pressed="true"] { color: var(--text); background: var(--hover); border-color: var(--control); }
-.btn.edit-toggle[aria-pressed="true"] > span { text-decoration: none; }
-@media (hover: hover) { .btn.edit-toggle[aria-pressed="true"]:hover:not(:disabled) { border-color: var(--text); } }
+@media (hover: hover) and (min-width: 1024px) { .btn.edit-toggle[aria-pressed="true"]:hover:not(:disabled) { border-color: var(--text); } }
 /* Dentro de «Editar canciones», cómo se quita (con el dedo o con el ratón). */
 .editing-hint { margin: var(--s-2) 0 0; }
 .result:not(.is-editing) .editing-hint { display: none; }
@@ -1251,7 +1244,7 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
 .track-artist { font-size: var(--fs-s); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* La duración a la derecha, con cifras del mismo ancho (las columnas cuadran). */
 .track-dur { flex: none; margin-left: auto; padding-left: var(--s-2); font: 400 var(--fs-s)/1 var(--font); color: var(--muted); font-variant-numeric: tabular-nums; }
-/* En un resultado el orden es lo que importa: el número de cada canción a la izquierda («01», «02»…). Es un
+/* En un resultado el orden es lo que importa: el número de cada canción a la izquierda («1», «2»…). Es un
    contador CSS, así que se renumera solo al quitar o deshacer, y no se lee dos veces (el <ol> ya dice la posición). */
 .result .tracks { counter-reset: track; }
 .result .tracks .track { counter-increment: track; }
@@ -1313,11 +1306,10 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
 .source-head h2 { margin: 0 auto 0 0; }
 /* «1 elegida ›» y «Toda mi biblioteca»: chips como los filtros de una biblioteca (no un estado elegido), con las cifras
    a su ancho para que el número no se pegue. */
-.picked-toggle, .lib-chip { gap: var(--s-1); padding: 0 var(--s-2) 0 var(--s-3); min-height: 36px; border: 0; background: var(--surface-2); color: var(--text); font: 600 var(--fs-s)/1.2 var(--font); font-variant-numeric: tabular-nums; word-spacing: .12em; }
+.picked-toggle, .lib-chip { position: relative; gap: var(--s-1); padding: 0 var(--s-2) 0 var(--s-3); min-height: 36px; border: 0; background: var(--surface-2); color: var(--text); font: 600 var(--fs-s)/1.2 var(--font); font-variant-numeric: tabular-nums; word-spacing: .12em; }
 .lib-chip { padding-inline: var(--s-3); }
 .picked-toggle[aria-expanded="true"] { background: var(--text); color: var(--bg); }
 /* Su zona táctil llega a 44 px aunque la pastilla mida 36. */
-.picked-toggle, .lib-chip { position: relative; }
 .picked-toggle::after, .lib-chip::after { content: ""; position: absolute; inset: -4px 0; }
 @media (hover: hover) { .lib-chip:hover:not(:disabled) { background: var(--hover); } }
 .picked-chev { display: grid; }
@@ -1382,14 +1374,13 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
 /* Ejemplos por tiempo: chips de una línea (icono, nombre y minutos en cifras tabulares). Relleno --surface-2 y,
    elegido, relleno contrastado con la ✓ en su hueco a la derecha. */
 .preset {
-  display: flex; align-items: center; justify-content: flex-start; gap: var(--s-2); min-height: 44px; padding: 0 36px 0 var(--s-3); border-radius: var(--r-pill); text-align: left;
+  position: relative; display: flex; align-items: center; justify-content: flex-start; gap: var(--s-2); min-height: 44px; padding: 0 36px 0 var(--s-3); border-radius: var(--r-pill); text-align: left;
   border: 0; background: var(--surface-2); color: var(--text); font: inherit; cursor: pointer;
   transition: scale .1s, background-color .15s, color .15s;
 }
 @media (prefers-reduced-motion: no-preference) { .preset:active { scale: .96; } }
-.preset svg { flex: none; color: var(--muted); }
+.preset svg { flex: none; width: 20px; height: 20px; color: var(--muted); }
 .preset-text { display: flex; align-items: baseline; gap: var(--s-1); min-width: 0; white-space: nowrap; }
-.preset { position: relative; }
 .preset[aria-pressed="true"] { background: var(--text); color: var(--bg); }
 .preset[aria-pressed="true"] svg, .preset[aria-pressed="true"] .preset-min { color: var(--bg); }
 .preset .sel-mark { position: absolute; top: 50%; right: 9px; translate: 0 -50%; }
@@ -1397,7 +1388,6 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
 .preset .sel-mark svg { margin: 0; }
 .preset:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 @media (hover: hover) { .preset:not([aria-pressed="true"]):hover { background: var(--hover); } }
-.preset svg { width: 20px; height: 20px; }
 .preset-name { font-weight: 600; font-size: var(--fs-s); }
 .preset-min { font: 400 var(--fs-s)/1.4 var(--font); color: var(--muted); font-variant-numeric: tabular-nums; }
 /* En el móvil, una sola fila de chips que se desliza hasta el borde (se ve asomar la siguiente): con un ejemplo elegido
@@ -1521,7 +1511,6 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: var(--r-
 .report { width: 100%; font: 400 var(--fs-s)/1.5 var(--font); font-variant-numeric: tabular-nums; }
 .split-row { display: flex; gap: var(--s-3); align-items: center; }
 .split-fields { display: grid; gap: var(--s-1); flex: 1; min-width: 0; }
-.center { text-align: center; }
 /* En la demo nada viene de Spotify: sin su logo de atribución. */
 .demo .spotify-attrib { display: none; }
 
@@ -1533,6 +1522,8 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: var(--r-
 @container (min-width: 52rem) {
   .result-grid { grid-template-columns: minmax(0, 21rem) minmax(0, 1fr); column-gap: var(--s-7); align-items: start; }
   .result-side { position: sticky; top: calc(var(--top-h) + var(--s-5)); }
+  /* La columna mide ~500 px (más si lleva avisos): en una ventana más baja, fija, dejaría Reproducir fuera de la vista. */
+  @media (height < 700px) { .result-side { position: static; } }
   .result-body .tracks { margin-top: var(--s-2); }
   /* La lista, a un ancho de lectura (≤ 45rem): número, carátula, título y duración cerca unos de otros. */
   .result-body { max-width: 45rem; }
@@ -1611,19 +1602,19 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: var(--r-
   .sheet { max-width: 34rem; border-radius: var(--r-4); padding: var(--s-5); }
 
   /* Inicio: rejilla 7/5. A la izquierda, tu última baraja en grande (la carátula manda); a la derecha, las mezclas. */
-  .home { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--s-6); align-items: start; margin-top: var(--s-2); }
+  /* «Mezclas guardadas» va encima de su columna: la primera mezcla empieza a la altura de la última baraja. */
+  .home { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--s-6); align-items: start; margin-top: var(--s-7); }
   /* La carátula a 200 px: el título y las acciones tienen ~20rem y el nombre cabe en una línea. */
   .again { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 1fr auto; gap: var(--s-4) var(--s-6); }
   .again-head { display: contents; }
   .again-cover { grid-row: 1 / -1; align-self: center; width: 200px; height: 200px; }
   .again-text { align-self: center; }
   .again-actions { grid-column: 2; align-self: end; }
+  .again > .spotify-attrib { grid-column: 2; }
   .again-actions .again-go { flex: 0 1 auto; padding-inline: var(--s-6); }
   .welcome { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; align-content: center; min-height: 0; padding: var(--s-6); }
   .mix-row .mix-main { min-height: 72px; }
   .again-name { font-size: 2rem; }
-  /* «// MEZCLAS GUARDADAS» va encima de su columna: la primera mezcla empieza a la altura de la última baraja. */
-  .home { margin-top: var(--s-7); }
   .home-side { position: relative; }
   .home-side > h2:first-child { position: absolute; bottom: 100%; left: 0; margin: 0 0 var(--s-3); }
   /* Atajos: una fila de cuatro baldosas bajo las dos columnas. */
@@ -1706,4 +1697,13 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: var(--r-
   .tabs button { padding-inline: 10px; }
   .demo-strip::before { translate: none; }
   .demo-tag { display: none; }
+}
+
+/* Alto contraste (al final, para que ninguna regla base posterior quite el borde): sin rellenos, cada tarjeta, chip y
+   capa flotante lleva su contorno; lo elegido, un borde Highlight más grueso (el foco sigue siendo el contorno). */
+@media (forced-colors: active) {
+  .seg > span, .chip, .preset, .card, .choice, .picked-toggle, .lib-chip,
+  .sheet, .mix-menu, .zoom-dialog, .toast, .flash, .update-banner, .removed-bar, .ptr { border: 1px solid CanvasText; }
+  .seg input:checked + span, .preset[aria-pressed="true"], .choice:has(input:checked), .picked-toggle[aria-expanded="true"] { border: 2px solid Highlight; }
+  select::picker(select) { border: 1px solid CanvasText; }
 }

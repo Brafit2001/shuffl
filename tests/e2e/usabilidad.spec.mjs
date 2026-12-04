@@ -174,6 +174,12 @@ test('resultado 390×844: 3 canciones enteras a la vista y una barra de acciones
   await expect(more).toHaveAttribute('aria-expanded', 'true');
   await expect(page.locator('#share-link')).toBeFocused();
   await expect(page.locator('#panel-shuffle .result-menu [focusgroup]')).toHaveAttribute('aria-label', 'Más acciones');
+  // El «⋯» está a la izquierda: el menú se abre debajo y hacia la derecha, junto a él y sin salirse de la pantalla.
+  const mb = await more.boundingBox();
+  const menuBox = await page.locator('#panel-shuffle .result-menu').boundingBox();
+  expect(Math.abs(menuBox.x - mb.x)).toBeLessThanOrEqual(1);
+  expect(menuBox.y).toBeGreaterThan(mb.y + mb.height - 1);
+  expect(menuBox.x + menuBox.width).toBeLessThanOrEqual(390);
   await page.keyboard.press('ArrowDown');
   await expect(page.locator('#open-pin-result')).toBeFocused();
   await page.keyboard.press('Home');
@@ -184,7 +190,7 @@ test('resultado 390×844: 3 canciones enteras a la vista y una barra de acciones
   await expect(more).toHaveAttribute('aria-expanded', 'false');
   await expect(page.locator('#share-link')).toBeHidden();
   // La demo no promete guardar nada en Spotify.
-  await expect(result.locator('.list-hint, .result-body')).not.toContainText(/(?<!no )se guarda en Spotify/);
+  await expect(result).not.toContainText(/(?<!no )se guarda (solo )?en Spotify/);
   expect(calls).toEqual([]);
 });
 
