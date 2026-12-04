@@ -52,8 +52,6 @@
   --foot: #0b0b0b;
   --primary-line: transparent;
   --veil: rgba(11, 11, 11, .6);
-  --mark-bg: transparent;
-  --mark-fg: var(--accent);
   --bar: var(--accent);
   --bar-line: transparent;
 
@@ -104,7 +102,7 @@
   /* Papeles (claro): enlaces en verde oscuro; lo que flota, blanco; el botón lima, con contorno --control. */
   --link: var(--accent); --link-line: var(--accent);
   --float: var(--surface); --float-hover: var(--hover); --foot: var(--bg); --primary-line: var(--control); --veil: rgba(11, 11, 11, .4);
-  --mark-bg: var(--lime); --mark-fg: var(--on-lime); --bar: var(--lime); --bar-line: var(--text);
+  --bar: var(--lime); --bar-line: var(--text);
   color-scheme: light;
 }
 @media (prefers-color-scheme: light) {
@@ -117,7 +115,7 @@
     /* Papeles (claro): enlaces en verde oscuro; lo que flota, blanco; el botón lima, con contorno --control. */
     --link: var(--accent); --link-line: var(--accent);
     --float: var(--surface); --float-hover: var(--hover); --foot: var(--bg); --primary-line: var(--control); --veil: rgba(11, 11, 11, .4);
-    --mark-bg: var(--lime); --mark-fg: var(--on-lime); --bar: var(--lime); --bar-line: var(--text);
+    --bar: var(--lime); --bar-line: var(--text);
     color-scheme: light;
   }
 }
@@ -186,7 +184,7 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 .top {
   position: sticky; top: 0; z-index: 5;
   display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--s-4);
-  min-height: var(--top-h); padding: var(--s-2) var(--s-4);
+  min-height: var(--top-h); padding: 6px var(--s-4);
 }
 .top::before {
   content: ""; position: absolute; inset: 0; z-index: -1;
@@ -324,6 +322,17 @@ main.setup { padding-top: var(--s-6); padding-bottom: var(--s-7); }
   font: 600 var(--fs-s)/1 var(--font); cursor: pointer;
 }
 @media (hover: hover) { .back-link:hover { background: var(--hover); } }
+/* Atrás de las pantallas secundarias: un círculo de 32 px con el chevron, dentro de un área de 44 px (como en un
+   reproductor). El texto («Volver a Más») solo lo oye el lector. */
+.back-link.back-icon {
+  position: relative; width: 44px; padding: 0; margin: var(--s-2) 0 0 -6px; display: grid; place-items: center;
+  color: var(--text); background: transparent; border-radius: var(--r-pill);
+}
+.back-link.back-icon::before { content: ""; position: absolute; inset: 6px; border-radius: inherit; background: var(--surface-2); transition: background-color .15s; }
+.back-link.back-icon svg { position: relative; width: 22px; height: 22px; stroke-width: 2.25; }
+@media (hover: hover) { .back-link.back-icon:hover { background: transparent; } .back-link.back-icon:hover::before { background: var(--hover); } }
+.back-link.back-icon:active::before { background: var(--pressed); }
+.back-link.back-icon + .tool-title { margin-top: var(--s-2); }
 
 /* ---------- Campos ---------- */
 .text, select, input[type="search"], input[type="date"], input[type="number"] {
@@ -445,6 +454,8 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
 .choice:has(input:checked) { background: var(--selected); }
 @media (hover: hover) { .choice:not(:has(input:checked, input:disabled)):hover { background: var(--hover); } }
 .choice input, .check input { width: 24px; height: 24px; margin: 0; flex: none; }
+/* Un campo de texto dentro de una opción (nombre de la playlist nueva de Ordenar): a todo el ancho. */
+.choice input.text { width: 100%; height: auto; margin-top: var(--s-2); }
 .choice span { display: flex; flex-direction: column; flex: 1; gap: 2px; }
 .choice strong { font-weight: 700; }
 .choice small { color: var(--muted); font-size: var(--fs-s); }
@@ -502,8 +513,8 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
 
 /* ---------- Alta: elegir camino y asistente de un paso a la vista ---------- */
 .setup-req {
-  margin: var(--s-4) 0 0; padding: var(--s-2) var(--s-3); font-size: var(--fs-s);
-  background: var(--surface); border-radius: var(--r-2);
+  margin: var(--s-4) 0 0; padding: var(--s-3) var(--s-4); font-size: var(--fs-s);
+  background: var(--surface-2); border-radius: var(--r-2);
 }
 .setup-paths { display: grid; gap: var(--s-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); margin-top: var(--s-5); }
 .setup-path { display: grid; gap: var(--s-2); align-content: start; }
@@ -513,10 +524,11 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
 .setup-home .brand { flex-direction: row; justify-content: flex-start; gap: var(--s-2); margin-bottom: var(--s-5); }
 .setup-home .brand h1 { font-size: var(--fs-xl); }
 .setup-headline {
-  margin: 0 0 var(--s-3); font: 700 clamp(2rem, 1.7rem + 1.2vw, 2.25rem)/1.06 var(--font); letter-spacing: -.02em;
+  margin: 0 0 var(--s-3); font: 800 clamp(2rem, 1.7rem + 1.2vw, 2.25rem)/1.06 var(--font); letter-spacing: -.02em;
   color: var(--text); text-wrap: balance;
 }
-.setup-headline mark { background: var(--mark-bg); color: var(--mark-fg); padding: 0 .08em; border-radius: var(--r-1); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+/* La palabra que importa, solo en el color de acento (lima en oscuro, verde oscuro en claro): sin recuadro. */
+.setup-headline mark { background: none; color: var(--accent); }
 .setup-home .lead { font-size: 1.0625rem; }
 /* La muestra: naipes con carátulas inventadas y, delante, una playlist barajada con canciones inventadas. Decorativa. */
 .setup-preview { position: relative; margin: var(--s-5) 0 var(--s-2); padding: var(--s-3) 0 var(--s-2) 96px; }
@@ -529,10 +541,10 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
 .sp-card-2 { rotate: -3deg; translate: 8px 0; }
 .sp-card-3 { rotate: 9deg; translate: 18px 14px; }
 .sp-result {
-  position: relative; max-width: 20rem; padding: var(--s-3); background: var(--surface);
-  border-radius: var(--r-3); box-shadow: var(--shadow);
+  position: relative; max-width: 20rem; padding: var(--s-3); background: var(--surface-2);
+  border-radius: var(--r-2); box-shadow: var(--shadow);
 }
-.sp-head { display: flex; align-items: center; gap: var(--s-3); padding-bottom: var(--s-2); border-bottom: 1px solid var(--border); }
+.sp-head { display: flex; align-items: center; gap: var(--s-3); padding-bottom: var(--s-1); }
 .sp-cover { width: 44px; height: 44px; border-radius: var(--r-1); flex: none; }
 .sp-lines { display: grid; gap: 2px; flex: 1; min-width: 0; }
 .sp-lines > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -542,7 +554,7 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
 .sp-song { font: 600 var(--fs-s)/1.25 var(--font); color: var(--text); }
 .sp-meta { font: 400 var(--fs-xs)/1.3 var(--font); color: var(--muted); }
 .sp-go {
-  flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--r-pill);
+  flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--r-pill);
   background: var(--lime); color: var(--on-lime); box-shadow: inset 0 0 0 1px var(--primary-line);
 }
 .sp-go svg { width: 18px; height: 18px; }
@@ -583,20 +595,28 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
 .wizard { margin-top: var(--s-5); scroll-margin-top: var(--s-4); }
 .wizard-count { margin: 0; font: 600 var(--fs-s)/1.4 var(--font); color: var(--muted); font-variant-numeric: tabular-nums; }
 .wizard-steps { list-style: none; padding: 0; margin: var(--s-2) 0 var(--s-4); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
+/* Cada paso: su número en un círculo de 24 px (el actual, relleno --text; hecho, en --accent; pendiente, contorno;
+   opcional, contorno discontinuo), el nombre y su estado debajo. Sin barras ni divisores. */
 .wizard-step {
-  display: flex; align-items: flex-start; gap: var(--s-2); width: 100%; min-height: 48px; padding: var(--s-2) 0 0;
-  border: 0; border-top: 3px solid var(--border); background: transparent; color: var(--muted); text-align: left; font: inherit; cursor: pointer;
+  display: flex; align-items: flex-start; gap: var(--s-2); width: 100%; min-height: 48px; padding: var(--s-1) 0;
+  border: 0; border-radius: var(--r-2); background: transparent; color: var(--muted); text-align: left; font: inherit; cursor: pointer;
 }
-.ws-num { flex: none; font: 700 var(--fs-s)/1.4 var(--font); font-variant-numeric: tabular-nums; }
+.ws-num {
+  flex: none; display: grid; place-items: center; width: 24px; height: 24px; margin-top: -2px; border-radius: var(--r-pill);
+  box-shadow: inset 0 0 0 1.5px var(--control); color: var(--muted);
+  font: 700 var(--fs-s)/1 var(--font); font-variant-numeric: tabular-nums;
+}
 .ws-text { display: flex; flex-direction: column; min-width: 0; }
 .ws-name { font: 600 var(--fs-s)/1.25 var(--font); color: var(--text); overflow-wrap: anywhere; }
 .ws-state { font-size: var(--fs-s); }
-.wizard-steps .done .wizard-step { border-top-color: var(--accent); }
+.wizard-steps .done .ws-num { background: var(--accent); color: var(--on-accent); box-shadow: none; }
 .wizard-steps .done .ws-state::before { content: "✓ "; color: var(--accent); }
-.wizard-steps .current .wizard-step { border-top-color: var(--text); }
+.wizard-steps .current .ws-num { background: var(--text); color: var(--bg); box-shadow: none; }
 .wizard-steps .current .ws-state { color: var(--text); font-weight: 600; }
-/* Saltado («Ya tengo mi Client ID»): ni hecho ni pendiente, opcional; la barra, discontinua. */
-.wizard-steps .skipped .wizard-step { border-top-style: dashed; }
+/* Saltado («Ya tengo mi Client ID»): ni hecho ni pendiente, opcional; el contorno, discontinuo. */
+/* En el móvil estrecho, el número encima del nombre: «Conectar» no se parte. */
+@media (width < 375px) { .wizard-step { flex-direction: column; gap: var(--s-1); } .ws-num { margin-top: 0; } }
+.wizard-steps .skipped:not(.current) .ws-num { box-shadow: none; outline: 1.5px dashed var(--control); outline-offset: -1.5px; }
 .setup-device { margin: 0 0 var(--s-2); font-weight: 600; }
 @media (hover: hover) { .wizard-step:hover .ws-name { text-decoration: underline; text-underline-offset: .15em; } }
 .step-panel { padding: var(--s-5) var(--s-4); background: var(--surface); border-radius: var(--r-3); }
@@ -644,11 +664,10 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
 .setup-list { margin: var(--s-2) 0 0; padding-left: 1.2rem; }
 .setup-list > li { margin: var(--s-2) 0; }
 .setup-list > li > .btn { display: flex; width: 100%; margin-top: var(--s-2); }
-/* Paso 2 del alta (y de la guía): tres bloques numerados (abrir, rellenar, copiar), separados por una línea. */
+/* Paso 2 del alta (y de la guía): tres bloques numerados (abrir, rellenar, copiar), separados por el espacio. */
 .step-panel, .guide-steps .step { container-type: inline-size; }
 .substeps { list-style: none; margin: var(--s-4) 0 0; padding: 0; display: grid; gap: var(--s-5); }
 .substep { display: grid; gap: var(--s-3); min-width: 0; }
-.substep + .substep { padding-top: var(--s-5); border-top: 1px solid var(--border); }
 .substep p { margin: 0; }
 .substep > .btn { width: 100%; }
 .substep-title {
@@ -661,8 +680,8 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
 }
 /* El formulario de Spotify, campo → valor: el nombre tal cual (en inglés, mono) con su explicación al lado y lo que hay
    que poner debajo (o a la derecha si cabe), con «Copiar» en los textos. */
-.fields { margin: 0; display: grid; border-top: 1px solid var(--border); }
-.field { display: grid; gap: var(--s-1); padding: var(--s-3) 0; border-bottom: 1px solid var(--border); min-width: 0; }
+.fields { margin: 0; display: grid; gap: var(--s-4); }
+.field { display: grid; gap: var(--s-1); min-width: 0; }
 .field dt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s-2); }
 /* El nombre del campo tal cual sale en Spotify (en inglés), en texto normal: se reconoce sin parecer código. */
 .field-name { font: 600 var(--fs-s)/1.4 var(--font); color: var(--text); overflow-wrap: anywhere; }
@@ -678,10 +697,9 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
 .copybox.field-box .copy-value { flex: 999 1 11rem; }
 .copybox.field-box .field-copy { flex: 0 0 auto; margin-left: auto; }
 .fields-more { margin-top: var(--s-2); }
-.fields-more > .fields { margin-top: var(--s-1); }
+.fields-more > .fields { margin-top: var(--s-2); }
 .field-copy[data-copied] { background: var(--selected); }
 .field-note { font-size: var(--fs-s); color: var(--muted); }
-.field:last-child { border-bottom: 0; padding-bottom: 0; }
 @container (min-width: 32rem) {
   .field { grid-template-columns: minmax(0, 12rem) minmax(0, 1fr); column-gap: var(--s-4); align-items: start; }
   .field dt { flex-direction: column; gap: 0; padding-top: .6875rem; }
@@ -794,13 +812,14 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
 }
 .toast p { flex: 1 1 100%; margin: 0; }
 
-/* ---------- Tarjetas de navegación (Descubrir, Más) ----------
-   Tres pesos: la entrada destacada (.feature, una por pantalla, con el icono en lima sólido), baldosas compactas en
-   rejilla (.tile; .tile.wide a lo ancho) y filas de lista sin tarjeta (.list-row, con flecha). Las tarjetas se ven por
-   su relleno (--surface), sin borde ni sombra; al pasar el puntero, --hover. Los iconos, en una baldosa neutra. */
-.cards { display: grid; gap: var(--s-3); margin-top: var(--s-3); }
+/* ---------- Tarjetas de navegación (Descubrir, Más, atajos de Inicio) ----------
+   Tres pesos, como los accesos de un reproductor: la entrada destacada (.feature, una por pantalla, con el icono en
+   lima sólido), baldosas en rejilla (.tile; .tile.wide a lo ancho) y filas sin tarjeta (.list-row y .promo). Las
+   tarjetas se ven por su relleno (--surface), sin borde ni sombra; al pasar el puntero, --hover. Las baldosas se pulsan
+   enteras y no llevan flecha; las filas sí (llevan a otro nivel). Los iconos, en una baldosa neutra. */
+.cards { display: grid; gap: var(--s-2); margin-top: var(--s-3); }
 .card {
-  display: flex; align-items: center; gap: var(--s-4); width: 100%; min-height: 76px; padding: var(--s-4); text-align: left;
+  display: flex; align-items: center; gap: var(--s-3); width: 100%; min-height: 64px; padding: var(--s-3); text-align: left;
   background: var(--surface); color: var(--text); border: 0; border-radius: var(--r-2);
   font: inherit; cursor: pointer; transition: background-color .15s, scale .1s;
 }
@@ -808,100 +827,105 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
 .card:active { background: var(--pressed); }
 @media (hover: hover) { .card:hover { background: var(--hover); } }
 .card-icon {
-  flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--r-2);
+  flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--r-1);
   background: var(--surface-2); color: var(--text);
 }
 .card-icon svg { width: 22px; height: 22px; }
 .card-text { display: block; min-width: 0; }
-.card-title { display: block; font: 700 var(--fs-l)/1.25 var(--font); }
-.card-sub { display: block; margin-top: 2px; font-size: var(--fs-s); color: var(--muted); }
-.card.feature { grid-column: 1 / -1; min-height: 112px; padding: var(--s-5) var(--s-4); }
-.card.feature .card-icon { width: 48px; height: 48px; background: var(--lime); color: var(--on-lime); box-shadow: inset 0 0 0 1px var(--primary-line); }
-.card.feature .card-icon svg { width: 26px; height: 26px; }
-.card.feature .card-title { font-size: var(--fs-xl); }
-/* Miniatura decorativa de la prueba: diez barras casi iguales a la derecha de la tarjeta destacada. */
+.card-title { display: block; font: 700 var(--fs-m)/1.25 var(--font); }
+.card-sub { display: block; margin-top: 2px; font-size: var(--fs-s); line-height: 1.35; color: var(--muted); }
+.card.feature { grid-column: 1 / -1; min-height: 88px; gap: var(--s-4); padding: var(--s-4); }
+.card.feature .card-icon { width: 56px; height: 56px; background: var(--lime); color: var(--on-lime); box-shadow: inset 0 0 0 1px var(--primary-line); }
+.card.feature .card-icon svg { width: 28px; height: 28px; }
+.card.feature .card-title { font-size: var(--fs-xl); line-height: 1.2; }
+/* Miniatura decorativa de la prueba: diez barras casi iguales (en Más, como icono de su fila). */
 .proof-mini { flex: none; margin-left: auto; display: flex; align-items: flex-end; gap: 2px; width: 64px; height: 36px; border-bottom: 1px solid var(--control); }
 .proof-mini span { flex: 1; height: var(--v); background: var(--bar); box-shadow: inset 0 0 0 1px var(--bar-line); border-radius: 2px 2px 0 0; }
 .cards.tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; }
-/* Baldosas: dos por fila en el móvil; icono y nombre en una línea y la explicación debajo. */
+/* Baldosas: dos por fila en el móvil; icono y nombre en una línea y la explicación debajo, a todo el ancho. */
 .card.tile {
-  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; align-content: start; gap: var(--s-2) 10px;
-  min-height: 0; padding: var(--s-3) var(--s-3) var(--s-4);
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; align-content: start; gap: var(--s-2);
+  min-height: 0; padding: var(--s-3);
 }
 .card.tile .card-text { display: contents; }
 .card.tile .card-icon { width: 36px; height: 36px; }
 .card.tile .card-icon svg { width: 20px; height: 20px; }
-.card.tile .card-title { font-size: var(--fs-m); line-height: 1.25; overflow-wrap: anywhere; }
+.card.tile .card-title { line-height: 1.25; overflow-wrap: break-word; }
 .card.tile .card-sub { grid-column: 1 / -1; margin: 0; }
-.card.tile.wide { grid-column: 1 / -1; display: flex; gap: var(--s-4); align-items: center; padding: var(--s-4); }
+.card.tile.wide { grid-column: 1 / -1; display: flex; gap: var(--s-3); align-items: center; }
 .card.tile.wide .card-text { display: block; }
 .card.tile.wide .card-sub { margin-top: 2px; }
+/* Por debajo de 375 px dos columnas no dan para «Duplicados» junto a su icono: una columna de baldosas horizontales. */
+@media (width < 375px) {
+  .cards.tiles:not(.home-quick-mini) { grid-template-columns: minmax(0, 1fr); }
+  .card.tile:not(.mini) { display: flex; gap: var(--s-3); }
+  .card.tile:not(.mini) .card-text { display: block; }
+  .card.tile:not(.mini) .card-sub { margin-top: 2px; }
+}
 /* Filas de lista: planas, sin superficie, borde ni divisor; icono, texto y flecha, y fondo al pasar. */
 .cards.rows { gap: 0; }
 .card.list-row {
-  gap: var(--s-3); min-height: 64px; padding: var(--s-3) var(--s-1) var(--s-3) var(--s-2); background: transparent;
+  gap: var(--s-3); min-height: 64px; padding: var(--s-2) var(--s-1) var(--s-2) var(--s-2); background: transparent;
   border-radius: var(--r-row);
 }
 .card.list-row .card-icon { width: 32px; height: 32px; background: transparent; }
 .card.list-row .card-title { font: 600 var(--fs-m)/1.3 var(--font); }
 .card-chevron { flex: none; margin-left: auto; display: grid; align-self: center; color: var(--muted); }
 .card-chevron svg { width: 20px; height: 20px; }
-/* Toda tarjeta abre otra pantalla: la flecha lo dice. En la baldosa va en la línea del nombre. */
-/* En la baldosa del móvil la flecha va abajo, junto a la explicación: el nombre conserva todo el ancho (sin partir
-   «Duplicados» a mitad de palabra). */
-.card.tile { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto 1fr; align-content: stretch; }
-.card.tile .card-title { grid-column: 2 / -1; }
-.card.tile .card-sub { grid-column: 1 / 3; align-self: start; }
-/* En la baldosa de dos columnas, la flecha siempre abajo a la derecha; en las tarjetas horizontales (destacada, baldosa
-   a lo ancho, filas y baldosas de escritorio), centrada en vertical. Con filas de la misma altura, en el mismo sitio. */
-.card.tile .card-chevron { grid-column: 3; grid-row: 2; align-self: end; margin-right: calc(-1 * var(--s-1)); }
-.card.tile.wide .card-chevron { align-self: center; margin-right: 0; }
 .proof-mini + .card-chevron { margin-left: 0; }
 /* Entrada destacada compacta (Más · Sobre Shuffl, ronda 5): una fila de 56-72 px; el minigráfico de la prueba hace de
    icono (sin otro icono al lado). */
 .card.promo { min-height: 64px; gap: var(--s-3); padding: var(--s-3) var(--s-2) var(--s-3) var(--s-4); }
 .card.promo .proof-mini { margin-left: 0; width: 52px; height: 32px; }
-.card.promo .card-title { font: 700 var(--fs-m)/1.3 var(--font); }
 .card.promo .card-sub { margin-top: 0; }
 .card.list-row:focus-visible { outline-offset: -2px; }
 .card.list-row:active { scale: 1; background: var(--pressed); }
 @media (hover: hover) { .card.list-row:hover { background: var(--hover); } }
 
 /* ---------- Inicio ---------- */
+.home-hello { margin: var(--s-4) 0 0; }
 .home { display: grid; gap: var(--s-4); margin-top: var(--s-4); }
 .home-quick { display: none; }
-/* Móvil: dos atajos en una fila compacta (baldosas sin explicación, 56 px) bajo la última baraja. */
-.home-quick-mini { margin-top: 0; gap: var(--s-3); }
-.card.tile.mini { display: flex; align-items: center; gap: var(--s-2); min-height: 56px; padding: var(--s-2) var(--s-2) var(--s-2) var(--s-3); }
-.card.tile.mini .card-text { display: block; }
-.card.tile.mini .card-icon { width: 32px; height: 32px; }
-.card.tile.mini .card-title { font-size: var(--fs-m); text-wrap: balance; }
-.card.tile.mini .card-chevron { margin: 0 0 0 auto; align-self: center; }
-.card.tile.mini .card-chevron svg { width: 18px; height: 18px; }
+/* Accesos de Inicio, como los de un reproductor: tarjeta horizontal (--surface-2, radio 6) con el icono en un bloque
+   cuadrado pegado a la izquierda y el nombre al lado. En el móvil, dos en una fila de 56 px y sin explicación. */
+.home-quick-mini { margin-top: 0; gap: var(--s-2); }
+.card.tile.mini, .home-quick .card.tile {
+  display: flex; align-items: center; gap: var(--s-3); min-height: 56px; padding: 0 var(--s-2) 0 0; overflow: hidden;
+  background: var(--surface-2); border-radius: var(--r-row);
+}
+@media (hover: hover) { .card.tile.mini:hover, .home-quick .card.tile:hover { background: var(--hover); } }
+.card.tile.mini:active, .home-quick .card.tile:active { background: var(--pressed); }
+.card.tile.mini .card-text, .home-quick .card.tile .card-text { display: block; }
+.card.tile.mini .card-icon, .home-quick .card.tile .card-icon {
+  align-self: stretch; width: 56px; height: auto; min-height: 56px; border-radius: 0; background: var(--pressed);
+}
+.card.tile.mini .card-icon svg { width: 22px; height: 22px; }
+.card.tile.mini .card-title { font: 700 var(--fs-s)/1.25 var(--font); text-wrap: balance; }
 .home-main, .home-side { display: grid; gap: var(--s-4); align-content: start; min-width: 0; }
 .home h2 { margin: var(--s-4) 0 0; }
-.again {
-  display: grid; gap: var(--s-5); padding: var(--s-5) var(--s-4) var(--s-4); background: var(--surface);
-  border-radius: var(--r-3);
-}
+/* Tu última baraja: la entrada destacada, sin marco (sobre el fondo): carátula grande, título, cuándo y las acciones
+   (barajar otra vez, la principal; elegir otras, un enlace). */
+.again { display: grid; gap: var(--s-4); }
 .again-head { display: flex; gap: var(--s-4); align-items: center; min-width: 0; }
 .again-cover {
-  flex: none; width: 84px; height: 84px; border-radius: var(--r-1); object-fit: contain; display: grid; place-items: center;
+  flex: none; width: 112px; height: 112px; border-radius: var(--r-1); object-fit: contain; display: grid; place-items: center;
   background: var(--surface-2); color: var(--muted);
 }
-.again-cover.liked { background: var(--surface-2); color: var(--accent); font-size: 1.8rem; }
-.again-text { min-width: 0; }
+.again-cover svg { width: 32px; height: 32px; }
+.again-cover.liked { background: var(--surface-2); color: var(--accent); font-size: 2.25rem; }
+.again-text { min-width: 0; padding-right: var(--s-4); }
 .again-kicker { margin: 0; font: 600 var(--fs-s)/1.4 var(--font); color: var(--muted); }
 .again-name {
   margin: var(--s-1) 0; font: 800 clamp(1.375rem, 1rem + 2vw, 1.625rem)/1.1 var(--font); letter-spacing: -.02em; color: var(--text);
   overflow-wrap: break-word; hyphens: auto; text-wrap: balance;
 }
-/* En el móvil, la carátula algo menor: el nombre (a veces largo) tiene sitio sin tocar el borde de la tarjeta. */
-@media (width < 480px) { .again-cover { width: 72px; height: 72px; } }
+/* En el móvil estrecho, la carátula algo menor: el nombre (a veces largo) tiene sitio. */
+@media (width < 375px) { .again-cover { width: 88px; height: 88px; } }
 .again-when { margin: 0; font-size: var(--fs-s); color: var(--muted); }
-.again-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: var(--s-3); }
-.again-go { min-height: 52px; }
-.welcome { text-align: left; }
+.again-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); }
+.again-actions .again-go { flex: 1 1 100%; }
+.again-actions .btn.ghost { padding-inline: 0; }
+.welcome { text-align: left; padding: var(--s-5) var(--s-4) var(--s-4); background: var(--surface); border-radius: var(--r-3); }
 .welcome .again-name { font-size: var(--fs-2xl); }
 
 /* Mezclas guardadas (v1.6): toda la fila baraja, con el icono de barajar a la vista (sin aro; un círculo lima al pasar
@@ -911,8 +935,11 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
   position: relative; display: flex; align-items: center; gap: var(--s-1); padding-right: var(--s-1);
   background: transparent; border-radius: var(--r-row); transition: background-color .15s;
 }
-.mix-row + .mix-row { margin-top: calc(-1 * var(--s-3)); }
+.mix-row + .mix-row { margin-top: calc(-1 * var(--s-4)); }
 .mix-row .mix-main { flex: 1; min-width: 0; min-height: 64px; gap: var(--s-3); border: 0; background: transparent; padding: var(--s-2); }
+/* Como una fila de biblioteca: el icono del tipo en un hueco de carátula de 48 px. */
+.mix-row .card-icon { width: 48px; height: 48px; border-radius: var(--r-1); }
+.mix-row .card-sub { margin-top: 0; }
 .mix-text { flex: 1; min-width: 0; }
 .mix-row .card-sub { overflow-wrap: anywhere; }
 .mix-play {
@@ -970,10 +997,10 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
    Un solo bloque de controles (periodo y, con la imagen hecha, formato) → la imagen → «Compartir imagen» justo debajo
    (en el móvil, fijo encima de las pestañas). Si la imagen es de otro periodo, se atenúa, Compartir se desactiva y el
    aviso dice cuál es; «Actualizar tu top» pasa a ser la acción principal. */
-.summary-controls {
-  margin-top: var(--s-4); padding: var(--s-4); background: var(--surface);
-  border-radius: var(--r-3);
-}
+.summary-controls { margin-top: var(--s-4); }
+/* Periodo y formato: chips a su medida en una fila (no segmentos a partes iguales), como los filtros de un reproductor. */
+.summary-controls .segmented { display: flex; flex-wrap: wrap; }
+.summary-controls .seg > span { padding-inline: var(--s-3); white-space: nowrap; overflow-wrap: normal; }
 .summary-controls .field-label { margin-top: 0; }
 .summary-controls .segmented { margin-top: var(--s-2); }
 .summary-format { margin-top: var(--s-4); }
@@ -991,7 +1018,7 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
 .summary-out.is-stale .summary-preview { opacity: .35; }
 /* La vista previa y, a su lado, «Ampliar» (debajo si no cabe). En el móvil, entera y como mucho de unos 360 px de alto:
    así Compartir y «Crear playlist con mi top» quedan cerca. En escritorio se ve grande y «Ampliar» sobra. */
-.summary-frame { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s-3); }
+.summary-frame { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: var(--s-3); }
 .summary-frame .summary-preview { margin: 0; }
 .summary-zoom { flex: none; }
 @media (width < 1024px) { .summary-preview { width: auto; height: auto; max-width: min(280px, 100%); max-height: 360px; } }
@@ -1018,15 +1045,6 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
   /* Imagen de otro periodo: la acción es «Actualizar tu top» (en los controles), no un Compartir desactivado fijo. */
   .summary-out.is-stale .summary-share { display: none; }
 }
-/* Periodo en chips de una línea («✓ 4 semanas · 6 meses · Siempre»); solo por debajo de 375 px puede partirse. */
-#summary-range .seg > span { padding-inline: var(--s-1); }
-@media (min-width: 375px) { #summary-range .seg > span { white-space: nowrap; overflow-wrap: normal; } }
-/* Dentro del bloque de controles, en el móvil: un poco menos de margen y de letra para que «✓ 4 semanas» quepa en su chip. */
-@media (width < 480px) {
-  .summary-controls { padding: var(--s-3); }
-  #summary-range .seg > span { font-size: var(--fs-s); }
-}
-@media (width < 375px) { #summary-range .seg > span { font-size: var(--fs-xs); overflow-wrap: normal; } }
 /* «Crear playlist con mi top»: la otra salida, justo después de Compartir y con su mismo ancho. */
 .summary-make { display: flex; width: 100%; margin-top: var(--s-3); }
 .summary-list { list-style: none; padding: 0; margin: var(--s-2) 0; }
@@ -1572,12 +1590,12 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: var(--r-
   .setup-home .sp-deck { top: var(--s-5); width: 168px; height: 168px; }
   .setup-home .sp-card { width: 136px; height: 136px; }
   .setup-home .sp-result { max-width: 26rem; padding: var(--s-5); }
-  .setup-home .sp-head { gap: var(--s-4); padding-bottom: var(--s-3); }
+  .setup-home .sp-head { gap: var(--s-4); padding-bottom: var(--s-2); }
   .setup-home .sp-cover { width: 56px; height: 56px; }
   .setup-home .sp-title { font-size: var(--fs-l); }
   .setup-home .sp-tracks { gap: var(--s-3); margin-top: var(--s-3); }
   .setup-home .sp-thumb { width: 36px; height: 36px; }
-  .setup-home .sp-go { width: 40px; height: 40px; }
+  .setup-home .sp-go { width: 48px; height: 48px; }
   /* Un solo borde izquierdo en todas las pantallas: el de la cabecera. Las de una tarea usan una columna de lectura
      (--read) alineada a la izquierda, no centrada; Inicio, Barajar, Descubrir y Más usan todo el ancho. */
   .panel { max-width: var(--read); margin-inline: 0; }
@@ -1595,15 +1613,14 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: var(--r-
   /* Inicio: rejilla 7/5. A la izquierda, tu última baraja en grande (la carátula manda); a la derecha, las mezclas. */
   .home { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--s-6); align-items: start; margin-top: var(--s-2); }
   /* La carátula a 200 px: el título y las acciones tienen ~20rem y el nombre cabe en una línea. */
-  .again {
-    grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 1fr auto; gap: var(--s-4) var(--s-6); padding: var(--s-6);
-  }
+  .again { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 1fr auto; gap: var(--s-4) var(--s-6); }
   .again-head { display: contents; }
   .again-cover { grid-row: 1 / -1; align-self: center; width: 200px; height: 200px; }
   .again-text { align-self: center; }
   .again-actions { grid-column: 2; align-self: end; }
-  .welcome { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; align-content: center; min-height: 0; }
-  .mix-row .mix-main { min-height: 96px; }
+  .again-actions .again-go { flex: 0 1 auto; padding-inline: var(--s-6); }
+  .welcome { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; align-content: center; min-height: 0; padding: var(--s-6); }
+  .mix-row .mix-main { min-height: 72px; }
   .again-name { font-size: 2rem; }
   /* «// MEZCLAS GUARDADAS» va encima de su columna: la primera mezcla empieza a la altura de la última baraja. */
   .home { margin-top: var(--s-7); }
@@ -1613,7 +1630,13 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: var(--r-
   .home-quick { display: block; grid-column: 1 / -1; }
   .home-quick-mini { display: none; }
   .home-quick > h2 { margin-top: var(--s-4); }
-  .home-quick .cards.tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-4); }
+  .home-quick .cards.tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-3); }
+  /* En escritorio los atajos llevan su explicación: el bloque del icono crece a 80 px. */
+  .home-quick .card.tile { min-height: 80px; padding-block: 0; }
+  .home-quick .card.tile .card-icon { width: 80px; min-height: 80px; }
+  .home-quick .card.tile .card-icon svg { width: 28px; height: 28px; }
+  .home-quick .card.tile .card-title { font-size: var(--fs-m); }
+  .home-quick .card.tile .card-text { padding-block: var(--s-2); }
 
   /* Descubrir: los dos grupos lado a lado, a la misma altura. Más: herramientas en tres columnas y la cuenta en filas
      de tres. */
@@ -1623,21 +1646,17 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: var(--r-
   #panel-discover .card-group .cards { grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; }
   .discover-note { margin-top: var(--s-4); }
   #panel-discover > .lead { margin-bottom: var(--s-2); }
-  .card.feature { padding: var(--s-5); min-height: 148px; }
-  #panel-more .cards.tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); }
-  .card.tile { display: flex; align-items: flex-start; gap: var(--s-4); padding: var(--s-5); }
-  /* La flecha, a la altura del centro del icono (40 px) en todas las baldosas, sea cual sea el largo del texto. */
-  .card.tile .card-chevron { align-self: flex-start; margin: 10px 0 0 auto; }
-  /* Descubrir: textos de una línea en baldosas altas; centrados en vertical, con la flecha también al centro. */
-  #panel-discover .card.tile { align-items: center; }
-  #panel-discover .card.tile .card-chevron { align-self: center; margin-top: 0; }
-  .card.tile .card-text { display: block; }
-  .card.tile .card-icon { width: 44px; height: 44px; }
-  .card.tile .card-icon svg { width: 22px; height: 22px; }
-  .card.tile .card-title { font-size: var(--fs-l); }
-  .card.tile .card-sub { margin-top: var(--s-1); }
-  /* Ronda 6: más presencia en el escritorio. Baldosas de 148 px (Atajos, Descubrir y Más) y el texto que informa a 15 px. */
-  .home-quick .card.tile, #panel-discover .card, #panel-more .cards.tiles .card.tile { min-height: 148px; }
+  .card.feature { padding: var(--s-5); }
+  #panel-more .cards.tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3); }
+  /* Baldosas de escritorio: el icono a la izquierda y nombre y explicación al lado, sin flecha (se pulsan enteras). */
+  :is(#panel-more, #panel-discover) .card.tile { display: flex; align-items: center; gap: var(--s-4); padding: var(--s-4); }
+  :is(#panel-more, #panel-discover) .card.tile .card-text { display: block; }
+  :is(#panel-more, #panel-discover) .card.tile .card-icon { width: 44px; height: 44px; }
+  :is(#panel-more, #panel-discover) .card.tile .card-icon svg { width: 22px; height: 22px; }
+  :is(#panel-more, #panel-discover) .card.tile .card-title { font-size: var(--fs-l); }
+  :is(#panel-more, #panel-discover) .card.tile .card-sub { margin-top: 2px; }
+  /* Descubrir: los dos grupos a la misma altura. */
+  #panel-discover .card { min-height: 112px; }
   .card-sub, .discover-note, .again-when, .setup-path p, .field-note, .note, .demo-note, .cta-skip, .picked-total,
   .source-line, .dest-line p, p.muted.small, .muted.small > span { font-size: .9375rem; }
   .card.list-row .card-sub { font-size: .9375rem; }

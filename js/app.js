@@ -107,6 +107,7 @@ const ICONS = {
   check: ['M20 6 9 17l-5-5'],
   play: ['M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5Z'],
   chevron: ['m9 6 6 6-6 6'],
+  back: ['m15 6-6 6 6 6'],
   external: ['M14 4h6v6', 'M20 4 10 14', 'M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'],
   // Ejemplos por tiempo (v1.6): el mismo trazo de 2 px que el resto, en vez de emoji (que cambian con cada sistema).
   commute: ['M5 17H3v-4.5L5.5 7h13l2.5 5.5V17h-2', 'M3 12.5h18', 'M9 17h6', 'M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4', 'M17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4'],
@@ -2408,10 +2409,13 @@ function toolPanel(id, title, lead, status, ...body) {
     backBar(), h('h2', { class: 'tool-title' }, title), h('p', { class: 'lead' }, lead), ...body, status.el);
 }
 
-/** «‹ Más», «‹ Descubrir»…: vuelve a la pantalla de la que se vino (o a su pestaña). */
+/**
+ * Atrás: un botón de icono redondo (‹), como el de un reproductor; el lector oye «Volver a Más», «Volver a Descubrir»…
+ * Vuelve a la pantalla de la que se vino (o a su pestaña).
+ */
 function backBar(id) {
-  const label = h('span', {});
-  const btn = h('button', { class: 'back-link', type: 'button', id, onclick: () => S.back() }, h('span', { 'aria-hidden': 'true' }, '‹ '), label);
+  const label = h('span', { class: 'visually-hidden' });
+  const btn = h('button', { class: 'back-link back-icon', type: 'button', id, onclick: () => S.back() }, icon(...ICONS.back), label);
   btn.sync = () => { label.textContent = t('backTo', { name: t(TAB_LABEL[S.backTarget()] ?? 'tabHome') }); };
   BACK_BARS.add(btn);
   return btn;
@@ -3908,12 +3912,13 @@ const tabOf = (key) => PARENT[key] ?? key;
 
 /**
  * Entrada a una pantalla. `extra`: «feature» (la destacada, una por pantalla), «tile» (baldosa de una rejilla), «tile
- * wide» (baldosa a lo ancho) o «list-row» (fila de lista sin tarjeta). Todas llevan flecha: abren otra pantalla.
+ * wide» (baldosa a lo ancho), «promo» (fila destacada) o «list-row» (fila de lista sin tarjeta). Solo las filas llevan
+ * flecha: en una baldosa entera sobra (toda ella se pulsa).
  */
 const navCard = (key, title, sub, extra = '', { id = `card-${key}`, iconKey = PANEL_ICON[key] ?? key, onclick = () => S.show(key) } = {}) => h('button', { class: `card ${extra}`.trim(), type: 'button', id, onclick },
   h('span', { class: 'card-icon' }, icon(...ICONS[iconKey])),
   h('span', { class: 'card-text' }, h('span', { class: 'card-title' }, title), sub ? h('span', { class: 'card-sub' }, sub) : null),
-  h('span', { class: 'card-chevron', 'aria-hidden': 'true' }, icon(...ICONS.chevron)));
+  /list-row|promo/.test(extra) ? h('span', { class: 'card-chevron', 'aria-hidden': 'true' }, icon(...ICONS.chevron)) : null);
 
 function discoverPanel() {
   return h('section', { class: 'panel', id: 'panel-discover', hidden: true },
@@ -3997,7 +4002,9 @@ function lastCover(mix) {
 
 function homePanel() {
   const slot = h('div', { class: 'home' });
-  const panel = h('section', { class: 'panel', id: 'panel-home', hidden: true }, slot);
+  // Saludo según la hora, como título de la pantalla (en caja de frase).
+  const hello = h('h2', { class: 'tool-title home-hello' });
+  const panel = h('section', { class: 'panel', id: 'panel-home', hidden: true }, hello, slot);
   /**
    * Mezcla guardada (v1.6): toda la fila baraja (con el botón redondo de barajar a la vista) y lo demás (atajo de Siri,
    * editar, borrar) va en «⋯», un popover con sus botones que se cierra con Esc o tocando fuera.
@@ -4030,6 +4037,8 @@ function homePanel() {
       menu);
   };
   panel.refresh = () => {
+    const hour = new Date().getHours();
+    hello.textContent = t(hour >= 6 && hour < 13 ? 'helloMorning' : hour >= 6 && hour < 21 ? 'helloAfternoon' : 'helloEvening');
     const raw = getItem(KEYS.lastMix);
     const mix = raw && sanitizeMix({ ...raw, id: 'last', name: 'last' });
     const mixes = getMixes();
@@ -4057,7 +4066,7 @@ function homePanel() {
             when ? h('p', { class: 'again-when' }, t('againWhen', { when })) : null)),
         h('div', { class: 'again-actions' },
           h('button', { class: 'btn primary again-go', type: 'button', id: 'card-last-mix', onclick: () => S.runMix(mix, origin) }, icon(...ICONS.shuffle), h('span', {}, t('againBtn'))),
-          h('button', { class: 'btn', type: 'button', id: 'hero-other', onclick: () => S.show('shuffle') }, t('heroOther'))))
+          h('button', { class: 'btn ghost', type: 'button', id: 'hero-other', onclick: () => S.show('shuffle') }, t('heroOther'))))
       : h('article', { class: 'again welcome', id: 'welcome-card' },
         h('h2', { class: 'again-name' }, t('welcomeTitle')),
         h('p', { class: 'muted' }, t('welcomeText')),

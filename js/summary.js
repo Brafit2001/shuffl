@@ -118,8 +118,9 @@ export async function renderSummary(data, format) {
   ctx.fillText(data.range, L.range.x, L.range.y);
 
   for (const head of L.heads) {
+    // Títulos de sección en blanco y 700, como los estantes de un reproductor; los datos secundarios, en gris.
     ctx.font = `700 ${head.size}px ${FONT}`;
-    ctx.fillStyle = SUMMARY_COLORS.muted;
+    ctx.fillStyle = SUMMARY_COLORS.text;
     ctx.fillText(head.kind === 'artists' ? data.artistsLabel : data.tracksLabel, head.x, head.y + head.size);
   }
 

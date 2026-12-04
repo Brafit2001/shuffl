@@ -48,7 +48,7 @@ resuelve a su manera.
 
 | Papel | Oscuro | Claro |
 |---|---|---|
-| `--link` (enlaces, botones fantasma, «Más opciones», «‹ Atrás») | `text` | `accent` (verde oscuro, AA) |
+| `--link` (enlaces, botones fantasma, «Más opciones», «Volver a la selección») | `text` | `accent` (verde oscuro, AA) |
 | `--link-line` (subrayado de los enlaces) | `accent` (lima) | `accent` (verde oscuro) |
 | `--float` / `--float-hover` (hojas, menús ⋯, avisos y su fila al pasar) | `hover` / `pressed` | `surface` / `hover` |
 | `--foot` (pestañas y barras fijas del móvil, y el final de su degradado) | `#0B0B0B` | `bg` |
@@ -57,7 +57,6 @@ resuelve a su manera.
 | `--tint-mix` (tinte del resultado con el color de la carátula) | 20 % | 10 % (AA para los enlaces `accent`) |
 | `--cover-line` (filo interior de las carátulas) | blanco al 8 % | tinta al 20 %, para que una carátula blanca no se funda con la tarjeta |
 | `--bar` (barras de los gráficos) | lima | lima con filo en `text` |
-| `--mark-*` (la palabra resaltada del titular del alta) | texto lima | relleno lima con texto negro |
 
 ## Logo
 
@@ -104,8 +103,7 @@ en la caché del service worker. Las portadas y «Tu top en una imagen» la usan
 Escala (tokens `--fs-*`, en `rem`): 13 · 14 · 16 · 18 · 22 · 28→36 · 32→44 px. Las dos últimas crecen con la pantalla
 (`clamp`): el titular de pantalla mide 32 px en el móvil y 44 px en escritorio. Cuerpo a 16 px y nada de lo que
 informa (pestañas, recuentos, metadatos, duraciones, ejes, avisos) por debajo de 14 px. Los 13 px (`--fs-xs`) quedan
-solo para la muestra decorativa del alta, el aviso legal del pie del alta y los segmentos de periodo de Tu
-resumen en pantallas de menos de 375 px. Pesos: 400 el texto, 500 nombres de fila, 600 chips y metadatos destacados,
+solo para la muestra decorativa del alta y el aviso legal del pie del alta. Pesos: 400 el texto, 500 nombres de fila, 600 chips y metadatos destacados,
 700 botones y títulos de sección, 800 titulares de pantalla. Los titulares grandes, con `letter-spacing: -.02em`.
 Todo en caja de frase: nada de mayúsculas ni de rótulos `//`.
 
@@ -145,24 +143,26 @@ titular del alta mide `clamp(48px, 4.2vw, 64px)`.
   «Demo» junto a la marca. Si la etiqueta no cabe sin tocar «Conectar mi Spotify», la franja no se recoge.
 - Ningún botón corta su texto con «…»: si no cabe en una línea, pasa a dos o a una fila propia (`flex-wrap` con
   `min-width: fit-content`). Lo comprueba `tests/e2e/usabilidad.spec.mjs` a 320, 390 y 1440 px.
+- En las pantallas secundarias (herramientas, Ajustes, Tu top, ¿Es aleatorio?…), atrás es un botón de icono, como
+  en un reproductor: el chevron en un círculo `surface2` de 32 px dentro de un área de 44 px, encima del título; el
+  lector oye «Volver a Más», «Volver a Descubrir»…
 - Los ejemplos por tiempo, en el móvil, van en una sola fila que se desliza (`.presets`, chips de 44 px, sin barra de
   scroll en táctil) y sangran hasta el borde de la pantalla; el elegido se desplaza hasta verse entero.
 - Descubrir y Más tienen tres pesos: la entrada destacada (`.card.feature`), baldosas compactas en rejilla (`.tile`,
   dos por fila en el móvil y tres en el escritorio de Más; `.tile.wide` a lo ancho) y, para la cuenta y la app, filas
   de lista sin tarjeta (`.list-row`: icono, texto y flecha, sin divisores; «Deshacer último cambio» tiene
-  la suya y lleva a su apartado de Ajustes). Toda tarjeta que abre otra
-  pantalla lleva la flecha (`.card-chevron`).
-- Las baldosas de una misma rejilla miden lo mismo (la más alta manda; en el escritorio, 148 px como mínimo, con el
-  icono de 44 px) y llevan la flecha en el mismo sitio: abajo a
-  la derecha en el móvil; en el escritorio, a la altura del centro del icono (en Descubrir, con textos de una línea,
-  todo centrado en vertical). Las anchas y la destacada, con la flecha centrada.
+  la suya y lleva a su apartado de Ajustes). Solo las filas (`.list-row` y `.promo`) llevan la flecha
+  (`.card-chevron`): las baldosas y la destacada se pulsan enteras y no la necesitan.
+- Las baldosas de una misma rejilla miden lo mismo (la más alta manda): icono y nombre en una línea y la explicación
+  debajo en el móvil (por debajo de 375 px, una sola columna de baldosas horizontales); en el escritorio, horizontales,
+  con el icono de 44 px a la izquierda.
 - Una tarjeta destacada (`.card.feature`) ocupa toda la fila de su rejilla; como mucho una por pantalla. En Más, la
   prueba de aleatoriedad va después de las herramientas como fila destacada (`.card.promo`, de 56 a 72 px) con un gráfico en miniatura en lugar del icono.
 - Escritorio (≥ 1024 px): pestañas en la cabecera (la activa, una píldora `surface2` con el texto en `text`), área de trabajo de `--work`
   (70rem) y **un solo borde izquierdo**: el del logo de la cabecera. Todos los títulos y contenidos empiezan ahí.
   Inicio en rejilla 7/5 (la última baraja con carátula de 200 px y la parte de la derecha para título y acciones; las
   mezclas a la derecha, con la primera a la altura de la última baraja) y, debajo, una fila de Atajos (`.home-quick`,
-  cuatro baldosas que abren pantallas que ya existen; solo en el escritorio), Barajar
+  cuatro accesos que abren pantallas que ya existen; solo en el escritorio), Barajar
   con la biblioteca a la izquierda y las opciones y la acción en un panel fijo a la derecha que empieza a la altura del
   título, Descubrir con sus dos grupos lado a lado en filas
   de la misma altura, Más con las herramientas en tres columnas, y el resultado ancho con su cabecera fija al lado de
@@ -205,7 +205,15 @@ Un concepto, un icono, y ningún icono para dos conceptos (`PANEL_ICON` asigna e
 
 ## Inicio y mezclas
 
-- Cada mezcla guardada es una fila pulsable entera (baraja al tocarla) con el icono de barajar a la vista (44 px, sin aro;
+- Arriba, un saludo según la hora («Buenos días», «Buenas tardes», «Buenas noches») como título de la pantalla.
+- La última baraja es la entrada destacada, sin marco: carátula grande (112 px en el móvil, 200 en el escritorio),
+  «Tu última baraja», el nombre y cuándo; «Barajar otra vez» es el botón principal y «Elegir otras playlists», un
+  enlace (botón fantasma).
+- Los accesos (los Atajos del escritorio y las dos baldosas mini del móvil) son como los de un reproductor: tarjeta
+  horizontal `surface2` de radio 6 con el icono en un bloque cuadrado pegado a la izquierda (56 px; 80 px en el
+  escritorio) y el nombre al lado, a 14 px y 700 en el móvil.
+- Cada mezcla guardada es una fila de biblioteca pulsable entera (baraja al tocarla): el icono de su tipo en un hueco
+  de carátula de 48 px, nombre y resumen, y el icono de barajar a la vista (44 px, sin aro;
   al pasar el puntero, un círculo lima). Las filas son planas y se iluminan con `hover`. El anillo de foco rodea la fila entera. Atajo de Siri, editar y borrar van en «⋯»: un popover con botones, anclado a su
   botón con anclaje CSS (o una hoja abajo si el navegador no lo tiene), que se cierra con Esc o tocando fuera.
 - «Activar agitar para barajar» es un botón pequeño con su icono, alineado con las tarjetas.
@@ -228,8 +236,8 @@ Un concepto, un icono, y ningún icono para dos conceptos (`PANEL_ICON` asigna e
 
 ## Alta
 
-Marca pequeña, un titular de beneficio de 32-36 px («Tus playlists, barajadas **de verdad**.», con la palabra
-resaltada por `--mark-*`), una entradilla de una frase y la elección, que en el móvil cabe en la primera pantalla.
+Marca pequeña, un titular de beneficio de 32-36 px y 800 («Tus playlists, barajadas **de verdad**.», con la palabra
+resaltada solo en `accent`, sin recuadro), una entradilla de una frase y la elección, que en el móvil cabe en la primera pantalla.
 Después, una muestra decorativa de lo que hace la app (naipes con carátulas inventadas y una playlist barajada con
 canciones y artistas inventados en texto; HTML y SVG propios, nada de Spotify). La primera vez, «Probar la demo» es
 la acción principal y «Configurar con mi Spotify» la secundaria fuerte; si ya empezaste a configurar, al revés.
@@ -242,6 +250,10 @@ botón de avanzar dice «Ya tengo mi Client ID». A la vista solo van los campos
 (Redirect URIs, la API y las condiciones); nombre, descripción y web se pliegan en «Ver todos los campos». Todos los
 «Copiar» miden lo mismo (≥ 44 px) y van a la derecha de su valor. La guía (`guia/`, `guide/`) repite los mismos
 bloques y campos.
+
+El progreso del asistente son los tres pasos con su número en un círculo de 24 px (el actual relleno en `text`, los
+hechos en `accent`, los pendientes con contorno y los opcionales con contorno discontinuo), su nombre y su estado;
+sin barras ni divisores (tampoco entre los bloques del paso 2 ni entre los campos).
 
 En el móvil, «Atrás» y el avance del asistente van en una barra fija abajo (el mismo sistema `--cta-h` que las
 barras de acción), para que avanzar siempre esté a mano. El paso 1 pasado desde el navegador sale «Omitido», no
