@@ -1222,8 +1222,10 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
   .result-tools > .edit-toggle[aria-pressed="true"] svg { width: 24px; height: 24px; }
   .result-tools > .edit-toggle[aria-pressed="true"] > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
-/* Listas largas: lo que queda por debajo de las primeras filas no se dibuja hasta acercarse (sin saltos de scroll). */
-.tracks .track:nth-child(n + 13) { content-visibility: auto; contain-intrinsic-size: auto none auto 64px; }
+/* Listas largas: lo que queda por debajo de las primeras filas no se dibuja hasta acercarse (sin saltos de scroll).
+   El tamaño reservado es el del contenido, sin el padding: 64px de fila − 2 × 8px = 48px (con 64px, una fila sin
+   dibujar medía 80px y la lista encogía al dibujarse: «Terminar» desde abajo saltaba 174px). */
+.tracks .track:nth-child(n + 13) { content-visibility: auto; contain-intrinsic-size: auto none auto 48px; }
 /* Canción quitada: «Deshacer» se queda a la vista (fija abajo) mientras recorres la lista. */
 .removed-bar {
   position: sticky; z-index: 3; bottom: calc(var(--dock) + var(--s-2));
