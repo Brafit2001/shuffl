@@ -136,13 +136,13 @@ body {
   -webkit-font-smoothing: antialiased;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
 }
-body:has(.panel:not([hidden]) .result:not([hidden])) {
+body:has(.panel:not([hidden]) .result:not([hidden]) .result-cover) {
   --tinted: color-mix(in srgb, var(--tint) var(--tint-mix), var(--bg));
   background: linear-gradient(180deg, var(--tinted) var(--top-h), var(--bg) 30rem) no-repeat, var(--bg);
 }
-body:has(.panel:not([hidden]) .result:not([hidden])) .top::before { background: var(--tinted); }
+body:has(.panel:not([hidden]) .result:not([hidden]) .result-cover) .top::before { background: var(--tinted); }
 /* La franja de la demo cuelga de la cabecera hasta 1280 px; en más ancho es una pastilla --surface-2 y no se tiñe. */
-@media (width < 1280px) { body:has(.panel:not([hidden]) .result:not([hidden])) .top.has-demo .demo-strip { background: var(--tinted); } }
+@media (width < 1280px) { body:has(.panel:not([hidden]) .result:not([hidden]) .result-cover) .top.has-demo .demo-strip { background: var(--tinted); } }
 body.busy button, body.busy a.btn, body.busy input, body.busy select { pointer-events: none; opacity: .6; }
 body.busy .update-banner button { pointer-events: auto; opacity: 1; }
 /* Las hojas que se abren durante una tarea (confirmar la limpieza de copias) tienen que poder usarse. */
@@ -165,13 +165,13 @@ a:hover { text-decoration-thickness: 2px; }
 /* Acción de texto (enlace, botón fantasma, «‹ Volver…», «› Más opciones», «Cambiar»): el mismo aspecto en toda la app
    y en los dos temas, en --link (color de texto en oscuro, verde oscuro en claro) con el subrayado en --link-line (lima
    en oscuro). Se subraya el texto, nunca el icono ni la flecha (van fuera del subrayado). */
-.btn.ghost, .back-link, .more > summary { color: var(--link); }
-.btn.ghost:not(:has(> span)), .btn.ghost > span, .back-link > span:last-child, .more > summary > .sum-text {
+.btn.ghost, .more > summary { color: var(--link); }
+.btn.ghost:not(:has(> span)), .btn.ghost > span, .more > summary > .sum-text {
   text-decoration: underline; text-decoration-color: var(--link-line); text-decoration-thickness: 1px; text-underline-offset: .2em;
 }
 @media (hover: hover) {
   .btn.ghost:hover:not(:disabled):not(:has(> span)), .btn.ghost:hover:not(:disabled) > span,
-  .back-link:hover > span:last-child, .more > summary:hover > .sum-text { text-decoration-thickness: 2px; }
+  .more > summary:hover > .sum-text { text-decoration-thickness: 2px; }
 }
 strong { font-weight: 600; }
 .muted { color: var(--muted); }
@@ -318,23 +318,17 @@ main.setup { padding-top: var(--s-6); padding-bottom: var(--s-7); }
 .icon-btn[aria-pressed="true"] { color: var(--accent); }
 @media (hover: hover) { .icon-btn:hover { background: var(--hover); } }
 
+/* Atrás de las pantallas secundarias y del resultado: un círculo de 32 px con el chevron, dentro de un área de 44 px
+   (como en un reproductor). El texto («Volver a Más») solo lo oye el lector. */
 .back-link {
-  display: inline-flex; align-items: center; gap: var(--s-1); min-height: 44px; margin: var(--s-2) 0 calc(-1 * var(--s-2)) calc(-1 * var(--s-2));
-  padding: 0 var(--s-2); border: 0; border-radius: var(--r-2); background: transparent; color: var(--link);
-  font: 600 var(--fs-s)/1 var(--font); cursor: pointer;
+  position: relative; display: grid; place-items: center; width: 44px; min-height: 44px; padding: 0; margin: var(--s-2) 0 0 -6px;
+  border: 0; border-radius: var(--r-pill); background: transparent; color: var(--text); cursor: pointer;
 }
-@media (hover: hover) { .back-link:hover { background: var(--hover); } }
-/* Atrás de las pantallas secundarias: un círculo de 32 px con el chevron, dentro de un área de 44 px (como en un
-   reproductor). El texto («Volver a Más») solo lo oye el lector. */
-.back-link.back-icon {
-  position: relative; width: 44px; padding: 0; margin: var(--s-2) 0 0 -6px; display: grid; place-items: center;
-  color: var(--text); background: transparent; border-radius: var(--r-pill);
-}
-.back-link.back-icon::before { content: ""; position: absolute; inset: 6px; border-radius: inherit; background: var(--surface-2); transition: background-color .15s; }
-.back-link.back-icon svg { position: relative; width: 22px; height: 22px; stroke-width: 2.25; }
-@media (hover: hover) { .back-link.back-icon:hover { background: transparent; } .back-link.back-icon:hover::before { background: var(--hover); } }
-.back-link.back-icon:active::before { background: var(--pressed); }
-.back-link.back-icon + .tool-title { margin-top: var(--s-2); }
+.back-link::before { content: ""; position: absolute; inset: 6px; border-radius: inherit; background: var(--surface-2); transition: background-color .15s; }
+.back-link svg { position: relative; width: 22px; height: 22px; stroke-width: 2.25; }
+@media (hover: hover) { .back-link:hover::before { background: var(--hover); } }
+.back-link:active::before { background: var(--pressed); }
+.back-link + .tool-title { margin-top: var(--s-2); }
 
 /* ---------- Campos ---------- */
 .text, select, input[type="search"], input[type="date"], input[type="number"] {
@@ -343,7 +337,6 @@ main.setup { padding-top: var(--s-6); padding-bottom: var(--s-7); }
   background: var(--surface-2); border: 1px solid var(--control); border-radius: var(--r-pill);
 }
 textarea.text { border-radius: var(--r-2); }
-.text.mono { font-variant-numeric: tabular-nums; }
 /* Desplegables: el mismo campo que el resto (píldora --surface-2 con límite --control), sin el aspecto del sistema y
    con una flecha propia en --text dibujada con dos degradados. Donde hay <select> personalizable (base-select), también
    la lista: superficie, borde y la ✓ de la opción elegida en --accent. Sigue siendo el <select> nativo. */
@@ -476,28 +469,24 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
 .more summary::before { content: "›"; display: inline-block; width: 1ch; font-size: 1.3rem; line-height: 1; transition: rotate .15s ease; }
 .more[open] > summary::before { rotate: 90deg; }
 
-.segmented { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--s-2); margin: var(--s-3) 0 var(--s-1); }
-.seg { position: relative; min-width: 0; }
+.segmented { display: flex; flex-wrap: wrap; gap: 0 var(--s-2); margin: var(--s-2) 0 0; }
+/* Chips de filtro (Barajar, Novedades, Descubre, Olvidadas, Tu top): a su ancho y en fila, 36 px a la vista con 44 de
+   zona táctil. */
+.seg { position: relative; min-width: 0; padding-block: 4px; }
 .seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
 .seg > span {
-  display: flex; align-items: center; justify-content: center; min-height: 44px; height: 100%; padding: var(--s-1) var(--s-3); text-align: center;
-  background: var(--surface-2); border-radius: var(--r-pill); font: 600 var(--fs-s)/1.15 var(--font); overflow-wrap: anywhere;
+  display: flex; align-items: center; justify-content: center; gap: var(--s-1); min-height: 36px; height: 100%; padding: 0 var(--s-4);
+  background: var(--surface-2); border-radius: var(--r-pill); font: 600 var(--fs-s)/1.15 var(--font); white-space: nowrap;
   transition: background-color .15s, color .15s;
 }
 /* Seleccionado: el mismo lenguaje en toda la app y en los dos temas, como los filtros de un reproductor: relleno
    contrastado (--text con el texto en --bg) y la marca ✓ (.sel-mark), que no depende del color. */
-.seg input:checked + span { background: var(--text); color: var(--bg); }
+.seg input:checked + span { background: var(--text); color: var(--bg); padding-left: var(--s-3); }
 .sel-mark { display: none; flex: none; }
 .sel-mark svg { width: 16px; height: 16px; stroke-width: 3; }
-.seg > span { gap: var(--s-1); }
 .seg input:checked + span > .sel-mark { display: inline-grid; }
 .seg input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
 @media (hover: hover) { .seg input:not(:checked):hover + span { background: var(--hover); } }
-/* Chips de filtro (Barajar, Novedades, Descubre, Olvidadas): a su ancho y en fila, 36 px a la vista con 44 de zona táctil. */
-.segmented.filters { display: flex; flex-wrap: wrap; gap: 0 var(--s-2); margin: var(--s-2) 0 0; }
-.filters .seg { padding-block: 4px; }
-.filters .seg > span { min-height: 36px; padding: 0 var(--s-4); white-space: nowrap; }
-.filters .seg input:checked + span { padding-left: var(--s-3); }
 
 .chips { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 .chip {
@@ -726,7 +715,6 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
   font: 800 var(--fs-3xl)/1.1 var(--font); letter-spacing: -.02em; color: var(--text);
   margin: var(--s-5) 0 var(--s-2); text-wrap: balance;
 }
-.back-link + .tool-title { margin-top: var(--s-3); }
 .result-title { font: 800 var(--fs-2xl)/1.1 var(--font); letter-spacing: -.02em; color: var(--text); margin-top: var(--s-5); font-variant-numeric: tabular-nums; text-wrap: balance; }
 
 /* ---------- Estado, avisos y hojas ---------- */
@@ -778,18 +766,11 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
 @media (width < 1024px) {
   .sheet::before { content: ""; flex: none; align-self: center; width: 36px; height: 4px; margin: calc(-1 * var(--s-3)) 0 var(--s-2); border-radius: var(--r-pill); background: var(--control); }
 }
-/* Filas de una hoja (elegir dispositivo): 56 px, icono a la izquierda, nombre y dato debajo, sin divisores. */
+/* Filas de una hoja (elegir dispositivo): las .row de siempre, con el fondo al pasar sobre --float. */
 .sheet-rows { display: grid; margin: 0 calc(-1 * var(--s-2)) var(--s-2); }
-.sheet-row {
-  display: flex; align-items: center; gap: var(--s-3); min-height: 56px; padding: var(--s-2); border: 0; border-radius: var(--r-row);
-  background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer;
-}
-.sheet-row svg { flex: none; color: var(--muted); }
-.sheet-row-text { display: flex; flex-direction: column; min-width: 0; }
-.sheet-row-name { font-weight: 600; overflow-wrap: anywhere; }
-.sheet-row-sub { font-size: var(--fs-s); color: var(--muted); }
-.sheet-row:focus-visible { outline-offset: -2px; }
-@media (hover: hover) { .sheet-row:hover { background: var(--float-hover); } }
+.sheet .row svg { flex: none; color: var(--muted); }
+.sheet .row:focus-visible { outline-offset: -2px; }
+@media (hover: hover) { .sheet .row:hover { background: var(--float-hover); } }
 .sheet .actions { margin-top: var(--s-3); }
 .sheet-title { font: 700 var(--fs-xl)/1.27 var(--font); color: var(--text); }
 .purge-list { margin: var(--s-1) 0; padding-left: 1.2rem; max-height: 40vh; overflow: auto; }
@@ -874,7 +855,7 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
 @media (hover: hover) { .card.list-row:hover { background: var(--hover); } }
 
 /* ---------- Inicio ---------- */
-.home-hello { margin: var(--s-4) 0 0; }
+.home-title { margin: var(--s-4) 0 0; }
 .home { display: grid; gap: var(--s-4); margin-top: var(--s-4); }
 .home-quick { display: none; }
 /* Accesos de Inicio, como los de un reproductor: tarjeta horizontal (--surface-2, radio 6) con el icono en un bloque
@@ -992,9 +973,6 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
    (en el móvil, fijo encima de las pestañas). Si la imagen es de otro periodo, se atenúa, Compartir se desactiva y el
    aviso dice cuál es; «Actualizar tu top» pasa a ser la acción principal. */
 .summary-controls { margin-top: var(--s-4); }
-/* Periodo y formato: chips a su medida en una fila (no segmentos a partes iguales), como los filtros de un reproductor. */
-.summary-controls .segmented { display: flex; flex-wrap: wrap; margin-top: var(--s-2); }
-.summary-controls .seg > span { padding-inline: var(--s-3); white-space: nowrap; overflow-wrap: normal; }
 .summary-controls .field-label { margin-top: 0; }
 .summary-format { margin-top: var(--s-4); }
 .summary-controls .btn.big { margin-top: var(--s-4); width: 100%; }
@@ -1151,13 +1129,21 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
   position: relative; width: 44px; min-height: 44px; padding: 0; border-color: transparent; color: var(--muted); background: transparent;
 }
 .result-tools > .btn svg { width: 24px; height: 24px; }
-.result-tools > .btn > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .result-tools > .more-actions svg { stroke-width: 3; }
 .result-tools > .more-actions[aria-expanded="true"] { color: var(--text); }
 @media (hover: hover) { .result-tools > .btn:not([aria-pressed="true"]):hover:not(:disabled) { color: var(--text); border-color: transparent; background: transparent; } }
-.result-tools > .edit-toggle[aria-pressed="true"] { width: auto; padding: 0 var(--s-4) 0 var(--s-3); margin-left: 10px; font-size: var(--fs-s); }
-.result-tools > .edit-toggle[aria-pressed="true"] svg { width: 20px; height: 20px; }
-.result-tools > .edit-toggle[aria-pressed="true"] > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+.result-tools > .edit-toggle[aria-pressed="true"] { color: var(--accent); border-color: transparent; }
+/* En el móvil «Terminar» ya está abajo, en la barra fija: arriba, el lápiz queda como un icono marcado (✓ en --accent).
+   En escritorio se ve como un botón con su texto, no como un enlace: borde y sin subrayado. */
+@media (width >= 1024px) {
+  .result-tools > .edit-toggle[aria-pressed="true"] {
+    width: auto; padding: 0 var(--s-4) 0 var(--s-3); margin-left: 10px; font-size: var(--fs-s);
+    color: var(--text); background: var(--hover); border-color: var(--control);
+  }
+  .result-tools > .edit-toggle[aria-pressed="true"] svg { width: 20px; height: 20px; }
+  .result-tools > .edit-toggle[aria-pressed="true"] > .visually-hidden { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  @media (hover: hover) { .result-tools > .edit-toggle[aria-pressed="true"]:hover:not(:disabled) { border-color: var(--text); } }
+}
 .btn.primary.play-btn { flex: none; width: 56px; min-height: 56px; height: 56px; padding: 0; border-radius: 50%; }
 .play-btn svg { width: 24px; height: 24px; fill: currentColor; stroke: none; translate: 1px 0; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) { .play-btn:hover:not(:disabled) { scale: 1.04; } }
@@ -1189,10 +1175,7 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
    una playlist); en ancho, la fila de columnas (#, título y reloj) con un divisor, alineada con las canciones. */
 .list-head { position: relative; margin-top: var(--s-3); }
 .list-head > :not(.list-title) { display: none; }
-.list-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }
-/* «Terminar» (el mismo botón, pulsado) se ve como un botón, no como un enlace: borde, sin subrayado, en todos los tamaños. */
-.btn.edit-toggle[aria-pressed="true"] { color: var(--text); background: var(--hover); border-color: var(--control); }
-@media (hover: hover) and (min-width: 1024px) { .btn.edit-toggle[aria-pressed="true"]:hover:not(:disabled) { border-color: var(--text); } }
+.list-title { margin: 0; }
 /* Dentro de «Editar canciones», cómo se quita (con el dedo o con el ratón). */
 .editing-hint { margin: var(--s-2) 0 0; }
 .result:not(.is-editing) .editing-hint { display: none; }
@@ -1217,10 +1200,6 @@ img.cover, img.track-cover, img.again-cover { outline: 1px solid var(--cover-lin
   .edit-dock .btn.small { padding-inline: var(--s-3); }
   /* Deshacer ya está en la barra fija: el aviso flotante de la lista sobra mientras se edita. */
   .result.is-editing .removed-bar { display: none; }
-  /* Con la barra, «Terminar» ya está abajo, a mano: arriba, el lápiz queda como un icono marcado (✓ en --accent). */
-  .result-tools > .edit-toggle[aria-pressed="true"] { width: 44px; padding: 0; margin-left: 0; border-color: transparent; background: transparent; color: var(--accent); }
-  .result-tools > .edit-toggle[aria-pressed="true"] svg { width: 24px; height: 24px; }
-  .result-tools > .edit-toggle[aria-pressed="true"] > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 /* Listas largas: lo que queda por debajo de las primeras filas no se dibuja hasta acercarse (sin saltos de scroll).
    El tamaño reservado es el del contenido, sin el padding: 64px de fila − 2 × 8px = 48px (con 64px, una fila sin
@@ -1551,15 +1530,12 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: var(--r-
   .top h1 img { width: 36px; height: 36px; }
   .tabs {
     position: static; order: 1; display: flex; gap: var(--s-1); padding: 0;
-    background: none; border: 0; backdrop-filter: none; -webkit-backdrop-filter: none;
+    background: none;
   }
   .tabs::before { content: none; }
   .tabs button { flex-direction: row; gap: var(--s-2); min-height: 44px; padding: 0 var(--s-3); border-radius: var(--r-pill); font-size: var(--fs-s); }
   .tabs button svg { width: 20px; height: 20px; }
-  /* La pestaña activa, una píldora --surface-2 con el texto en --text y 700. */
-  .tabs button[aria-current="page"] { background: var(--surface-2); color: var(--text); }
   .tabs button:focus-visible { outline-offset: 2px; border-radius: var(--r-pill); }
-  @media (hover: hover) { .tabs button:not([aria-current="page"]):hover { background: var(--hover); } }
   .top #demo-connect { order: 3; }
 
   main { max-width: calc(var(--work) + 2 * var(--s-6)); padding: var(--s-5) var(--s-6) var(--s-8); }
@@ -1595,7 +1571,6 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: var(--r-
   /* Un resultado usa todo el ancho, como el de Barajar: acciones a la izquierda y la lista a la derecha. */
   .panel:has(> .result:not([hidden])) { max-width: none; }
   #panel-home, #panel-shuffle, #panel-discover, #panel-more { max-width: none; }
-  .back-link { margin-top: 0; }
 
   .update-banner { bottom: var(--s-5); }
   .toast { bottom: var(--s-5); }
@@ -1705,7 +1680,7 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: var(--r-
    capa flotante lleva su contorno; lo elegido, un borde Highlight más grueso (el foco sigue siendo el contorno). */
 @media (forced-colors: active) {
   .seg > span, .chip, .preset, .card, .choice, .picked-toggle, .lib-chip,
-  .sheet, .mix-menu, .zoom-dialog, .toast, .flash, .update-banner, .removed-bar, .ptr { border: 1px solid CanvasText; }
+  .sheet, .mix-menu, .zoom-dialog, .toast, .flash, .update-banner, .removed-bar, .ptr, .mix-row .mix-main { border: 1px solid CanvasText; }
   .seg input:checked + span, .preset[aria-pressed="true"], .choice:has(input:checked), .picked-toggle[aria-expanded="true"] { border: 2px solid Highlight; }
   select::picker(select) { border: 1px solid CanvasText; }
 }

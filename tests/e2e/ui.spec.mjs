@@ -66,14 +66,31 @@ test('tema oscuro por defecto, se cambia en Ajustes, se recuerda y «como el sis
   expect(await bg(page)).toBe('#f5f5f0');
 });
 
-test('el fondo toma el color dominante de la portada de la playlist seleccionada', async ({ page }) => {
+test('el resultado se tiñe con el color de la carátula que se ve; una vista sin cabecera de playlist no se tiñe', async ({ page }) => {
   await login(page);
   const tint = () => page.evaluate(() => document.documentElement.style.getPropertyValue('--tint'));
+  const bodyBg = () => page.evaluate(() => getComputedStyle(document.body).backgroundImage);
+  // El color de la imagen de la cabecera, calculado aparte con el mismo método.
+  const shownColor = (panel) => page.evaluate(async (sel) => {
+    const { imageDominantColor, rgbCss } = await import('/js/color.js');
+    return rgbCss(await imageDominantColor(document.querySelector(`${sel} .result-cover img`).src));
+  }, `#panel-${panel}`);
+  await pick(page, 'shuffle', 'Rock');
   expect(await tint()).toBe('');
-  await pick(page, 'shuffle', 'Rock');
-  await expect.poll(tint).toBe('rgb(200, 40, 60)');
-  await pick(page, 'shuffle', 'Rock');
-  await expect.poll(tint).toBe('');
+  await page.locator('#shuffle-go').click();
+  await idle(page);
+  // Con portada propia generada se ve esa, y el tinte sale de ella (no de la portada de Rock).
+  const shuffled = await shownColor('shuffle');
+  expect(shuffled).not.toBe('rgb(200, 40, 60)');
+  await expect.poll(tint).toBe(shuffled);
+  expect(await bodyBg()).toContain('linear-gradient');
+
+  await openPanel(page, 'dups');
+  await pick(page, 'dups', 'Con repetidas');
+  await page.getByRole('button', { name: 'Analizar' }).click();
+  await expect(page.locator('#panel-dups .result-title')).toBeVisible();
+  await idle(page);
+  expect(await bodyBg()).toBe('none');
 });
 
 test('esqueletos mientras cargan las playlists', async ({ page }) => {

@@ -552,7 +552,6 @@ const en = {
 Object.assign(es, {
   tabDiscover: 'Descubrir', tabMore: 'Más', backTo: 'Volver a {name}', moreOptions: 'Más opciones',
   heroOther: 'Elegir otras playlists',
-  helloMorning: 'Buenos días', helloAfternoon: 'Buenas tardes', helloEvening: 'Buenas noches',
   againKicker: 'Tu última baraja', againWhen: 'Barajada {when}', againBtn: 'Barajar otra vez',
   whenToday: 'hoy, {time}', whenYesterday: 'ayer, {time}',
   welcomeTitle: 'Aleatorio de verdad para tus playlists', welcomeText: 'Elige una playlist y Shuffl la ordena al azar: todas las canciones tienen las mismas posibilidades, sin mirar lo que has escuchado.',
@@ -634,7 +633,6 @@ Object.assign(es, {
 Object.assign(en, {
   tabDiscover: 'Discover', tabMore: 'More', backTo: 'Back to {name}', moreOptions: 'More options',
   heroOther: 'Pick other playlists',
-  helloMorning: 'Good morning', helloAfternoon: 'Good afternoon', helloEvening: 'Good evening',
   againKicker: 'Your last shuffle', againWhen: 'Shuffled {when}', againBtn: 'Shuffle again',
   whenToday: 'today, {time}', whenYesterday: 'yesterday, {time}',
   welcomeTitle: 'Truly shuffle your playlists', welcomeText: 'Pick a playlist and Shuffl puts it in random order: every song has the same chance, whatever you have listened to.',

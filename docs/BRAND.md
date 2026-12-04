@@ -83,8 +83,9 @@ una X negra. Solo `#0B0B0B` y `#C6FF3D`. Se genera con `npm run icons` (`scripts
 - Los iconos de tarjeta van en una baldosa neutra (`surface2`) con el icono en `text`. El aviso de demo es neutro.
 - Tema claro: fondo hueso, tarjetas blancas sin borde. Nada lavado ni pálido.
 - Fondo liso e igual en todas las pestañas. Solo la pantalla de resultado se tiñe, en los dos temas: un degradado
-  vertical desde el color de la carátula de su música hasta el fondo, como la cabecera de una playlist (con el peor
-  color, el texto `muted` sigue en AA).
+  vertical desde el color de la carátula que se ve en su cabecera (la portada generada, la de la playlist o la primera
+  del mosaico) hasta el fondo, como la cabecera de una playlist (con el peor color, el texto `muted` sigue en AA). Las
+  vistas sin cabecera de playlist (el análisis de Duplicados, Tu top…) no se tiñen.
 - Las carátulas llevan un filo interior de 1 px (`--cover-line`) para no fundirse con la tarjeta.
 - Casillas y radios propios (24 px, borde de 2 px en `control`, ≥ 3:1 en los dos temas): marcados, relleno `accent`
   con la ✓ o el punto en `onAccent`. En modo de alto contraste vuelven los del sistema; los chips, segmentos,
@@ -159,7 +160,7 @@ titular del alta mide `clamp(48px, 4.2vw, 64px)`.
   con el icono de 44 px a la izquierda.
 - Una tarjeta destacada (`.card.feature`) ocupa toda la fila de su rejilla; como mucho una por pantalla. En Más, la
   prueba de aleatoriedad va después de las herramientas como fila destacada (`.card.promo`, de 56 a 72 px) con un gráfico en miniatura en lugar del icono.
-- Escritorio (≥ 1024 px): pestañas en la cabecera (la activa, una píldora `surface2` con el texto en `text`), área de trabajo de `--work`
+- Escritorio (≥ 1024 px): pestañas en la cabecera (como en el móvil: la activa en `text` y 700, sin píldora), área de trabajo de `--work`
   (70rem) y **un solo borde izquierdo**: el del logo de la cabecera. Todos los títulos y contenidos empiezan ahí.
   Inicio en rejilla 7/5 (la última baraja con carátula de 200 px y la parte de la derecha para título y acciones; las
   mezclas a la derecha, con la primera a la altura de la última baraja) y, debajo, una fila de Atajos (`.home-quick`,
@@ -206,7 +207,7 @@ Un concepto, un icono, y ningún icono para dos conceptos (`PANEL_ICON` asigna e
 
 ## Inicio y mezclas
 
-- Arriba, un saludo según la hora («Buenos días», «Buenas tardes», «Buenas noches») como título de la pantalla.
+- Arriba, «Inicio» (el nombre de la pestaña) como título de la pantalla.
 - La última baraja es la entrada destacada, sin marco: carátula grande (112 px en el móvil, 200 en el escritorio),
   «Tu última baraja», el nombre y cuándo; «Barajar otra vez» es el botón principal y «Elegir otras playlists», un
   enlace (botón fantasma).
