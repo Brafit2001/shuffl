@@ -50,20 +50,20 @@ test('Inicio: tarjetas de atajo, y «volver a barajar mi última mezcla» aparec
 test('tema oscuro por defecto, se cambia en Ajustes, se recuerda y «como el sistema» respeta el sistema', async ({ page }) => {
   await login(page);
   expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('dark');
-  expect(await bg(page)).toBe('#0b0b0b');
+  expect(await bg(page)).toBe('#121212');
   await openPanel(page, 'settings');
   await page.locator('#theme-select').selectOption('light');
-  expect(await bg(page)).toBe('#f3f0e6');
+  expect(await bg(page)).toBe('#f5f5f0');
   await page.locator('#tab-shuffle').click();
   await shot(page, 'docs/capturas/09-tema-claro.png');
   await page.reload();
-  expect(await bg(page)).toBe('#f3f0e6');
+  expect(await bg(page)).toBe('#f5f5f0');
   await openPanel(page, 'settings');
   await page.locator('#theme-select').selectOption('auto');
   await page.emulateMedia({ colorScheme: 'dark' });
-  expect(await bg(page)).toBe('#0b0b0b');
+  expect(await bg(page)).toBe('#121212');
   await page.emulateMedia({ colorScheme: 'light' });
-  expect(await bg(page)).toBe('#f3f0e6');
+  expect(await bg(page)).toBe('#f5f5f0');
 });
 
 test('el fondo toma el color dominante de la portada de la playlist seleccionada', async ({ page }) => {

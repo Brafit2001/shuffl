@@ -3,48 +3,54 @@
 // JS, así que css/styles.css repite estos valores en sus variables y tests/unit/palette.test.js comprueba que coinciden
 // y que no aparece ningún color fuera de la paleta.
 
-/** Tema oscuro (por defecto). Cada clave es una variable de css/styles.css: `surface2` → `--surface-2`. */
+/**
+ * Tema oscuro (por defecto). Cada clave es una variable de css/styles.css: `surface2` → `--surface-2`.
+ * Neutros al estilo de un reproductor de música (v1.7): lienzo #121212, superficies que suben por relleno (no por borde
+ * ni sombra) y el texto secundario gris. La lima sigue siendo el acento de Shuffl.
+ */
 export const DARK = Object.freeze({
-  bg: '#0B0B0B',
-  surface: '#161616',
+  bg: '#121212',
+  surface: '#181818',
   surface2: '#1F1F1F',
-  border: '#2E2E2E',
-  line: '#4A4A4A',
-  control: '#707070',
-  text: '#F5F5F5',
-  muted: '#A3A3A3',
-  label: '#BDBDBD',
+  hover: '#292929',
+  pressed: '#333333',
+  selected: '#242D15',
+  border: '#292929',
+  control: '#858585',
+  text: '#FFFFFF',
+  muted: '#B3B3B3',
   accent: '#C6FF3D',
-  accent2: '#8FBF1F',
   onAccent: '#0B0B0B',
   lime: '#C6FF3D',
+  limeHover: '#D4FF6D',
+  limePress: '#AFDF36',
   onLime: '#0B0B0B',
-  edge: '#5A8F0A',
   danger: '#FF8A80',
   focus: '#C6FF3D',
 });
 
 /**
- * Tema claro (v1.6): fondo hueso, tarjetas blancas con borde de tinta y la lima como relleno solo del botón principal y
- * de la entrada destacada (con texto negro); lo elegido, un tinte de lima con borde de tinta. La lima nunca es texto
- * sobre claro: el verde oscuro queda para los iconos, los controles pequeños y los enlaces dentro de un texto.
+ * Tema claro (v1.7): lienzo hueso, superficies blancas y grises cálidos sin bordes de tinta; la lima como relleno del
+ * botón principal (con contorno --control para que no se pierda sobre el claro) y el verde oscuro para el texto, los
+ * controles pequeños y los enlaces. La lima nunca es texto sobre claro.
  */
 export const LIGHT = Object.freeze({
-  bg: '#F3F0E6',
+  bg: '#F5F5F0',
   surface: '#FFFFFF',
-  surface2: '#E8E4D6',
-  border: '#D9D4C4',
-  line: '#0B0B0B',
-  control: '#77725F',
-  text: '#111111',
-  muted: '#57534A',
-  label: '#3F3C35',
+  surface2: '#ECEDE5',
+  hover: '#E7E9DE',
+  pressed: '#DBDFCF',
+  selected: '#E8F4CF',
+  border: '#DDDFD5',
+  control: '#6B7062',
+  text: '#141510',
+  muted: '#575B50',
   accent: '#3D6B00',
-  accent2: '#5A8F0A',
   onAccent: '#FFFFFF',
   lime: '#C6FF3D',
+  limeHover: '#D4FF6D',
+  limePress: '#AFDF36',
   onLime: '#0B0B0B',
-  edge: '#0B0B0B',
   danger: '#B42318',
   focus: '#3D6B00',
 });
@@ -53,14 +59,10 @@ export const LIGHT = Object.freeze({
 export const GLOW = '#1D2A06';
 
 /**
- * Tipografía (v1.6): las mismas familias autoalojadas que css/styles.css, para lo que se dibuja en canvas (portadas y
- * «Tu resumen»). Las de detrás quedan por si la fuente no llega a cargar.
+ * Tipografía (v1.7): una sola familia, Figtree, autoalojada como en css/styles.css, para lo que se dibuja en canvas
+ * (portadas y «Tu resumen»). Las de detrás quedan por si la fuente no llega a cargar.
  */
-export const FONTS = Object.freeze({
-  display: '"Bricolage Grotesque", "Arial Black", "Helvetica Neue", system-ui, sans-serif',
-  body: '"Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
-  mono: '"IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace',
-});
+export const FONT = '"Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
 /** Espera a que estén cargadas las fuentes que va a usar un canvas (no las pide hasta que hay texto que las usa). */
 export async function loadFonts(specs) {

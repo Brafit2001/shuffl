@@ -7,7 +7,7 @@ import { chromium } from '@playwright/test';
 import { DARK } from '../js/brand.js';
 
 const out = fileURLToPath(new URL('../icons/', import.meta.url));
-const BLACK = DARK.bg;
+const BLACK = DARK.onLime; // el negro del logo (#0B0B0B), no el lienzo de la app
 const LIME = DARK.lime;
 const PIVOT = [256, 420];
 const card = (angle, paint) => `<rect x="166" y="126" width="180" height="250" rx="20" transform="rotate(${angle} ${PIVOT.join(' ')})" ${paint}/>`;

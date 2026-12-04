@@ -1,9 +1,9 @@
 // Portada de las playlists «· Shuffl»: icono de Shuffl, nombre del origen y fecha sobre negro, en JPEG de 640x640.
-import { DARK, FONTS, loadFonts } from './brand.js';
+import { DARK, FONT, loadFonts } from './brand.js';
 
 const SIZE = 640;
-export const COVER_COLORS = { bg: DARK.bg, title: DARK.lime, label: DARK.muted };
-const FONT = FONTS.display;
+// El fondo, el mismo negro del logo (no el lienzo de la app): el icono no deja un cuadro más oscuro encima.
+export const COVER_COLORS = { bg: DARK.onLime, title: DARK.lime, label: DARK.muted };
 /** Spotify admite un JPEG de hasta 256 KB (en base64). */
 export const MAX_IMAGE_B64 = 256 * 1024;
 
@@ -34,7 +34,7 @@ export async function makeCover({ title, label, iconUrl = 'icons/icon.svg' }) {
   canvas.width = SIZE;
   canvas.height = SIZE;
   const ctx = canvas.getContext('2d');
-  await loadFonts([`800 64px ${FONT}`, `500 30px ${FONTS.mono}`]);
+  await loadFonts([`800 64px ${FONT}`, `600 30px ${FONT}`]);
   ctx.fillStyle = COVER_COLORS.bg;
   ctx.fillRect(0, 0, SIZE, SIZE);
 
@@ -52,7 +52,7 @@ export async function makeCover({ title, label, iconUrl = 'icons/icon.svg' }) {
   ctx.fillStyle = COVER_COLORS.title;
   ctx.fillText(fitted.text, SIZE / 2, 450);
 
-  ctx.font = `500 30px ${FONTS.mono}`;
+  ctx.font = `600 30px ${FONT}`;
   ctx.fillStyle = COVER_COLORS.label;
   ctx.fillText(label, SIZE / 2, 545);
 

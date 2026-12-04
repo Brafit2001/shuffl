@@ -19,48 +19,45 @@ esta tabla.
 
 | Token | Oscuro (por defecto) | Claro | Uso |
 |---|---|---|---|
-| `bg` | `#0B0B0B` negro | `#F3F0E6` hueso | Fondo de la página |
-| `surface` | `#161616` | `#FFFFFF` | Tarjetas y paneles |
-| `surface2` | `#1F1F1F` | `#E8E4D6` | Campos, filas, huecos sin carátula |
-| `border` | `#2E2E2E` | `#D9D4C4` | Separadores y decoración (líneas entre filas, ejes) |
-| `line` | `#4A4A4A` | `#0B0B0B` tinta | Borde de las superficies: tarjetas, paneles, hojas, menús (en oscuro, lo bastante claro para separar `surface` de `bg`) |
-| `control` | `#707070` | `#77725F` | Borde de campos, botones secundarios y controles (≥ 3:1 contra `bg`, `surface` y `surface2`) |
-| `text` | `#F5F5F5` | `#111111` | Texto |
-| `muted` | `#A3A3A3` | `#57534A` | Texto secundario |
-| `label` | `#BDBDBD` | `#3F3C35` | Rótulos mono `// SECCIÓN` (más claros que `muted` en oscuro) |
-| `accent` | `#C6FF3D` lima | `#3D6B00` verde oscuro | Texto destacado, controles pequeños (casillas, radios), subrayado de los enlaces y marca de lo elegido |
-| `accent2` | `#8FBF1F` | `#5A8F0A` | Segundo tono de gráficos |
+| `bg` | `#121212` | `#F5F5F0` hueso | Fondo de la página |
+| `surface` | `#181818` | `#FFFFFF` | Tarjetas y paneles (se ven por su relleno, sin borde) |
+| `surface2` | `#1F1F1F` | `#ECEDE5` | Campos, chips, segmentos, huecos sin carátula |
+| `hover` | `#292929` | `#E7E9DE` | Fondo de filas, tarjetas y controles neutros al pasar el puntero; en oscuro, superficie de lo que flota |
+| `pressed` | `#333333` | `#DBDFCF` | Lo mismo al pulsar |
+| `selected` | `#242D15` | `#E8F4CF` | Fondo de una fila u opción marcada |
+| `border` | `#292929` | `#DDDFD5` | Decoración: rejilla de los gráficos, separadores del asistente |
+| `control` | `#858585` | `#6B7062` | Límite de campos, botones secundarios, casillas y contorno del botón lima en claro (≥ 3:1 contra `bg`, `surface`, `surface2`, `hover` y, en claro, la lima) |
+| `text` | `#FFFFFF` | `#141510` | Texto; relleno de chips y segmentos elegidos |
+| `muted` | `#B3B3B3` | `#575B50` | Texto secundario, metadatos y ejemplo de los campos |
+| `accent` | `#C6FF3D` lima | `#3D6B00` verde oscuro | Texto destacado, controles pequeños (casillas, radios), subrayado de los enlaces, progreso |
 | `onAccent` | `#0B0B0B` | `#FFFFFF` | Texto sobre `accent` |
-| `lime` | `#C6FF3D` | `#C6FF3D` | Relleno del botón principal y del icono de la entrada destacada en los dos temas, base del tinte de lo elegido y punto del aviso de demo |
-| `onLime` | `#0B0B0B` | `#0B0B0B` | Texto sobre `lime` |
-| `edge` | `#5A8F0A` oliva | `#0B0B0B` | Sombra dura de 3 px del botón principal y de lo destacado |
+| `lime` | `#C6FF3D` | `#C6FF3D` | Relleno del botón principal y del icono de la entrada destacada en los dos temas y punto del aviso de demo |
+| `limeHover` / `limePress` | `#D4FF6D` / `#AFDF36` | igual | El botón principal al pasar y al pulsar |
+| `onLime` | `#0B0B0B` | `#0B0B0B` | Texto sobre `lime`; el negro del logo y de las portadas |
 | `danger` | `#FF8A80` | `#B42318` | Errores y acciones que borran |
 | `focus` | `#C6FF3D` | `#3D6B00` | Anillo de foco |
 | `GLOW` | `#1D2A06` | | Halo de los fondos de la cabecera, la social preview y el vídeo |
 
-`manifest.webmanifest` usa `#0B0B0B` como `theme_color` y `background_color`, y `index.html` pone `theme-color` a
-`#0B0B0B` en oscuro y `#F3F0E6` en claro.
+`manifest.webmanifest` usa `#121212` como `theme_color` y `background_color`, y `index.html` pone `theme-color` a
+`#121212` en oscuro y `#F5F5F0` en claro.
 
 ### Papeles que cambian con el tema
 
 Sin colores nuevos: `css/styles.css` define encima de los tokens unos papeles (`var()` y mezclas) que cada tema
-resuelve a su manera. Así el claro tiene carácter propio y el mismo lenguaje que el oscuro.
+resuelve a su manera.
 
 | Papel | Oscuro | Claro |
 |---|---|---|
 | `--link` (enlaces, botones fantasma, «Más opciones», «‹ Atrás») | `text` | `accent` (verde oscuro, AA) |
 | `--link-line` (subrayado de los enlaces) | `accent` (lima) | `accent` (verde oscuro) |
-| `--slash` (la doble barra de los rótulos `//`) | `accent2` | `accent` |
-| `--sel-*` (lo elegido: segmento, ejemplo por tiempo, opción, fila marcada, pestaña activa) | `lime` al 7 % sobre `surface`, borde de 2 px en `accent` (lima) | `lime` al 32 % sobre `surface`, borde de 2 px en `accent` (verde oscuro) |
-| `--sel-ink` (la ✓ y el icono de lo elegido) | `accent` | `accent` |
-| `--row-sel` (fila marcada) | igual que `--sel-bg` | igual que `--sel-bg` |
-| `--icon-*` (baldosa de los iconos de tarjeta y de las mezclas) | `surface2` con el icono en `text` | `surface2` con el icono en `text` |
-| `--lift` (sombra dura de lo destacado) | `3px 3px 0` en `edge` (oliva); el borde de lo destacado (`--feature-line`), en `control` | `3px 3px 0` en tinta (`edge`); el borde, en `line` |
+| `--float` / `--float-hover` (hojas, menús ⋯, avisos y su fila al pasar) | `hover` / `pressed` | `surface` / `hover` |
+| `--foot` (pestañas y barras fijas del móvil, y el final de su degradado) | `#0B0B0B` | `bg` |
+| `--primary-line` (contorno del botón lima) | transparente | `control` |
+| `--veil` (velo detrás de las hojas) | negro al 60 % | negro al 40 % |
 | `--tint-mix` (tinte del resultado con el color de la carátula) | 0 % (sin tinte) | 14 % |
-| `--cover-line` (filo interior de las carátulas) | `text` al 8 % | tinta al 20 %, para que una carátula blanca no se funda con la tarjeta |
-| `--bar` (barras de los gráficos) | lima | lima con filo de tinta |
+| `--cover-line` (filo interior de las carátulas) | blanco al 8 % | tinta al 20 %, para que una carátula blanca no se funda con la tarjeta |
+| `--bar` (barras de los gráficos) | lima | lima con filo en `text` |
 | `--mark-*` (la palabra resaltada del titular del alta) | texto lima | relleno lima con texto negro |
-| `--card-bw` (grosor del borde de superficie) | 1 px | 1,5 px |
 
 ## Logo
 
@@ -70,60 +67,55 @@ una X negra. Solo `#0B0B0B` y `#C6FF3D`. Se genera con `npm run icons` (`scripts
 ## Uso correcto
 
 - Lima sobre negro, o negro sobre lima. En tema claro la lima nunca es texto (no llega a AA sobre claro): es relleno,
-  siempre con texto o icono de tinta. El texto verde del claro es `#3D6B00`.
+  siempre con texto o icono de tinta y con contorno `control` (la lima sobre el hueso no llega a 3:1). El texto verde
+  del claro es `#3D6B00`.
 - Relleno lima sólido solo en dos sitios: el botón principal (uno por pantalla) y el icono de la entrada destacada
-  (`.card.feature`, una por pantalla). Nada más se rellena de lima, ni en el tema claro.
-- Lima o `accent` como color de bloque solo en tres sitios: la acción principal, la marca y lo elegido (pestaña
-  activa incluida). Lo demás es neutro, también al pasar, al enfocar y al pulsar: iconos de tarjeta, chips, botones
-  secundarios, números de paso, contadores y cifras de los deslizadores van en `text` o `muted` sobre `surface2`.
+  (`.card.feature`, una por pantalla); al pasar el puntero sobre una mezcla, su icono de barajar. Nada más.
+- Lo demás es neutro, también al pasar, al enfocar y al pulsar: iconos de tarjeta, chips, botones secundarios,
+  números de paso, contadores y cifras de los deslizadores van en `text` o `muted`, sobre `surface2` o sin caja.
+- Las superficies se separan por relleno y espacio, no por bordes ni sombras: tarjetas en `surface` sin borde, filas
+  planas (sin borde ni divisor) que se iluminan con `hover`. Sombra suave (`--shadow`) solo en lo que flota (hojas,
+  menús, avisos). Nada de sombras duras.
 - Los enlaces se distinguen por el subrayado (`--link-line`), no por el color del texto: en oscuro el texto es
   `text` con la raya en lima.
-- Lo elegido es igual en los dos temas (`--sel-*`): tinte de lima sobre la superficie, borde de 2 px en `accent` y una
-  marca ✓ (`.sel-mark`, en `--sel-ink`) en segmentos y ejemplos por tiempo; en filas y opciones la marca es su casilla
-  o su radio. Las filas marcadas llevan además un filete de 3 px en `--sel-line` a la izquierda. Así lo elegido no
-  depende solo del color y nunca se confunde con el botón principal.
-- Los iconos de tarjeta van en una baldosa neutra (`--icon-*`) con el icono en `text`. El aviso de demo es neutro.
-- Sombra dura (`--lift`) solo en el botón principal y en lo destacado de cada pantalla: la última baraja de Inicio, la
-  entrada destacada (`.card.feature`) y la muestra del alta. En oscuro es oliva (`edge`) y en claro, de tinta.
-  Al pasar el ratón, tarjetas y mezclas cambian el borde a `text`; no suben ni ganan sombra.
-- Tema claro: fondo hueso, tarjetas blancas con borde de tinta (`line`). Nada lavado ni pálido.
+- Lo elegido es igual en los dos temas. En chips, segmentos y ejemplos por tiempo, relleno contrastado (`text` con el
+  texto en `bg`, como los filtros de un reproductor) y la marca ✓ (`.sel-mark`); en filas y opciones, su casilla o su
+  radio marcados y el fondo `selected`. Lo elegido no depende solo del color y nunca se confunde con el botón principal.
+- Los iconos de tarjeta van en una baldosa neutra (`surface2`) con el icono en `text`. El aviso de demo es neutro.
+- Tema claro: fondo hueso, tarjetas blancas sin borde. Nada lavado ni pálido.
 - Fondo liso e igual en todas las pestañas. En claro, solo la pantalla de resultado se tiñe, arriba y muy suave, del
   color de la carátula de su música; en oscuro no se tiñe (el tinte sobre negro sale marrón).
 - Las carátulas llevan un filo interior de 1 px (`--cover-line`) para no fundirse con la tarjeta.
 - Casillas y radios propios (24 px, borde de 2 px en `control`, ≥ 3:1 en los dos temas): marcados, relleno `accent`
-  con la ✓ o el punto en `onAccent`. En modo de alto contraste vuelven los del sistema.
-- Los desplegables (`<select>`) son el campo de la app: borde `control`, fondo `bg` y un chevron fino en `text`.
-  Donde el navegador admite `appearance: base-select`, también la lista: `surface`, borde `line`, opciones de 44 px
-  y la ✓ de la elegida en `accent`. Siguen siendo el `<select>` nativo.
+  con la ✓ o el punto en `onAccent`. En modo de alto contraste vuelven los del sistema, y los chips, segmentos y
+  tarjetas recuperan un contorno.
+- Los campos, el buscador (con su lupa) y los desplegables (`<select>`) son píldoras `surface2` con límite `control`.
+  Donde el navegador admite `appearance: base-select`, también la lista: superficie `--float`, opciones de 48 px y la
+  ✓ de la elegida en `accent`. Siguen siendo el `<select>` nativo.
 
 ## Tipografía
 
-Tres familias autoalojadas en `css/fonts/` (licencia SIL OFL 1.1, con su texto al lado), solo el subconjunto latino,
-`font-display: swap` y en la caché del service worker. `index.html` y la guía precargan las dos primeras; la mono no
-(solo sale en rótulos pequeños). Nada se carga de otros orígenes.
-
-| Familia | Archivo | Uso |
-|---|---|---|
-| Bricolage Grotesque (variable, `opsz` y peso 200-800) | `bricolage-grotesque.woff2` | Titulares, nombres de playlist, títulos de tarjeta, botón grande y cifras grandes |
-| Instrument Sans (variable, peso 400-700) | `instrument-sans.woff2` | Texto, campos, botones normales y navegación |
-| IBM Plex Mono 500 | `ibm-plex-mono-500.woff2` | Rótulos `// SECCIÓN`, recuentos y metadatos |
+Una sola familia, **Figtree** (variable, peso 300-900), autoalojada en `css/fonts/figtree.woff2` (licencia SIL OFL
+1.1, con su texto al lado), solo el subconjunto latino, `font-display: swap`, precargada en `index.html` y la guía y
+en la caché del service worker. Las portadas y «Tu top en una imagen» la usan también en canvas (`FONT` en
+`js/brand.js`). Nada se carga de otros orígenes.
 
 Escala (tokens `--fs-*`, en `rem`): 13 · 14 · 16 · 18 · 22 · 28→36 · 32→44 px. Las dos últimas crecen con la pantalla
 (`clamp`): el titular de pantalla mide 32 px en el móvil y 44 px en escritorio. Cuerpo a 16 px y nada de lo que
 informa (pestañas, recuentos, metadatos, duraciones, ejes, avisos) por debajo de 14 px. Los 13 px (`--fs-xs`) quedan
 solo para la muestra decorativa del alta, el aviso legal del pie del alta y los segmentos de periodo de Tu
-resumen en pantallas de menos de 375 px. Pesos: 400 el texto, 500 nombres de fila, 600 énfasis y botones, 700 titulares. Los titulares grandes, con
-`letter-spacing: -.02em` como mucho (más cerrado, «¿Q» se toca).
+resumen en pantallas de menos de 375 px. Pesos: 400 el texto, 500 nombres de fila, 600 chips y metadatos destacados,
+700 botones y títulos de sección, 800 titulares de pantalla. Los titulares grandes, con `letter-spacing: -.02em`.
+Todo en caja de frase: nada de mayúsculas ni de rótulos `//`.
 
-Tres niveles de rótulo, cada uno para lo suyo:
+Tres niveles de título:
 
-- **Título de sección** (`h2.q-title`): las preguntas y apartados que guían una decisión en un formulario («¿Cuánto?»,
-  «¿Dónde barajar?», «Origen», «Ordenar por», «Destino»…). Bricolage 600 a 18 px, en `text`.
-- **Rótulo de catálogo** (`h2`): agrupa tarjetas o listas («// HERRAMIENTAS», «// MEZCLAS GUARDADAS», «// CANCIONES»).
-  IBM Plex Mono en mayúsculas a 14 px (`--fs-label`), `letter-spacing: .06em` (`--track-label`), en `label` (AA en
-  los dos temas), con la doble barra en lima (oscuro) o verde oscuro (claro). Los antetítulos mono (el de la última
-  baraja, «Paso 2 de 3», «✓ Listo») usan los mismos dos tokens.
-- **Metadatos** (`.row-meta`, ejes): mono a 14 px en `muted`.
+- **Título de sección** (`h2`): agrupa tarjetas o listas («Herramientas», «Mezclas guardadas», «Canciones»). 22 px,
+  700, en `text`.
+- **Pregunta** (`h2.q-title`): las preguntas y apartados que guían una decisión en un formulario («¿Cuánto?»,
+  «¿Dónde barajar?», «Origen»…). 18 px, 700, en `text`.
+- **Metadatos y antetítulos** (`.row-meta`, recuentos, duraciones, ejes, «Tu última baraja», «Paso 2 de 3», «✓ Listo»):
+  14 px en `muted`, con cifras tabulares (`tabular-nums`).
 - **Ejemplo de los campos** (`::placeholder`): en `muted`, nunca el gris del navegador (≥ 4,5:1 en los dos temas).
 
 En el escritorio (≥ 1024 px) el texto que informa (subtítulos de tarjeta, notas, fechas, destino) sube a 15 px y el
@@ -132,21 +124,22 @@ titular del alta mide `clamp(48px, 4.2vw, 64px)`.
 ## Espacio, radios y disposición
 
 - Espaciado en pasos de 4 px: `--s-1` … `--s-8` = 4, 8, 12, 16, 24, 32, 48 y 64 px.
-- Radios: `--r-1` 4 px (carátulas), `--r-2` 10 px (botones y campos), `--r-3` 16 px (tarjetas, hojas), `--r-pill`.
-- Superficies: borde en `line` (1 px en oscuro, 1,5 px de tinta en claro). Sin sombra difusa salvo en lo que flota
-  (hojas, avisos, menús); lo destacado lleva la sombra dura `--lift`. Nada de bordes discontinuos.
-- Todo lo que lleva sombra dura de 3 px deja 3 px de margen a la derecha para no salirse del margen lateral.
-- Móvil: una columna de 40rem como máximo, la cabecera opaca arriba (nada se lee a través de ella) y la barra de
-  pestañas abajo, opaca, en `surface`.
-- En el móvil, las barras de acción fijas van pegadas encima de las pestañas: un solo bloque fijo con la misma
-  superficie y una sola línea arriba. Hay tres y como mucho se ve una: la de Barajar (el destino en 13 px, en una línea o dos si no cabe, nunca
+- Radios: `--r-1` 4 px (carátulas, casillas), `--r-row` 6 px (filas), `--r-2` 8 px (menús, avisos, cuadros de texto),
+  `--r-3` 12 px (tarjetas), `--r-4` 16 px (hojas, arriba) y `--r-pill` (botones, chips, campos).
+- Superficies: sin borde; se separan por relleno y espacio. Sombra suave solo en lo que flota (hojas, avisos, menús).
+  Nada de bordes discontinuos.
+- Móvil: una columna de 40rem como máximo, la cabecera opaca arriba (56 px; nada se lee a través de ella) y la barra de
+  pestañas abajo, opaca, en `--foot`, con un degradado corto por encima. La pestaña activa va en `text` con la
+  etiqueta en 700 y el trazo del icono más grueso; las demás, en `muted`. Sin pastilla alrededor del icono.
+- En el móvil, las barras de acción fijas van pegadas encima de las pestañas: un solo bloque fijo en `--foot`, con el
+  degradado encima de la barra. Hay tres y como mucho se ve una: la de Barajar (el destino en 13 px, en una línea o dos si no cabe, nunca
   cortado, con «Cambiar destino» al lado, y el botón de 48 px, a 8 px de las pestañas; como mucho 112 px), la de «Editar
   canciones» del resultado (lo quitado, «Editando · 2 quitadas», con «Deshacer» y «Terminar» de 44 px) y «Compartir
   imagen» de Tu top. La app publica la altura real de la que
   se ve en `--cta-h`; `--dock` (pestañas + área segura + barra) es lo que reservan el contenido, el scroll del foco y
   los avisos flotantes. `tests/e2e/dock.spec.mjs` comprueba que no se solapa a 390 × 844 y 320 × 667.
-- Los avisos que confirman algo (reproducción, enlace copiado) flotan encima de ese bloque, con el borde izquierdo en
-  `accent`, sin mover el contenido, y se cierran con ×. Los que piden una decisión van en línea, junto a su acción.
+- Los avisos que confirman algo (reproducción, enlace copiado) flotan encima de ese bloque, en `--float` con sombra
+  suave, sin mover el contenido, y se cierran con ×. Los que piden una decisión van en línea, junto a su acción.
 - La franja de la demo, en el móvil, se recoge al bajar y vuelve al subir; recogida, la cabecera lleva la etiqueta
   «Demo» junto a la marca. Si la etiqueta no cabe sin tocar «Conectar mi Spotify», la franja no se recoge.
 - Ningún botón corta su texto con «…»: si no cabe en una línea, pasa a dos o a una fila propia (`flex-wrap` con
@@ -155,7 +148,7 @@ titular del alta mide `clamp(48px, 4.2vw, 64px)`.
   scroll en táctil) y sangran hasta el borde de la pantalla; el elegido se desplaza hasta verse entero.
 - Descubrir y Más tienen tres pesos: la entrada destacada (`.card.feature`), baldosas compactas en rejilla (`.tile`,
   dos por fila en el móvil y tres en el escritorio de Más; `.tile.wide` a lo ancho) y, para la cuenta y la app, filas
-  de lista sin tarjeta (`.list-row`: icono, texto y flecha, con una línea entre filas; «Deshacer último cambio» tiene
+  de lista sin tarjeta (`.list-row`: icono, texto y flecha, sin divisores; «Deshacer último cambio» tiene
   la suya y lleva a su apartado de Ajustes). Toda tarjeta que abre otra
   pantalla lleva la flecha (`.card-chevron`).
 - Las baldosas de una misma rejilla miden lo mismo (la más alta manda; en el escritorio, 148 px como mínimo, con el
@@ -163,9 +156,8 @@ titular del alta mide `clamp(48px, 4.2vw, 64px)`.
   la derecha en el móvil; en el escritorio, a la altura del centro del icono (en Descubrir, con textos de una línea,
   todo centrado en vertical). Las anchas y la destacada, con la flecha centrada.
 - Una tarjeta destacada (`.card.feature`) ocupa toda la fila de su rejilla; como mucho una por pantalla. En Más, la
-  prueba de aleatoriedad va después de las herramientas como fila destacada (`.card.promo`, de 56 a 72 px, borde
-  `--feature-line` y sombra `--lift`) con un gráfico en miniatura en lugar del icono.
-- Escritorio (≥ 1024 px): pestañas en la cabecera (la activa, una pastilla `--sel-*`), área de trabajo de `--work`
+  prueba de aleatoriedad va después de las herramientas como fila destacada (`.card.promo`, de 56 a 72 px) con un gráfico en miniatura en lugar del icono.
+- Escritorio (≥ 1024 px): pestañas en la cabecera (la activa, una píldora `surface2` con el texto en `text`), área de trabajo de `--work`
   (70rem) y **un solo borde izquierdo**: el del logo de la cabecera. Todos los títulos y contenidos empiezan ahí.
   Inicio en rejilla 7/5 (la última baraja con carátula de 200 px y la parte de la derecha para título y acciones; las
   mezclas a la derecha, con la primera a la altura de la última baraja) y, debajo, una fila de Atajos (`.home-quick`,
@@ -181,19 +173,19 @@ titular del alta mide `clamp(48px, 4.2vw, 64px)`.
 
 ## Botones
 
-Un solo juego en toda la app y en los dos temas. Todos con foco visible (anillo de 3 px en `focus`, que sigue la forma
-del elemento; en la barra de pestañas del móvil, por dentro del botón para que no se corte) y desactivados al 40 % de
-opacidad.
+Un solo juego en toda la app y en los dos temas, en píldora. Todos con foco visible (anillo de 2 px en `focus`, separado
+2 px, que sigue la forma del elemento; en la barra de pestañas del móvil, por dentro del botón para que no se corte) y
+desactivados al 40 % de opacidad. Al pulsar, el botón se encoge a `scale(.96)` (salvo con movimiento reducido).
 
 | Tipo | Clase | Aspecto | Alto |
 |---|---|---|---|
-| Principal | `.btn.primary` | Relleno `lime`, texto y borde `onLime`, sombra dura de 3 px en `edge` (oliva en oscuro, tinta en claro); sube al pasar y se hunde al pulsar | 48 px |
-| Principal grande | `.btn.primary.big` | Igual, a todo el ancho (menos los 3 px de la sombra) y en Bricolage 700 | 56 px |
-| Secundario fuerte | `.btn.big.strong` | Contorno de 2 px en `text`; la segunda opción cuando hay dos caminos (alta) | 56 px |
-| Secundario | `.btn` | Contorno de 1,5 px en `control`, fondo transparente; al pasar, `surface2` y borde `text` | 48 px (44 con `.small`) |
+| Principal | `.btn.primary` | Píldora plana `lime` con texto `onLime` en 700; al pasar `limeHover`, al pulsar `limePress`. En claro, contorno de 1 px en `control` | 48 px |
+| Principal grande | `.btn.primary.big` | Igual, a todo el ancho | 56 px |
+| Secundario fuerte | `.btn.big.strong` | Contorno en `text`; la segunda opción cuando hay dos caminos (alta) | 56 px |
+| Secundario | `.btn` | Contorno de 1 px en `control`, fondo transparente, texto 700; al pasar, contorno `text` | 48 px (44 con `.small`) |
 | Fantasma | `.btn.ghost` | Solo texto en `--link`, subrayado (en el texto, no en el icono ni en la flecha) | 48 px |
 | Peligro | `.btn.danger` | Contorno y texto `danger` | 48 px |
-| Icono | `.icon-btn` | Sin borde, 44 × 44 px | 44 px |
+| Icono | `.icon-btn` | Sin caja: icono de 24 px en un área de 44 × 44 px; al pasar, un círculo `hover` | 44 px |
 
 ## Iconos
 
@@ -212,8 +204,8 @@ Un concepto, un icono, y ningún icono para dos conceptos (`PANEL_ICON` asigna e
 
 ## Inicio y mezclas
 
-- Cada mezcla guardada es una fila pulsable entera (baraja al tocarla) con un botón redondo de barajar de 44 px a la
-  vista (contorno en `control` e icono en `text`; al pasar, lima). El anillo de foco rodea la fila entera. Atajo de Siri, editar y borrar van en «⋯»: un popover con botones, anclado a su
+- Cada mezcla guardada es una fila pulsable entera (baraja al tocarla) con el icono de barajar a la vista (44 px, sin aro;
+  al pasar el puntero, un círculo lima). Las filas son planas y se iluminan con `hover`. El anillo de foco rodea la fila entera. Atajo de Siri, editar y borrar van en «⋯»: un popover con botones, anclado a su
   botón con anclaje CSS (o una hoja abajo si el navegador no lo tiene), que se cierra con Esc o tocando fuera.
 - «Activar agitar para barajar» es un botón pequeño con su icono, alineado con las tarjetas.
 - En el móvil, bajo la última baraja y antes de las mezclas, una fila de dos baldosas mini (`.home-quick-mini`: «Por
@@ -224,11 +216,11 @@ Un concepto, un icono, y ningún icono para dos conceptos (`PANEL_ICON` asigna e
 - Lo mismo en Barajar, Novedades, Más de tus álbumes y Olvidadas: título, datos y acciones. «Reproducir ahora»
   (principal) a todo el ancho y, debajo, las demás a partes iguales con icono y texto (`.result-tools`); si una no
   cabe entera, baja a una fila propia.
-- Cada canción lleva su número de orden en mono (`label`, con ceros: 01, 02…; las quitadas no cuentan) a la izquierda
-  y, si ya se conoce, su duración (m:ss, mono) a la derecha. El número es decorativo para lectores de pantalla.
+- Cada canción lleva su número de orden (`muted`, con ceros y cifras tabulares: 01, 02…; las quitadas no cuentan) a
+  la izquierda y, si ya se conoce, su duración (m:ss, tabular) a la derecha. Filas planas, sin divisores. El número es decorativo para lectores de pantalla.
 - Quitar canciones solo dentro del modo «Editar canciones», igual en el móvil y en el escritorio; el aviso de guardado
-  y «Deshacer» van junto a la lista (en el móvil, en la barra fija de la edición). La × (`.track-remove`) es un círculo
-  de 32 px con borde dentro de una zona de 44 × 44, separada de la duración; al pasar o pulsar se tiñe de `danger`.
+  y «Deshacer» van junto a la lista (en el móvil, en la barra fija de la edición). La × (`.track-remove`) es un icono sin aro
+  dentro de una zona de 44 × 44, separada de la duración; al pasar o pulsar se tiñe de `danger` sobre un círculo.
   «Terminar» (el mismo botón pulsado) lleva contorno y no subrayado.
 
 ## Alta
@@ -242,7 +234,7 @@ Debajo, los enlaces de ayuda juntos y con el mismo estilo. En el asistente solo 
 entradilla ni muestra, y en una columna, centrada en el escritorio. En el escritorio el paso 1 no tiene nada que
 hacer y enseña «Lo que viene». El paso 2 son tres bloques numerados (abrir Spotify for Developers, rellenar el
 formulario, copiar el Client ID); el formulario es una lista «campo → valor» con el nombre del campo tal cual sale en
-Spotify (mono, en inglés) y una glosa en español, y un botón «Copiar» en cada valor que se escribe. En ese paso el
+Spotify (en inglés) y una glosa en español, y un botón «Copiar» en cada valor que se escribe. En ese paso el
 botón de avanzar dice «Ya tengo mi Client ID». A la vista solo van los campos que hay que escribir exactamente
 (Redirect URIs, la API y las condiciones); nombre, descripción y web se pliegan en «Ver todos los campos». Todos los
 «Copiar» miden lo mismo (≥ 44 px) y van a la derecha de su valor. La guía (`guia/`, `guide/`) repite los mismos
@@ -262,6 +254,6 @@ con su etiqueta accesible).
 - Colores fuera de la paleta, incluidos los de la marca antigua (índigo, coral, ámbar, crema).
 - Lima sobre blanco para texto, o el logo sobre un fondo que no sea negro.
 - Deformar, girar o recolorear el logo.
-- Parecerse a Spotify: nada de su verde (`#1DB954`, `#1ED760`), su logo dentro del nuestro ni círculos con ondas. Su
+- Tomar la marca de Spotify (las convenciones de listas y controles sí; su identidad no): nada de su verde (`#1DB954`, `#1ED760`), su logo dentro del nuestro ni círculos con ondas. Su
   logo oficial solo aparece sin modificar (`icons/spotify/`, con el hash fijado en un test) como atribución junto a
   carátulas y metadatos suyos, nunca como parte de la marca de Shuffl.

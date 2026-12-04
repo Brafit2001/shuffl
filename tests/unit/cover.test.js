@@ -15,7 +15,7 @@ test('encodeUnderLimit falla si ni con la calidad mínima cabe', () => {
 });
 
 test('la portada usa la paleta de Shuffl', () => {
-  assert.deepEqual(COVER_COLORS, { bg: '#0B0B0B', title: '#C6FF3D', label: '#A3A3A3' });
+  assert.deepEqual(COVER_COLORS, { bg: '#0B0B0B', title: '#C6FF3D', label: '#B3B3B3' });
 });
 
 const mono = (text, size) => [...text].length * size * 0.6;

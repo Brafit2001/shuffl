@@ -37,11 +37,11 @@ function seeded(seed) {
 
 /** Fondo y figura con buen contraste, solo con colores de la paleta (js/brand.js). */
 const { bg: BLACK, lime: LIME, surface: DARK_SURFACE, danger: CORAL } = DARK;
-const { surface: PAPER, accent: GREEN, accent2: GREEN_2 } = LIGHT;
+const { surface: PAPER, accent: GREEN, surface2: STONE } = LIGHT;
 const PAIRS = [
   [BLACK, LIME, PAPER], [LIME, BLACK, GREEN], [GREEN, LIME, BLACK],
   [PAPER, GREEN, CORAL], [CORAL, BLACK, PAPER], [DARK_SURFACE, CORAL, LIME],
-  [BLACK, PAPER, CORAL], [GREEN_2, PAPER, BLACK],
+  [BLACK, PAPER, CORAL], [STONE, GREEN, BLACK],
 ];
 
 const r1 = (n) => Math.round(n * 10) / 10;

@@ -271,20 +271,18 @@ const PHONE_CSS = `
   .phone img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 36px; }`;
 // Las mismas fuentes que la app, incrustadas: la página parte de about:blank y el servidor local no manda CORS.
 const fontUrl = (file) => `data:font/woff2;base64,${readFileSync(new URL(`../css/fonts/${file}`, import.meta.url)).toString('base64')}`;
-const FONTS_CSS = [['Bricolage Grotesque', '200 800', 'bricolage-grotesque.woff2'], ['Instrument Sans', '400 700', 'instrument-sans.woff2'],
-  ['IBM Plex Mono', '500', 'ibm-plex-mono-500.woff2']]
-  .map(([family, weight, file]) => `@font-face { font-family: "${family}"; font-weight: ${weight}; src: url(${fontUrl(file)}) format("woff2"); }`).join('\n');
+const FONTS_CSS = `@font-face { font-family: "Figtree"; font-weight: 300 900; src: url(${fontUrl('figtree.woff2')}) format("woff2"); }`;
 const BASE_CSS = `
   ${FONTS_CSS}
   * { box-sizing: border-box; margin: 0; }
-  body { background: ${DARK.bg}; color: ${DARK.text}; font-family: "Instrument Sans", system-ui, sans-serif; overflow: hidden; }
-  .name { font: 800 96px/1 "Bricolage Grotesque", sans-serif; letter-spacing: -.04em; display: flex; align-items: center; gap: 22px; }
+  body { background: ${DARK.bg}; color: ${DARK.text}; font-family: "Figtree", system-ui, sans-serif; overflow: hidden; }
+  .name { font: 800 96px/1 "Figtree", sans-serif; letter-spacing: -.04em; display: flex; align-items: center; gap: 22px; }
   .name img { width: 92px; height: 92px; border-radius: 18%; }
-  .slogan { font: 800 44px/1.08 "Bricolage Grotesque", sans-serif; letter-spacing: -.03em; }
+  .slogan { font: 800 44px/1.08 "Figtree", sans-serif; letter-spacing: -.03em; }
   .slogan b { color: ${DARK.lime}; }
   .sub { color: ${DARK.muted}; font-size: 24px; line-height: 1.35; }
-  .pill { display: inline-block; background: ${DARK.lime}; color: ${DARK.onLime}; font: 500 22px/1 "IBM Plex Mono", monospace; padding: 12px 18px; border-radius: 999px; }
-  .url { font: 500 22px/1 "IBM Plex Mono", monospace; color: ${DARK.muted}; }
+  .pill { display: inline-block; background: ${DARK.lime}; color: ${DARK.onLime}; font: 700 22px/1 "Figtree", sans-serif; padding: 12px 18px; border-radius: 999px; }
+  .url { font: 700 22px/1 "Figtree", sans-serif; color: ${DARK.muted}; }
   ${PHONE_CSS}`;
 
 /** «…por fin aleatorio de verdad»: el final del eslogan en lima. */
